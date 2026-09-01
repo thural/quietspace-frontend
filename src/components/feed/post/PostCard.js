@@ -1,11 +1,5 @@
 import { BaseView } from '@/core/BaseView';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
-import { postService } from '@/services/hook/feed/postService';
-import { reactionService } from '@/services/hook/feed/reactionService';
-import { ContentType } from '@/api/schemas/common';
-import { ReactionType } from '@/api/schemas/reaction';
-import { isRepost } from '@/utils/typeUtils';
-import { EVENT, on } from '@/core/EventBus';
 import { PostHeaderView } from '../fragments/PostHeader';
 import { PostContentView } from '../fragments/PostContent';
 import { PostInteractionsView } from '../fragments/PostInteractions';
@@ -16,28 +10,19 @@ import CreateRepostForm from '../form/CreateRepostForm';
 
 /**
  * PostCardView - Full post card component
+ * Dumb UI view that only handles DOM rendering.
+ * Business logic is delegated to PostCardPresenter.
  */
 export class PostCardView extends BaseView {
-  constructor({ post = null, isBaseCard = false, isMenuHidden = false, children = [] } = {}) {
-    super({ post, isBaseCard, isMenuHidden, children });
-    this._commentFormView = false;
-    this._isOverlayOpen = false;
-    this._repostFormView = false;
-    this._shareFormView = false;
+  constructor(props = {}) {
+    super(props);
     this._postData = null;
     this._error = null;
-
-    try {
-      if (isRepost(post)) throw new TypeError('object is not post');
-      this._postData = postService(post);
-    } catch (error) {
-      this._error = error;
-    }
-
-    this._handleLikeClick = (event) => {
-      if (event?.detail?.postId !== post.id) return;
-      const handleReaction = reactionService(post.id);
-      handleReaction(ContentType.POST, event.detail.like ? ReactionType.LIKE : ReactionType.DISLIKE);
+    this._formState = {
+      showEditForm: false,
+      showCommentForm: false,
+      showRepostForm: false,
+      showShareForm: false,
     };
   }
 
@@ -87,50 +72,55 @@ export class PostCardView extends BaseView {
     if (!this.props.isBaseCard) {
       const interactions = new PostInteractionsView({
         post: this.props.post, commentCount, hasCommented,
-        toggleShareForm: () => this._toggleShareForm(),
-        toggleCommentForm: () => this._toggleCommentForm(),
-        toggleRepostForm: () => this._toggleRepostForm(),
+        toggleShareForm: () => this.props.onToggleShareForm?.(),
+        toggleCommentForm: () => this.props.onToggleCommentForm?.(),
+        toggleRepostForm: () => this.props.onToggleRepostForm?.(),
       });
       this.element.appendChild(interactions.render());
       this.children.push(interactions);
     }
 
-    if (this._isOverlayOpen) {
+    if (this._formState.showEditForm) {
       const editForm = new EditPostForm({ postId: this.props.post.id });
       this.element.appendChild(editForm.render());
       this.children.push(editForm);
     }
 
-    if (this._commentFormView) {
+    if (this._formState.showCommentForm) {
       const commentForm = new CreateCommentForm({ postItem: this.props.post });
       this.element.appendChild(commentForm.render());
       this.children.push(commentForm);
     }
 
-    if (this._repostFormView) {
+    if (this._formState.showRepostForm) {
       const repostForm = new CreateRepostForm({ post: this.props.post });
       this.element.appendChild(repostForm.render());
       this.children.push(repostForm);
     }
   }
 
-  _toggleCommentForm() {
-    this._commentFormView = !this._commentFormView;
-    this._patchFormSlots();
+  bindEvents() {
+    if (this._postData) {
+      this.delegate({
+        'post-card': (e) => {
+          e.stopPropagation();
+          this.props.onPostClick?.();
+        },
+      });
+    }
   }
 
-  _toggleEditForm() {
-    this._isOverlayOpen = !this._isOverlayOpen;
-    this._patchFormSlots();
+  setPostData(postData) {
+    this._postData = postData;
   }
 
-  _toggleRepostForm() {
-    this._repostFormView = !this._repostFormView;
-    this._patchFormSlots();
+  setError(error) {
+    this._error = error;
   }
 
-  _toggleShareForm() {
-    this._shareFormView = !this._shareFormView;
+  setFormState(formState) {
+    this._formState = formState;
+    this._patchFormSlots();
   }
 
   _patchFormSlots() {
@@ -159,46 +149,22 @@ export class PostCardView extends BaseView {
       }
     };
 
-    if (this._isOverlayOpen) {
+    if (this._formState.showEditForm) {
       ensureSlot('[data-slot="edit-form"]', () => new EditPostForm({ postId: this.props.post.id }));
     } else {
       removeSlot('[data-slot="edit-form"]');
     }
 
-    if (this._commentFormView) {
+    if (this._formState.showCommentForm) {
       ensureSlot('[data-slot="comment-form"]', () => new CreateCommentForm({ postItem: this.props.post }));
     } else {
       removeSlot('[data-slot="comment-form"]');
     }
 
-    if (this._repostFormView) {
+    if (this._formState.showRepostForm) {
       ensureSlot('[data-slot="repost-form"]', () => new CreateRepostForm({ post: this.props.post }));
     } else {
       removeSlot('[data-slot="repost-form"]');
-    }
-  }
-
-  bindEvents() {
-    if (this._postData) {
-      this.delegate({
-        'post-card': (e) => {
-          e.stopPropagation();
-          this._postData.handleNavigation();
-        },
-      });
-      this.autoDispose(on(EVENT.POST_LIKE_CLICKED, this._handleLikeClick));
-      this.autoDispose(on(EVENT.POST_EDIT_REQUESTED, (e) => {
-        if (e?.detail?.postId === this.props.post.id) this._toggleEditForm();
-      }));
-      this.autoDispose(on(EVENT.POST_DELETE_REQUESTED, (e) => {
-        if (e?.detail?.postId === this.props.post.id) this._postData.handleDeletePost();
-      }));
-      this.autoDispose(on(EVENT.FORM_CLOSED, (e) => {
-        const formType = e?.detail?.formType;
-        if (formType === 'editPost') this._isOverlayOpen = false;
-        else if (formType === 'createRepost') this._repostFormView = false;
-        else if (formType === 'createComment') this._commentFormView = false;
-      }));
     }
   }
 }

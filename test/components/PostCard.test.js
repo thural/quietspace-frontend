@@ -45,57 +45,65 @@ jest.unstable_mockModule('@/api/schemas/reaction', () => ({
   ReactionType: { LIKE: 'LIKE', DISLIKE: 'DISLIKE' },
 }));
 
-const mockChild = () => class {
-  constructor() { this.element = document.createElement('div'); }
-  render() { this.element = document.createElement('div'); return this.element; }
-  destroy() {}
-};
-
-jest.unstable_mockModule('@/components/shared/errors/ErrorComponent', () => ({ ErrorComponentView: mockChild() }));
-jest.unstable_mockModule('@/components/shared/Overlay', () => ({ OverlayView: mockChild() }));
-jest.unstable_mockModule('@/components/shared/Conditional', () => ({ ConditionalView: mockChild() }));
-jest.unstable_mockModule('@/components/feed/fragments/PostHeader', () => ({ PostHeaderView: mockChild() }));
-jest.unstable_mockModule('@/components/feed/fragments/PostContent', () => ({ PostContentView: mockChild() }));
-jest.unstable_mockModule('@/components/feed/fragments/PostInteractions', () => ({ PostInteractionsView: mockChild() }));
-jest.unstable_mockModule('@/components/feed/fragments/PostMenu', () => ({ PostMenuView: mockChild() }));
-jest.unstable_mockModule('@/components/feed/form/EditPostForm', () => ({ default: mockChild() }));
-jest.unstable_mockModule('@/components/feed/form/CreateCommentForm', () => ({ default: mockChild() }));
-jest.unstable_mockModule('@/components/feed/form/CreateRepostForm', () => ({ default: mockChild() }));
-
 jest.unstable_mockModule('@/utils/typeUtils', () => ({
   isRepost: jest.fn(() => false),
 }));
 
-const { PostCardView } = await import('@/components/feed/post/PostCard.js');
-const { reactionService } = await import('@/services/hook/feed/reactionService.js');
+jest.unstable_mockModule('@/core/BasePresenter', () => ({
+  BasePresenter: class BasePresenter {
+    constructor(view, _options = {}) {
+      this.view = view;
+      this.services = {};
+      this.state = {};
+      this.disposers = [];
+    }
+    injectServices(services) { this.services = { ...this.services, ...services }; }
+    setState(partialState) {
+      const prevState = { ...this.state };
+      Object.assign(this.state, partialState);
+      this.onStateChange(prevState, this.state);
+    }
+    onStateChange(_prevState, _nextState) {}
+    autoDispose(cleanupFn) { this.disposers.push(cleanupFn); }
+    destroy() { this.disposers.forEach(fn => fn()); this.disposers = []; }
+  }
+}));
 
-describe('PostCardView EventBus wiring', () => {
+const { postService } = await import('@/services/hook/feed/postService.js');
+const { reactionService } = await import('@/services/hook/feed/reactionService.js');
+const { PostCardPresenter } = await import('@/components/feed/post/PostCardPresenter.js');
+
+describe('PostCardPresenter EventBus wiring', () => {
+  let mockView;
+
   beforeEach(() => {
     scopedSubs.length = 0;
     emit.mockClear();
     on.mockClear();
     reactionService.mockClear();
+    postService.mockClear();
+    mockView = {
+      setPostData: jest.fn(),
+      setError: jest.fn(),
+      setFormState: jest.fn(),
+      render: jest.fn(() => document.createElement('div')),
+      destroy: jest.fn(),
+    };
   });
 
-  it('posts do not accept handleLike/handleDislike props on PostInteractions', () => {
-    const view = new PostCardView({
-      post: { id: 'p1', userId: 'u1' },
-      isBaseCard: false,
-    });
-    view.render();
-    expect(on).toHaveBeenCalledWith(expect.any(String), expect.any(Function));
-    view.destroy();
+  it('calls postService on initialization', () => {
+    const presenter = new PostCardPresenter(mockView);
+    presenter.onInit({ post: { id: 'p1', userId: 'u1' } });
+    expect(postService).toHaveBeenCalled();
+    presenter.destroy();
   });
 
   it('routes POST_LIKE_CLICKED for its own post to reactionService', () => {
     const handleReaction = jest.fn();
     reactionService.mockReturnValue(handleReaction);
 
-    const view = new PostCardView({
-      post: { id: 'p1', userId: 'u1' },
-      isBaseCard: false,
-    });
-    view.render();
+    const presenter = new PostCardPresenter(mockView);
+    presenter.onInit({ post: { id: 'p1', userId: 'u1' } });
 
     const likeHandler = scopedSubs.find((s) => s.event === 'app:post:likeClicked')?.handler;
     expect(likeHandler).toBeDefined();
@@ -103,82 +111,79 @@ describe('PostCardView EventBus wiring', () => {
 
     expect(reactionService).toHaveBeenCalledWith('p1');
     expect(handleReaction).toHaveBeenCalledWith('POST', 'LIKE');
-    view.destroy();
+    presenter.destroy();
   });
 
   it('ignores POST_LIKE_CLICKED for other posts', () => {
     const handleReaction = jest.fn();
     reactionService.mockReturnValue(handleReaction);
 
-    const view = new PostCardView({
-      post: { id: 'p1', userId: 'u1' },
-      isBaseCard: false,
-    });
-    view.render();
+    const presenter = new PostCardPresenter(mockView);
+    presenter.onInit({ post: { id: 'p1', userId: 'u1' } });
 
     const likeHandler = scopedSubs.find((s) => s.event === 'app:post:likeClicked')?.handler;
     likeHandler({ detail: { postId: 'other', like: true } });
 
     expect(handleReaction).not.toHaveBeenCalled();
-    view.destroy();
+    presenter.destroy();
   });
 
   it('closes edit form on FORM_CLOSED editPost', () => {
     reactionService.mockReturnValue(jest.fn());
-    const view = new PostCardView({
-      post: { id: 'p1', userId: 'u1' },
-      isBaseCard: false,
-    });
-    view._isOverlayOpen = true;
-    view.render();
+    const presenter = new PostCardPresenter(mockView);
+    presenter.onInit({ post: { id: 'p1', userId: 'u1' } });
+    presenter.setState({ showEditForm: true });
 
     const closedHandler = scopedSubs.find((s) => s.event === 'app:form:closed')?.handler;
     closedHandler({ detail: { formType: 'editPost' } });
 
-    expect(view._isOverlayOpen).toBe(false);
-    view.destroy();
+    expect(presenter.state.showEditForm).toBe(false);
+    presenter.destroy();
   });
 
   it('closes repost form on FORM_CLOSED createRepost', () => {
     reactionService.mockReturnValue(jest.fn());
-    const view = new PostCardView({
-      post: { id: 'p1', userId: 'u1' },
-      isBaseCard: false,
-    });
-    view._repostFormView = true;
-    view.render();
+    const presenter = new PostCardPresenter(mockView);
+    presenter.onInit({ post: { id: 'p1', userId: 'u1' } });
+    presenter.setState({ showRepostForm: true });
 
     const closedHandler = scopedSubs.find((s) => s.event === 'app:form:closed')?.handler;
     closedHandler({ detail: { formType: 'createRepost' } });
 
-    expect(view._repostFormView).toBe(false);
-    view.destroy();
+    expect(presenter.state.showRepostForm).toBe(false);
+    presenter.destroy();
   });
 
   it('opens edit form on POST_EDIT_REQUESTED for its post', () => {
     reactionService.mockReturnValue(jest.fn());
-    const view = new PostCardView({
-      post: { id: 'p1', userId: 'u1' },
-      isBaseCard: false,
-    });
-    view.render();
+    const presenter = new PostCardPresenter(mockView);
+    presenter.onInit({ post: { id: 'p1', userId: 'u1' } });
+
     const handler = scopedSubs.find((s) => s.event === 'app:post:editRequested')?.handler;
     handler({ detail: { postId: 'p1' } });
-    expect(view._isOverlayOpen).toBe(true);
-    view.destroy();
+
+    expect(presenter.state.showEditForm).toBe(true);
+    presenter.destroy();
   });
 
   it('deletes its post on POST_DELETE_REQUESTED for its post', () => {
     reactionService.mockReturnValue(jest.fn());
-    const view = new PostCardView({
-      post: { id: 'p1', userId: 'u1' },
-      isBaseCard: false,
+    const mockDelete = jest.fn();
+    postService.mockReturnValue({
+      isMutable: false,
+      handleDeletePost: mockDelete,
+      handleNavigation: jest.fn(),
+      commentCount: 0,
+      hasCommented: false,
     });
-    view.render();
-    const mockDelete = jest.spyOn(view._postData, 'handleDeletePost');
+
+    const presenter = new PostCardPresenter(mockView);
+    presenter.onInit({ post: { id: 'p1', userId: 'u1' } });
+
     const handler = scopedSubs.find((s) => s.event === 'app:post:deleteRequested')?.handler;
     handler({ detail: { postId: 'p1' } });
+
     expect(mockDelete).toHaveBeenCalled();
-    view.destroy();
+    presenter.destroy();
   });
 });
