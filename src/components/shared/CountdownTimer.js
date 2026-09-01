@@ -38,6 +38,14 @@ export class CountdownTimerView extends BaseView {
     }
   }
 
+  patchProps(prev, next) {
+    if (next.period !== prev.period) {
+      this._endTime = Date.now() + next.period;
+      if (this._intervalId) clearInterval(this._intervalId);
+      this._intervalId = setInterval(() => this._renderTime(), 1000);
+    }
+  }
+
   getTimeLeft() {
     const diff = Math.max(0, this._endTime - Date.now());
     const hours = Math.floor(diff / (1000 * 60 * 60));

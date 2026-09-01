@@ -14,6 +14,10 @@ export class PostStatsView extends BaseView {
   }
 
   mountChildren() {
+    this._likeEl = null;
+    this._dislikeEl = null;
+    this._commentEl = null;
+
     const { likeCount, dislikeCount } = this.props.post || {};
     this.element.style.cssText = 'display:flex;opacity:0.75;margin-left:auto;gap:0.5rem;font-size:0.85rem;';
 
@@ -21,16 +25,33 @@ export class PostStatsView extends BaseView {
       const el = document.createElement('span');
       el.textContent = `${parseCount(likeCount)} likes`;
       this.element.appendChild(el);
+      this._likeEl = el;
     }
     if (dislikeCount > 0) {
       const el = document.createElement('span');
       el.textContent = `${parseCount(dislikeCount)} dislikes`;
       this.element.appendChild(el);
+      this._dislikeEl = el;
     }
     if (this.props.commentCount > 0) {
       const el = document.createElement('span');
       el.textContent = `${parseCount(this.props.commentCount)} comments`;
       this.element.appendChild(el);
+      this._commentEl = el;
+    }
+  }
+
+  patchProps(prev, next) {
+    const prevPost = prev.post || {};
+    const nextPost = next.post || {};
+    if (nextPost.likeCount !== prevPost.likeCount && this._likeEl) {
+      this._likeEl.textContent = `${parseCount(nextPost.likeCount)} likes`;
+    }
+    if (nextPost.dislikeCount !== prevPost.dislikeCount && this._dislikeEl) {
+      this._dislikeEl.textContent = `${parseCount(nextPost.dislikeCount)} dislikes`;
+    }
+    if (next.commentCount !== prev.commentCount && this._commentEl) {
+      this._commentEl.textContent = `${parseCount(next.commentCount)} comments`;
     }
   }
 }
