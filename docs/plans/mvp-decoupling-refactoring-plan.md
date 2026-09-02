@@ -1078,6 +1078,7 @@ Address the architectural gaps identified in the codebase analysis:
 
 1. **Service Workers for PWA & Caching** — `pwaService.js` exists but `sw.js` is missing; no shell asset caching, no push notifications, no feed snapshot storage.
 2. **Background Sync API** — `OfflineQueue` provides IndexedDB-backed mutation queue, but there is no `registration.sync.register()` integration or SW `sync` event listener to flush the queue on connectivity restore.
+3. **STOMP/WebSocket Service as Singleton** — The existing `StompService` at `src/services/socket/StompService.js` should be enhanced to a standalone singleton that automatically handles WebSocket reconnects, heartbeats, and topic subscriptions, preventing components from managing WebSocket lifecycle directly.
 
 ## Status: IN_PROGRESS
 
@@ -1135,31 +1136,36 @@ Address the architectural gaps identified in the codebase analysis:
 - `enqueueAndSync()` works correctly
 - Graceful fallback when SW/sync not available
 
-### Step 4: Add PWA Manifest for Installability
+### Step 4: Enhance StompService as Singleton WebSocket Hub
 
-**File:** `public/manifest.json` (new file)
-
-**Changes:**
-- Create web app manifest with app name, icons, theme color, display mode
-- Reference icons in `public/assets/icons/` directory
-- Set `start_url`, `background_color`, `display: standalone`
-
-**Why:** A manifest is required for the browser to prompt "Add to Home Screen" and for the SW to have proper installability context.
-
-**Tests:** Verify manifest is valid JSON and contains required fields.
-
-### Step 5: Update index.html to Link Manifest and Theme Color
-
-**File:** `public/index.html`
+**File:** `src/services/socket/StompService.js`
 
 **Changes:**
-- Add `<link rel="manifest" href="/manifest.json">`
-- Add `<meta name="theme-color" content="#...">`
-- Add `<link rel="apple-touch-icon" href="/assets/icons/icon-192.png">`
+- Convert `StompService` to a singleton pattern with lazy initialization
+- Automatic WebSocket reconnection on connection loss with exponential backoff
+- Heartbeat management (subscribe/acknowledge heartbeats from the broker)
+- Central topic subscription management — components subscribe via `stompService.subscribe('/topic/xxx')` instead of managing their own WebSocket connections
+- Public API methods: `connect()`, `disconnect()`, `subscribe(topic, callback)`, `unsubscribe(topic)`, `send(destination, payload)`
 
-**Why:** Browsers need the manifest link and theme color meta tags for proper PWA behavior.
+**Why:** Components should not manage WebSocket connections, reconnects, or heartbeats directly. A singleton STOMP service provides a centralized store for real-time data, ensuring consistent connection state across the app and avoiding resource leaks from orphaned connections.
 
-**Tests:** Verify HTML contains correct manifest link.
+**Tests:** Verify singleton behavior (only one instance exists), reconnection after network loss, heartbeat handling, and that subscribed topics receive messages correctly.
+
+### Step 5: Integrate OfflineQueue with Background Sync
+
+**File:** `src/services/socket/OfflineQueue.js`
+
+**Changes:**
+- After `enqueue()`, automatically call `pwaService.requestBackgroundSync()` to trigger SW sync
+- Add `enqueueAndSync()` convenience method that enqueues and requests background sync
+- Import `requestBackgroundSync` from `pwaService`
+
+**Why:** When the app queues a mutation while offline, it should immediately tell the SW to prepare for background sync. When connectivity restores, the SW flushes the queue.
+
+**Tests:** Update `test/services/OfflineQueue.test.js` to verify:
+- `enqueue()` triggers background sync registration
+- `enqueueAndSync()` works correctly
+- Graceful fallback when SW/sync not available
 
 ### Step 6: Run Full Test Suite and Fix Any Issues
 
@@ -1179,11 +1185,11 @@ The following enterprise design principles guide the MVP decoupling refactoring.
 | **Dependency Injection (DIP)** | Pass services (STOMP client, API client, Cache store) into view constructors rather than having views import them directly. Eases unit testing, mocking, and decoupled development. | Pass services into view constructors. Eases unit testing, mocking, and decoupled development. Services are injected via `presenter.injectServices(services)` or factory pattern, keeping views completely decoupled from concrete service implementations. |
 | **Observer / Pub-Sub Pattern** | Use a centralized Event Bus to broadcast global events (e.g., POST_CREATED, WS_CONNECTED). Components publish/subscribe to events rather than calling each other's inner methods directly. | Prevents components from calling each other's inner methods directly. Provides loose coupling between components through a central event bus, enabling scalable cross-component communication. |
 | **Flyweight / Delegation** | Use Event Delegation on long feeds (e.g., 1 listener on the feed container instead of 500 on buttons). Consolidate per-instance event handling to container-level delegation with `data-action` attributes. | Massive CPU and memory savings on low-end mobile devices. Reduces event listener count by ~67% (from ~1500 to ~500 for 500 posts), improving performance on resource-constrained devices. |
+| **Virtual Scrolling / DOM Recycling** | Use an `IntersectionObserver` to render only visible posts and buffer zones. Dynamically remove off-screen elements. For a feed of 1000+ posts, keep only ~10-20 nodes in the DOM at any time. Measure approx. 80% memory reduction and smoother 60 FPS scrolling on budget devices. | Social feeds can stretch to thousands of posts. Never keep thousands of nodes in the DOM. Use IntersectionObserver to render only visible posts and buffer zones, dynamically removing off-screen elements. Critical for maintaining 60 FPS on both desktop and mobile. |
+| **UI Thread Offloading (Web Workers)** | Offload heavy tasks (JSON parsing of large STOMP payloads, image compression, search indexing) to `Worker` objects. Use `postMessage` to communicate results back to the main thread. Keep the UI main thread free for rendering and event handling, preventing stutters during data-intensive operations. | Offload heavy tasks (JSON parsing of large STOMP payloads, image compression, search indexing) to Web Workers so the UI main thread never stutters. Essential for complex data processing without blocking the UI. |
+| **CSS-First Rendering** | Use hardware-accelerated CSS properties (`transform`, `opacity`) for animations rather than JS loops or layout-triggering properties (`top`, `left`, `height`). Prefers `will-change` for indicating browser which properties will be animated. Avoids expensive layout thrashing and leverages GPU acceleration for buttery-smooth 60 FPS animations. | Use hardware-accelerated CSS properties (transform, opacity) for animations rather than JS loops or layout-triggering properties (top, left, height). Leverages GPU acceleration for smooth 60 FPS animations on both desktop and mobile. |
 
 ---
-
-*Document created: 2026-09-01*
-*Last updated: 2026-09-01*
 
 *Document created: 2026-09-01*
 *Last updated: 2026-09-01*
