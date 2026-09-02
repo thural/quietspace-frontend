@@ -8,6 +8,17 @@ This plan outlines the step-by-step refactoring of the quietspace-frontend codeb
 
 ## Current Architecture Analysis
 
+### Enterprise Patterns Overview
+The following enterprise patterns complement the MVP refactoring and address additional architectural concerns:
+
+| Pattern | Score | Focus |
+|---------|-------|-------|
+| Preventing Memory Leaks | 7/10 | Recursive child cleanup, consistent destroy chains |
+| Avoiding Heavy Repatches | 5/10 | patchProps for incremental DOM updates |
+| Cross-Component Communication | 9/10 | EventBus and prop callbacks |
+| DOM Element Referencing | 10/10 | Fully compliant |
+| Styling & CSS Separation | 7/10 | CSS Modules, BEM naming, inline style removal |
+
 ### What Already Exists (Strengths)
 
 | Layer | Location | Status |
@@ -69,7 +80,105 @@ These files are already clean and should remain unchanged:
 - `/src/api/` - API request functions
 - `/src/constants/` - Constants and configurations
 
----
+### Enterprise Pattern Details
+
+<details><summary>Expand enterprise patterns</summary>
+
+<details>
+<summary>Pattern 1: Preventing Memory Leaks (7/10)</summary>
+
+**Step 1.1: Fix FeedPage.destroy() to recursively clean up children**
+- **Target**: `src/pages/feed/FeedPage.js`
+- **Change**: Call `instance.destroy()` on the FeedContainerView instance instead of just removing root element
+- **Rationale**: Ensures child views and their disposers are recursively torn down
+- **Tests**: Write unit test verifying recursive destroy on navigation
+
+**Step 1.2: Fix AuthPage.destroy() consistency**
+- **Target**: `src/pages/auth/AuthPage.js`
+- **Change**: Ensure `instance?.destroy()` properly chains BaseView.destroy() behavior
+- **Rationale**: AuthPage already calls destroy correctly, verify consistency
+- **Tests**: Verify existing tests pass
+
+**Step 1.3: Verify Router destroy chain**
+- **Target**: `src/core/Router.js:106-109`
+- **Change**: Confirm currentInstance.destroy() is called on route change (already present)
+- **Tests**: Run router-related tests
+</details>
+
+<details>
+<summary>Pattern 2: Avoiding Heavy Repatches (5/10)</summary>
+
+**Step 2.1: Implement incremental patchProps in FeedContainerView**
+- **Target**: `src/components/feed/FeedContainer.js`
+- **Change**: Override `patchProps(prevProps, nextProps)` to update only changed DOM nodes instead of calling `this.render()` in `_refresh()`
+- **Rationale**: Avoid full DOM reconstruction on feed data changes
+- **Tests**: Write test verifying patchProps updates specific elements without full re-render
+
+**Step 2.2: Add patchProps override to PostCardView for like count updates**
+- **Target**: `src/components/feed/post/PostCard.js`
+- **Change**: Implement `patchProps()` to update only the interaction count display when props change
+- **Rationale**: Targeted DOM updates instead of re-rendering entire post card
+- **Tests**: Write test verifying like count updates without full re-render
+
+**Step 2.3: Add patchProps override to NavbarView for auth state**
+- **Target**: `src/components/navbar/Navbar.js`
+- **Change**: Implement `patchProps()` to toggle display state based on auth changes rather than using inline styles in mountChildren
+- **Rationale**: Consistent pattern for state-driven DOM updates
+- **Tests**: Write test verifying navbar display updates on auth state change without re-mount
+</details>
+
+<details>
+<summary>Pattern 3: Cross-Component Communication (9/10)</summary>
+
+**Step 3.1: Verify no direct sibling view imports exist**
+- **Target**: Grep for sibling view imports across `src/components/`
+- **Change**: Ensure all communication goes through EventBus or props (already compliant)
+- **Tests**: Run existing communication pattern tests
+
+**Step 3.2: Add typed EventBus event patterns**
+- **Target**: `src/core/EventBus.js` — Ensure all view event subscriptions use `on()` with proper cleanup via `autoDispose()`
+- **Change**: Verify all event subscriptions in views follow the pattern: `this.autoDispose(on(EVENT.EVENT_NAME, handler))`
+- **Tests**: Run EventBus integration tests
+</details>
+
+<details>
+<summary>Pattern 4: DOM Element Referencing (10/10)</summary>
+
+**Step 4.1: Maintain compliance — no changes needed**
+- **Target**: Verify all DOM queries use `this.element.querySelector()` or `this.$()`
+- **Change**: Continue using BaseView.$() and $$() scoped methods
+- **Tests**: Run DOM querying tests to confirm no regressions
+</details>
+
+<details>
+<summary>Pattern 5: Styling & CSS Separation (7/10)</summary>
+
+**Step 5.1: Migrate inline styles to CSS classes**
+- **Target**: `src/components/feed/post/PostCardBase.js:23` — `textEl.style.cssText` inline styles
+- **Change**: Create CSS class in `src/styles/feed.css` and apply via `className`
+- **Rationale**: Separate styling from component logic
+- **Tests**: Run visual regression or style tests
+
+**Step 5.2: Enforce BEM naming convention across all CSS**
+- **Target**: All `src/styles/*.css` files
+- **Change**: Review and standardize class names to BEM pattern
+- **Rationale**: Strict naming convention enforcement
+- **Tests**: Run CSS linting if available
+
+**Step 5.3: Add CSS Modules configuration (Vite)**
+- **Target**: `vite.config.js`
+- **Change**: Configure CSS Modules for scoped component styling
+- **Rationale**: Modern CSS encapsulation
+- **Tests**: Run build to verify CSS Modules compile correctly
+
+**Step 5.4: Remove inline style attributes from templates**
+- **Target**: `src/components/navbar/Navbar.js` template inline styles, `src/components/feed/fragments/PostHeader.js` inline styles
+- **Change**: Move all inline `style=` attributes to CSS classes
+- **Rationale**: Full styling separation
+- **Tests**: Verify styles apply correctly after removal
+</details>
+
+</details>
 
 ## Target Architecture
 
@@ -577,7 +686,195 @@ npm run typecheck  # if available
 
 ---
 
-## Success Criteria
+## Architecture Refactoring Patterns
+
+### Step 1 — Defense-in-depth: autoDispose all raw `addEventListener` calls
+
+Make every `addEventListener` registered in `bindEvents()` cleanup-safe by wrapping it in `autoDispose`, so listeners are explicitly removed even if future code changes reuse elements.
+
+**Files needing autoDispose wrapping** (components with raw `addEventListener` in `bindEvents()`):
+
+- `src/components/shared/Clickable.js` — click on `this.element`
+- `src/components/shared/Overlay.js` — clicks on `$('.overlay__backdrop')` + `$('.overlay__close')`
+- `src/components/shared/ModalStyled.js` — click on `$('.modal__backdrop')`
+- `src/components/shared/OverlayWithStore.js` — click on `this.element`
+- `src/components/shared/CheckBox.js` — change on inner `input`
+- `src/components/shared/SwitchStyled.js` — change on inner `input`
+- `src/components/shared/HiddenFileInput.js` — change on inner `fileInput`
+- `src/components/shared/FormStyled.js` — submit on `this.element`
+- `src/components/shared/TextInputStyled.js` — change on `this.element`
+- `src/components/shared/TextAreaStyled.js` — change on `this.element`
+- `src/components/shared/PassInput.js` — change on `this.element`
+- `src/components/shared/InputStyled.js` — focus/blur/change/keydown on inner `input`
+- `src/components/shared/CloseButtonStyled.js` — click on `this.element`
+- `src/components/shared/CustomLink.js` — click on `this.element`
+- `src/components/shared/buttons/*.js` (CustomButton, DarkButton, GradientButton, LightButton, OutlineButton) — click on `this.element`
+- `src/components/profile/follow-section/FollowSection.js` — click on `this.element`
+- `src/components/notification/NotificationContainer.js` — click on `this.element`
+- `src/components/profile/tabs/ProfileTabs.js` — click on `this.element`
+- `src/components/profile/tabs/UserProfileTabs.js` — click on `this.element`
+- `src/components/feed/fragments/PostInteractions.js` — click on `this.element`
+- `src/components/feed/fragments/ReplyInput.js` — click on `this.element`
+- `src/components/feed/fragments/PostHeader.js` — click on `this.element`
+- `src/components/feed/fragments/PostContent.js` — click on `this.element`
+- `src/components/feed/form/*` (EditPostForm, CreateRepostForm, CreatePostForm, CreateCommentForm) — `modal.addEventListener('click', stopPropagation)`
+- `src/components/feed/fragments/ToggleFormSection.js` — click on `$(`input``)
+- `src/components/feed/poll/PollForm.js` — `removeBtn.addEventListener('click')`
+- `src/components/chat/form/BatchSendForm.js` — click on `this.element`
+- `src/components/chat/message/MessageBox.js` — mouseover/mouseout on `this.element`
+- `src/components/chat/sidebar/ChatQuery.js` — focusin/focusout on `this.element`
+- `src/components/chat/message/ChatMenu.js` — click on inner `el`
+- `src/components/notification/base/NotificationCard.js` — click on `this.element`
+- `src/components/profile/UserProfileContainer.js` — click on inner `signoutBtn`
+- `src/components/profile/searchbar/SearchBar.js` — focus/input/blur on inner `input`
+- `src/components/settings/SettingContainer.js` — change on inner `bioInput`, click on inner `btn`
+
+**Implementation pattern:**
+
+```js
+// Before
+bindEvents() {
+  this.element.addEventListener('click', handler);
+}
+
+// After
+bindEvents() {
+  this.element.addEventListener('click', handler);
+  this.autoDispose(() => this.element.removeEventListener('click', handler));
+}
+```
+
+Where the listener is attached to a scoped inner element via `this.$(...)`, capture the reference in a variable so `removeEventListener` can use the same reference.
+
+**Verification:**
+- Write/extend a test in `test/core/BaseView.test.js` that asserts `autoDispose` is called for raw `addEventListener` in a representative subclass
+- Run `npm run lint` and `NODE_OPTIONS=--experimental-vm-modules jest`. Commit.
+
+### Step 2 — Migrate direct delegation to `this.delegate()` / `createDelegationTracker`
+
+Replace the manual `e.target.closest('[data-action]')` click handlers in `bindEvents()` with the shared `this.delegate()` / `createDelegationTracker` helper, so all delegation is centralized and cleanup is automatic.
+
+**Files to change:**
+
+- `src/components/feed/fragments/PostInteractions.js` — convert manual `closest()` block to `this.delegate({ like, dislike, comment })`.
+- `src/components/profile/follow-section/FollowSection.js`
+- `src/components/notification/NotificationContainer.js`
+- `src/components/profile/tabs/ProfileTabs.js`
+- `src/components/profile/tabs/UserProfileTabs.js`
+- `src/components/feed/fragments/ReplyInput.js`
+- `src/components/feed/fragments/PostHeader.js`
+- `src/components/feed/fragments/PostContent.js`
+
+**Implementation pattern:**
+
+```js
+// Before
+bindEvents() {
+  this.element.addEventListener('click', (e) => {
+    const target = e.target.closest('[data-action]');
+    if (!target) return;
+    // ... handler logic
+  });
+}
+
+// After
+bindEvents() {
+  this.delegate({ like: (e, t) => ..., dislike: (e, t) => ..., comment: (e, t) => ... });
+}
+```
+
+Keep `stopPropagation` behaviors intact.
+
+**Verification:**
+- `test/components/PostInteractions.test.js` — verify existing assertions still pass with the delegate-based handler
+- Run lint + tests. Commit.
+
+### Step 3 — Add `setProps` to `BaseView` for incremental prop updates
+
+Add a `setProps(partial)` method on `BaseView` that merges new props and calls an overridable `patchProps(prevProps, nextProps)` hook, so subclasses can update only the affected DOM nodes instead of rebuilding.
+
+**Changes to `src/core/BaseView.js`:**
+- `setProps(partial)`: merges into `this.props`, calls `this.patchProps(prev, next)` if defined, returns `this`.
+- `patchProps()` no-op default hook (subclasses override).
+- Update class JSDoc to document the new lifecycle extension.
+
+**Tests in `test/core/BaseView.test.js`:**
+- `setProps` merges partial into props.
+- `setProps` invokes `patchProps` with prev and next props.
+- `patchProps` default is a no-op.
+
+**Verification:**
+Run `NODE_OPTIONS=--experimental-vm-modules jest test/core/BaseView.test.js`. Commit.
+
+### Step 4 — Implement `patchProps` / incremental update in representative components
+
+Demonstrate the incremental-update pattern in real components. Focus on components that are re-rendered today via full destroy+rebuild.
+
+**Files to change:**
+- `src/components/shared/PostStats.js` — implement `patchProps` to update the like/dislike/comment count text nodes in place.
+- `src/components/shared/CountdownTimer.js` — `patchProps` updates `timeUpMessage` / restarts timer; already uses `autoDispose` for the interval.
+- `src/components/shared/UserAvatar.js` — `patchProps` updates `src`/`chars`/`size` styles in place.
+
+**Implementation pattern:**
+
+```js
+patchProps(prev, next) {
+  if (next.commentCount !== prev.commentCount) {
+    // update only the comment node
+  }
+}
+```
+
+**Verification:**
+- Add/extend component tests asserting `setProps({ commentCount: ... })` updates the DOM without adding/removing nodes.
+- Run lint + tests. Commit.
+
+### Step 5 — Refactor `_rerender()` methods to use `setProps` where possible
+
+Replace full destroy+rebuild re-rendering with incremental `setProps` in components that currently use the heavyweight pattern. For state that genuinely requires structural change (toggling form visibility), keep destroy+rebuild but route through `setProps` so the public API is unified.
+
+**Files to change:**
+- `src/components/feed/post/PostCard.js` — `_toggleCommentForm`, `_toggleRepostForm`, `_toggleEditForm` set internal flags and call `setProps({ _commentFormView: ... })`; `patchProps` re-mounts only the changed child slot. (Full subtree rebuild kept as fallback for error→success transitions.)
+- `src/components/feed/comment/Comment.js` — same pattern for `_toggleCommentForm`.
+- `src/components/feed/FeedContainer.js` and `src/components/chat/message/ChatPanel.js` — keep `_refresh()` (data re-fetch triggers full re-render) but document that `setProps` is the preferred path for prop-only changes.
+
+**Verification:**
+- Extend `test/components/PostCard.test.js` to assert toggling the edit form via the new `setProps`-based path still emits/wires `FORM_CLOSED` and closes correctly, and that `destroy()` runs disposers.
+- Run full test suite. Commit.
+### setProps / patchProps Pattern
+
+## `setProps` / `patchProps`
+
+Instead of full destroy-and-rebuild cycles, components should use incremental prop updates.
+
+```js
+view.setProps({ count: 42 });
+```
+
+`setProps(partial)` merges the partial object into `this.props`, then calls the overridable `patchProps(prevProps, nextProps)` hook.
+
+### Implementing `patchProps`
+
+Subclasses override `patchProps` to update only the DOM nodes affected by the changed props:
+
+```js
+patchProps(prev, next) {
+  if (next.count !== prev.count) {
+    this._countEl.textContent = String(next.count);
+  }
+}
+```
+
+### When to use
+
+- **Use `setProps`** for prop-only changes (counters, text, toggling child visibility, style tweaks).
+- **Use full `render()`** only for initial mount or structural changes (different template, different parent).
+
+### Guidelines
+
+- Store element references in `mountChildren()` for nodes that will be patched.
+- Keep `patchProps` idempotent — it should only update what actually changed.
+- The default `patchProps` is a no-op; omitting it is fine for leaf components with no incremental updates.
 
 - [ ] No View class contains business logic (API calls, STOMP subscriptions, state management)
 - [ ] All Views are "dumb" - only render HTML and delegate events
@@ -587,8 +884,69 @@ npm run typecheck  # if available
 - [ ] All existing functionality preserved
 - [ ] Unit tests for Presenters
 - [ ] Lint passes without errors
-
 ---
+
+## Flyweight / Delegation Pattern
+
+### Goals
+- Reduce event listener count by ~67% (from ~1500 to ~500 for 500 posts)
+- Consolidate per-instance event handling to container-level delegation
+- Maintain all existing functionality
+- Achieve measurable memory and CPU savings on low-end mobile devices
+
+### Event Delegation Strategy
+
+Instead of attaching individual event listeners to each component instance, use container-level delegation with `data-action` attributes and the `createDelegationTracker` helper. This consolidates N listeners into a single delegated listener.
+
+**Pattern:**
+
+```js
+// Before: per-instance listeners
+bindEvents() {
+  this.element.addEventListener('click', handler1);
+  this.element.addEventListener('click', handler2);
+}
+
+// After: single delegated listener
+bindEvents() {
+  const tracker = createDelegationTracker(this.element, {
+    like: (e, target) => emit(EVENT.POST_LIKE_CLICKED, { postId: target.dataset.postId }),
+    delete: (e, target) => emit(EVENT.POST_DELETE_REQUESTED, { postId: target.dataset.postId }),
+  });
+  tracker.attach();
+  this.autoDispose(() => tracker.detach());
+}
+```
+
+### BaseView `delegate()` Helper
+
+The `delegate()` convenience method on `BaseView` simplifies event delegation:
+
+```js
+delegate(actionMap, eventType = 'click') {
+  const tracker = createDelegationTracker(this.element, actionMap, eventType);
+  tracker.attach();
+  this.autoDispose(() => tracker.detach());
+}
+```
+
+### Components Already Refactored
+- CommentControls: 2-3 listeners → 1 delegated listener (~67% savings)
+- Poll: N listeners for N options → 1 delegated listener (~90%+ savings)
+- ShareMenu: 2 ClickableView listeners → 1 delegated listener (~50% savings)
+- PostMenu: 2-4 ClickableView listeners → 1 delegated listener (~60% savings)
+- MessageBox: 1 direct listener + hover → 1 delegated listener + hover (~50% savings)
+- ChatCard: 1 direct listener → 1 delegated listener (cleaner pattern)
+- PostCard: 1 direct click listener → 1 delegated listener (uses new helper)
+
+### Remaining Opportunities
+- ChatSidebar: delegate chat selection on sidebar container
+- Any component with per-instance `addEventListener` for click/hover on child elements
+
+### Verification
+- Run `npm test` to ensure all 109 test suites pass
+- Use Chrome DevTools → Performance tab to compare event listener counts before/after
+- Test on low-end device or with CPU throttling (4x)
 
 ## Estimated Effort
 
@@ -710,6 +1068,105 @@ export class PostCardPresenter extends BasePresenter {
   }
 }
 ```
+
+---
+
+# Real-Time WebSocket/STOMP & Offline PWA Sync Architecture
+
+## Overview
+Address the architectural gaps identified in the codebase analysis:
+
+1. **Service Workers for PWA & Caching** — `pwaService.js` exists but `sw.js` is missing; no shell asset caching, no push notifications, no feed snapshot storage.
+2. **Background Sync API** — `OfflineQueue` provides IndexedDB-backed mutation queue, but there is no `registration.sync.register()` integration or SW `sync` event listener to flush the queue on connectivity restore.
+
+## Status: IN_PROGRESS
+
+### Step 1: Create Service Worker with Asset Caching and Background Sync Listener
+
+**File:** `public/sw.js` (new file)
+
+**Changes:**
+- Implement `install` event with cache-first strategy for shell assets (HTML, CSS, JS bundles)
+- Implement `activate` event to clean up old caches
+- Implement `fetch` event with network-first for API calls and cache-first for static assets
+- Implement `sync` event listener that registers on tag `sync-queue`
+- Implement `push` event listener for push notifications
+- Add `SKIP_WAITING` message handler for immediate activation
+
+**Why:** The service worker script is the foundation for PWA caching and Background Sync. Without it, `pwaService.js` registration has no effect.
+
+**Tests:** Create `test/sw.test.js` to verify:
+- SW installs and caches shell assets
+- SW activates and cleans old caches
+- SW fetch event serves cached assets when offline
+- SW sync event triggers queue flush
+- SW push event shows notification
+
+### Step 2: Enhance pwaService.js with Background Sync Registration
+
+**File:** `src/services/pwaService.js`
+
+**Changes:**
+- After successful SW registration, check for `sync` API support
+- Register background sync tag `sync-queue` if supported
+- Add `registerBackgroundSync()` exported function
+- Add `requestBackgroundSync()` helper that can be called from app code when mutations are queued
+
+**Why:** The app needs to tell the SW when there are pending mutations to sync. The Background Sync API requires the app to call `registration.sync.register('sync-queue')` to trigger the SW `sync` event.
+
+**Tests:** Update `test/services/pwaService.test.js` to verify:
+- `registerBackgroundSync()` calls `registration.sync.register('sync-queue')`
+- Graceful fallback when `sync` API is not supported
+- `requestBackgroundSync()` works correctly
+
+### Step 3: Integrate OfflineQueue with Background Sync
+
+**File:** `src/services/socket/OfflineQueue.js`
+
+**Changes:**
+- After `enqueue()`, automatically call `pwaService.requestBackgroundSync()` to trigger SW sync
+- Add `enqueueAndSync()` convenience method that enqueues and requests background sync
+- Import `requestBackgroundSync` from `pwaService`
+
+**Why:** When the app queues a mutation while offline, it should immediately tell the SW to prepare for background sync. When connectivity restores, the SW flushes the queue.
+
+**Tests:** Update `test/services/OfflineQueue.test.js` to verify:
+- `enqueue()` triggers background sync registration
+- `enqueueAndSync()` works correctly
+- Graceful fallback when SW/sync not available
+
+### Step 4: Add PWA Manifest for Installability
+
+**File:** `public/manifest.json` (new file)
+
+**Changes:**
+- Create web app manifest with app name, icons, theme color, display mode
+- Reference icons in `public/assets/icons/` directory
+- Set `start_url`, `background_color`, `display: standalone`
+
+**Why:** A manifest is required for the browser to prompt "Add to Home Screen" and for the SW to have proper installability context.
+
+**Tests:** Verify manifest is valid JSON and contains required fields.
+
+### Step 5: Update index.html to Link Manifest and Theme Color
+
+**File:** `public/index.html`
+
+**Changes:**
+- Add `<link rel="manifest" href="/manifest.json">`
+- Add `<meta name="theme-color" content="#...">`
+- Add `<link rel="apple-touch-icon" href="/assets/icons/icon-192.png">`
+
+**Why:** Browsers need the manifest link and theme color meta tags for proper PWA behavior.
+
+**Tests:** Verify HTML contains correct manifest link.
+
+### Step 6: Run Full Test Suite and Fix Any Issues
+
+**Actions:**
+- Run `npm test` to execute all tests
+- Fix any failing tests
+- Ensure all new functionality is covered
 
 ---
 
