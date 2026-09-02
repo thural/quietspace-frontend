@@ -1168,7 +1168,22 @@ Address the architectural gaps identified in the codebase analysis:
 - Fix any failing tests
 - Ensure all new functionality is covered
 
+## Enterprise Principles Reference
+
+The following enterprise design principles guide the MVP decoupling refactoring. Each pattern includes how to apply it in vanilla JavaScript and its architectural purpose.
+
+| Principle / Pattern | How to Apply in Vanilla JS | Architecture,Practical Purpose |
+|---------------------|----------------------------|--------------------------------|
+| **Single Responsibility (SRP)** | Separate DOM rendering from data fetching and WebSocket logic. View class only renders HTML; Service handles WebSocket data and API calls. | Component only renders HTML; Service handles WebSocket data. Ensures each component has one reason to change, making the codebase more maintainable and easier to test. |
+| **Open/Closed Principle (OCP)** | Use Base View Classes that extend base capabilities (e.g., auto-cleanup of listeners, setProps/patchProps). Add new functionality by extending BaseView or overriding hooks rather than modifying existing core components. | Extend functionality without modifying existing core components. New presenters or view behaviors can be added by subclassing BaseView, keeping the foundation stable. |
+| **Dependency Injection (DIP)** | Pass services (STOMP client, API client, Cache store) into view constructors rather than having views import them directly. Eases unit testing, mocking, and decoupled development. | Pass services into view constructors. Eases unit testing, mocking, and decoupled development. Services are injected via `presenter.injectServices(services)` or factory pattern, keeping views completely decoupled from concrete service implementations. |
+| **Observer / Pub-Sub Pattern** | Use a centralized Event Bus to broadcast global events (e.g., POST_CREATED, WS_CONNECTED). Components publish/subscribe to events rather than calling each other's inner methods directly. | Prevents components from calling each other's inner methods directly. Provides loose coupling between components through a central event bus, enabling scalable cross-component communication. |
+| **Flyweight / Delegation** | Use Event Delegation on long feeds (e.g., 1 listener on the feed container instead of 500 on buttons). Consolidate per-instance event handling to container-level delegation with `data-action` attributes. | Massive CPU and memory savings on low-end mobile devices. Reduces event listener count by ~67% (from ~1500 to ~500 for 500 posts), improving performance on resource-constrained devices. |
+
 ---
+
+*Document created: 2026-09-01*
+*Last updated: 2026-09-01*
 
 *Document created: 2026-09-01*
 *Last updated: 2026-09-01*
