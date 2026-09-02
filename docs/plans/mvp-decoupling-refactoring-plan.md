@@ -1202,3 +1202,151 @@ The following enterprise design principles guide the MVP decoupling refactoring.
 
 *Document created: 2026-09-01*
 *Last updated: 2026-09-01*
+
+## React Hooks vs Vanilla JS MVP Architecture Comparison
+
+In **React**, custom hooks achieve decoupling by isolating state and side-effect logic from JSX rendering. In a pure Vanilla JavaScript Light View Class architecture, we achieve this exact same boundary using the **Model-View-Presenter (MVP) pattern** or the **Controller Strategy pattern**.
+
+### The Decoupling Boundary
+
+| Concern | React (Custom Hooks) | Vanilla JS (MVP / Controller) |
+|---|---|---|
+| **State Management** | `useState`, `useReducer` hooks isolate state logic | `Presenter` class holds component state; View is "dumb" render engine |
+| **Side Effects** | `useEffect` handles API calls, subscriptions, timers | `Presenter` handles STOMP subscriptions, API calls, data transformation |
+| **JSX Rendering** | Return JSX from hook or component function | View class implements `template()`, `render()`, `patchProps()` methods |
+| **Dependency Injection** | Hooks receive dependencies as arguments | Presenter receives services via `injectServices(services)` or constructor |
+| **Testing** | Mock hooks and test logic in isolation | Mock View interface, inject mock services, test Presenter state transitions |
+
+### Architectural Layout: MVP Pattern for Light Views
+
+```text
+User Interactions (Clicks/Inputs)
+  │
+  ▼
+┌─────────────────────────────────────┐
+│                                     │
+▼                                     │
+┌──────────────┐    Calls Methods    ┌──┴───────────┐    Updates State/Calls    ┌──────────────┐
+│  Light View  │ ──────────────────► │  Presenter   │ ───────────────────────► │ Services/Bus │
+│ (DOM Render) │ ◄────────────────── │ (Pure Logic) │ ◄─────────────────────── │ (STOMP/Store)│
+└──────────────┘    Updates UI via   └──────────────┘    Emits Data / Events    └──────────────┘
+                     Interface
+```
+
+### View (FeedCardView.js)
+
+- Only knows how to render HTML
+- Captures raw DOM events (click, input, submit)
+- Exposes update methods (e.g., `setLikeCount(count)`, `showEditForm()`)
+- **Zero business logic** — no API calls, no STOMP handlers, no state management
+
+### Presenter (FeedCardPresenter.js)
+
+- Pure JavaScript object — **no DOM access**
+- Holds business rules and component state
+- Handles STOMP/API payloads and data transformations
+- Calls methods on the View to update DOM (e.g., `view.setLikeCount(count)`)
+- Emits data/events via EventBus or callback handlers
+- Auto-disposes all subscriptions via `autoDispose()`
+
+### Services (StompService.js, EventBus.js, FeedService.js)
+
+- Injected directly into the Presenter via **Dependency Injection (DIP)**
+- STOMP service manages WebSocket connection, reconnects, heartbeats
+- EventBus service handles cross-component communication
+- Feed service handles API requests and response transformations
+
+### Before (React-like pattern directly in View class ❌)
+
+```javascript
+export class FeedCardView extends BaseView {
+  constructor({ post }) {
+    super({ post });
+    this._postData = feedService(post);          // ❌ Business logic in view
+    this._handleLikeClick = (event) => {         // ❌ Side effect in view
+      feedService.likePost(this.props.post.id);
+      this.setLikeCount(++this._likeCount);
+    };
+  }
+
+  bindEvents() {
+    this.element.addEventListener('click', this._handleLikeClick);
+  }
+}
+```
+
+### After (MVP pattern ✅)
+
+**View (FeedCardView.js):**
+```javascript
+export class FeedCardView extends BaseView {
+  constructor(props) {
+    super(props);
+    // No business logic, no service calls, no event handlers
+  }
+
+  template() {
+    return `<div class="feed-card">...</div>`;
+  }
+
+  bindEvents() {
+    // Only capture raw DOM events, delegate to presenter callbacks
+    this.element.addEventListener('click', (event) =>
+      this.props.onLikeClick?.(event)
+    );
+  }
+
+  // Expose update methods for Presenter to call
+  setLikeCount(count) { this._likeCountEl.textContent = count; }
+  showEditForm() { /* DOM-only toggle */ }
+  hideEditForm() { /* DOM-only toggle */ }
+}
+```
+
+**Presenter (FeedCardPresenter.js):**
+```javascript
+import { BasePresenter } from '@/core/BasePresenter';
+
+export class FeedCardPresenter extends BasePresenter {
+  constructor(view, { props, services }) {
+    super(view, { props });
+    this.services = services;
+    this.state = { likeCount: 0 };
+  }
+
+  onInit() {
+    // Business logic lives here
+    this._unsubscribe = this.services.stomp.on(
+      'POST_LIKE',
+      (postId) => this._handleLikeServerResponse(postId)
+    );
+    this.autoDispose(this._unsubscribe); // Automatic cleanup
+  }
+
+  _handleLikeServerResponse(postId) {
+    if (postId === this.props.post.id) {
+      this.services.feed.likePost(this.props.post.id);
+      this.state.likeCount += 1;
+      this.view.setLikeCount(this.state.likeCount);
+    }
+  }
+
+  destroy() {
+    this._unsubscribe();
+    super.destroy();
+  }
+}
+```
+
+### Key Benefits of This Approach
+
+| Benefit | React Hooks | Vanilla JS MVP |
+|---|---|---|
+| **Separation of Concerns** | Hooks separate state/side-effects from JSX | Presenter separates business logic from DOM render |
+| **Testability** | Test hooks in isolation | Test Presenter with mock View + mock Services |
+| **Zero DOM Access in Logic** | useEffect can access DOM but shouldn't | Presenter has no DOM reference — pure JS |
+| **Dependency Injection** | Custom hooks receive deps as args | Presenter.injectServices(services) or constructor |
+| **Lifecycle Management** | useEffect cleanup return | BasePresenter.destroy() auto-disposes all |
+| **Framework Independence** | React-specific | Vanilla JS, works with any DOM library |
+
+This exact same decoupling boundary that React achieves with custom hooks is achieved in the Vanilla JS architecture with the MVP pattern — keeping the View "dumb" and the Presenter smart.
