@@ -1,9 +1,9 @@
 import { BasePresenter } from '@/core/BasePresenter';
 import { pickNotificationFilter } from '@/utils/notificationUtils.js';
 import { NotificationType } from '@/api/schemas/notification.js';
-import { CommentNotificationView } from '../fragments/CommentNotification.js';
-import { FollowNotificationView } from '../fragments/FollowNotification.js';
-import { PostNotificationView } from '../fragments/PostNotification.js';
+import { CommentNotificationView } from '@/components/notification/fragments/CommentNotification.js';
+import { FollowNotificationView } from '../follow-notification/FollowNotification.js';
+import { PostNotificationView } from '@/components/notification/fragments/PostNotification.js';
 
 const NOTIFICATION_CARD_REGISTRY = {
   [NotificationType.COMMENT_REACTION]: CommentNotificationView,

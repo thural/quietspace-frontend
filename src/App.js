@@ -17,7 +17,7 @@ import ProfilePage from './pages/profile/ProfilePage.js';
 import UserProfileContainer from './components/profile/UserProfileContainer.js';
 import ProfileContainer from './components/profile/ProfileContainer.js';
 import NotificationPage from './pages/notification/NotificationPage.js';
-import NotificationList from './components/notification/list/NotificationList.js';
+import NotificationList from './components/notification/notification-list/NotificationList.js';
 import SettingsPage from './pages/settings/SettingsPage.js';
 import SignoutPage from './pages/auth/signout/SignoutPage.js';
 import ErrorComponent from './components/shared/errors/ErrorComponent.js';

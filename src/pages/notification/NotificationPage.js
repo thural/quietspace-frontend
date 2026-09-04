@@ -1,4 +1,4 @@
-import NotificationContainer from '../../components/notification/NotificationContainer.js';
+import NotificationContainer from '../../components/notification/notification-container/NotificationContainer.js';
 
 /**
  * NotificationPage - Notification page
