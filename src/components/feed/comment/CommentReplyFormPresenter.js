@@ -1,5 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { replyFormService } from '@/services/hook/feed/replyFormService';
 
 export class CommentReplyFormPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -12,7 +11,7 @@ export class CommentReplyFormPresenter extends BasePresenter {
 
   onInit(props) {
     try {
-      const formData = replyFormService(props.postId, props.parentId, props.toggleView);
+      const formData = this.services.replyForm(props.postId, props.parentId, props.toggleView);
       this.setState({ formData, error: null });
     } catch (error) {
       this.setState({ formData: null, error });

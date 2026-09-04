@@ -1,6 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { commentService } from '@/services/hook/feed/commentService';
-import { reactionService } from '@/services/hook/feed/reactionService';
 import { ContentType } from '@/api/schemas/common';
 import { ReactionType } from '@/api/schemas/reaction';
 import { EVENT, on } from '@/core/EventBus';
@@ -17,7 +15,7 @@ export class CommentPresenter extends BasePresenter {
 
   onInit(props) {
     try {
-      const commentData = commentService(props.comment);
+      const commentData = this.services.comment(props.comment);
       this._comment = props.comment;
       this._setupSubscriptions();
       this.setState({ commentData, comment: props.comment, error: null });
@@ -37,7 +35,7 @@ export class CommentPresenter extends BasePresenter {
     const comment = this.options.props?.comment;
     if (!comment) return;
 
-    const handleReaction = reactionService(comment.id);
+    const handleReaction = this.services.reaction(comment.id);
 
     const handleLikeClick = (e) => {
       if (e?.detail?.commentId === comment.id) {

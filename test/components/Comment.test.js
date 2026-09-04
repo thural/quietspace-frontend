@@ -73,6 +73,7 @@ describe('CommentPresenter', () => {
     commentService.mockReturnValue(mockCommentData);
 
     const presenter = new CommentPresenter(mockView);
+    presenter.injectServices({ comment: commentService });
     presenter.onInit({ comment: mockComment });
 
     expect(commentService).toHaveBeenCalledWith(mockComment);
@@ -83,6 +84,7 @@ describe('CommentPresenter', () => {
     commentService.mockImplementation(() => { throw new Error('service error'); });
 
     const presenter = new CommentPresenter(mockView, { props: { comment: { id: 'c1' } } });
+    presenter.injectServices({ comment: commentService });
     presenter.onInit({ comment: { id: 'c1' } });
 
     expect(mockView.setError).toHaveBeenCalled();

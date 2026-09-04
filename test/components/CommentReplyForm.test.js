@@ -49,6 +49,7 @@ describe('CommentReplyFormPresenter', () => {
     replyFormService.mockReturnValue(mockFormData);
 
     const presenter = new CommentReplyFormPresenter(mockView);
+    presenter.injectServices({ replyForm: replyFormService });
     presenter.onInit({ postId: 'p1', parentId: 'c1', toggleView: jest.fn() });
 
     expect(replyFormService).toHaveBeenCalledWith('p1', 'c1', expect.any(Function));

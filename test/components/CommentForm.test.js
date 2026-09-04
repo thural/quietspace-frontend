@@ -41,6 +41,7 @@ describe('CommentFormPresenter', () => {
     commentFormService.mockReturnValue(mockFormData);
 
     const presenter = new CommentFormPresenter(mockView);
+    presenter.injectServices({ commentForm: commentFormService });
     presenter.onInit({ postId: 'p1' });
 
     expect(commentFormService).toHaveBeenCalledWith('p1');

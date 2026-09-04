@@ -73,6 +73,7 @@ describe('CommentReplyPresenter', () => {
     commentService.mockReturnValue(mockCommentData);
 
     const presenter = new CommentReplyPresenter(mockView);
+    presenter.injectServices({ comment: commentService });
     presenter.onInit({ comment: mockComment });
 
     expect(commentService).toHaveBeenCalledWith(mockComment);

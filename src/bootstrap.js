@@ -18,6 +18,9 @@ import batchShareFormService from './services/hook/chat/batchShareFormService.js
 import { messageService } from './services/hook/chat/messageService.js';
 import chatQueryService from './services/hook/chat/chatQueryService.js';
 import { createSearch } from './services/hook/search/searchService.js';
+import { commentService } from './services/hook/feed/commentService.js';
+import { commentFormService } from './services/hook/feed/commentFormService.js';
+import { replyFormService } from './services/hook/feed/replyFormService.js';
 
 const SERVICE_REGISTRY = [
   {
@@ -89,6 +92,9 @@ export function initializeServices() {
   ServiceRegistry.register('message', messageService);
   ServiceRegistry.register('chatQuery', chatQueryService);
   ServiceRegistry.register('createSearch', createSearch);
+  ServiceRegistry.register('comment', commentService);
+  ServiceRegistry.register('commentForm', commentFormService);
+  ServiceRegistry.register('replyForm', replyFormService);
 }
 
 /**
