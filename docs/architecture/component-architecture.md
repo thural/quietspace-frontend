@@ -1,0 +1,395 @@
+# UI Components Architecture (MVP Pattern)
+
+## Overview
+This document describes the UI component architecture following the Model-View-Presenter (MVP) pattern as outlined in the `mvp-decoupling-refactoring-plan.md`. The architecture achieves strict decoupling between component View and component logic, where Views are "dumb" render engines and Presenters handle all business logic, state management, and network subscriptions.
+
+The architecture is organized into three sub-layers within L3 (MVP Components):
+
+```
+L3a — View (dumb render engine)
+L3b — Presenter (business logic + state management)
+L3c — Factory (View + Presenter lifecycle wiring)
+```
+
+## Component Pattern
+
+### The MVP Triad
+
+Every component follows this structure:
+
+```text
+┌─────────────────────────────────────────────────────────┐
+│                    Factory/Orchestrator                  │
+│              (creates View + Presenter pair)              │
+└─────────────────────┬───────────────────────────────────┘
+                      │
+              ┌───────┴───────┐
+              │               │
+              ▼               ▼
+┌─────────────────┐   ┌─────────────────┐
+│      View       │   │    Presenter    │
+│  (Dumb UI)      │◄────►│  (Business)     │
+│                 │   │                 │
+│ - template()    │   │ - State mgmt    │
+│ - render()      │   │ - API calls     │
+│ - bindEvents()  │   │ - STOMP subs    │
+│ - patchProps()  │   │ - Validation    │
+│ - setProps()    │   │ - Transform     │
+└─────────────────┘   └────────┬────────┘
+                          │
+                        ┌─┴─┐
+                        │ Services │
+                        │ (injected)│
+                        └──────────┘
+```
+
+### Component Lifecycle (Enforced by Factory)
+
+1. **Factory creates View instance**: `new ViewClass(props)`
+2. **Factory creates Presenter instance**: `new PresenterClass(view, { props })`
+3. **Presenter injects services**: `presenter.injectServices(services)`
+4. **Presenter initializes**: `presenter.onInit(props)`
+5. **Factory returns mount/destroy**:
+   - `mount(container)`: `container.appendChild(view.render())`
+   - `destroy()`: `presenter.destroy(); view.destroy()`
+
+### View Responsibilities (L3a)
+
+Views are **dumb render engines** that:
+
+- ✅ **Only render HTML** based on props/state
+- ✅ **Only capture events** via `this.delegate()` or `props.onXxx?.()`
+- ✅ **Expose update methods** for Presenter to call (e.g., `updatePosts()`, `updateLikeCount()`, `showEditForm()`)
+- ✅ **No service imports** — no direct API calls, no EventBus subscriptions
+- ✅ **No business logic** — no state management, no data fetching
+- ✅ **Scoped DOM only**: `this.element.querySelector` / `this.$()`
+
+**Forbidden in Views:**
+- ❌ Service imports (`import { feedService }`)
+- ❌ Store imports
+- ❌ `fetch()` calls
+- ❌ EventBus `on(EVENT.*)` subscriptions for business logic
+- ❌ `document.querySelector` (use `this.$()` scoped methods)
+- ❌ Business state management
+
+**Required in Views:**
+- ✅ `template()` — returns HTML string
+- ✅ `render()` — creates DOM elements (calls `this.mountChildren()` and `this.bindEvents()` via BaseView)
+- ✅ `mountChildren()` — creates and mounts child views
+- ✅ `bindEvents()` — captures raw events, forwards via delegation or props callbacks
+- ✅ Update methods: `updatePosts()`, `updateLoading()`, `updateError()`, `updateLikeCount()`, `showEditForm()`, `hideEditForm()`, etc.
+- ✅ `setProps()` — for incremental prop updates via `patchProps()`
+- ✅ `setError()`, `setData()`, `setLoaded()`, etc. — state setters
+
+### Presenter Responsibilities (L3b)
+
+Presenters are **pure JS objects with no DOM access** that:
+
+- ✅ **Own component state**: `this.state = { ... }`
+- ✅ **Call L2 Services + L1 Stores**: API calls, payload transforms, validation
+- ✅ **Subscribe to EventBus**: `on(EVENT.EVENT_NAME, handler)` with `autoDispose()` cleanup
+- ✅ **Drive View via update API**: `onStateChange(prev, next)` calls `view.updateXxx()`
+- ✅ **No DOM access**: No `document`, no `this.element`, no `querySelector`
+- ✅ **No View imports**: Presenters don't import Views or other Components
+
+**Forbidden in Presenters:**
+- ❌ `document` access
+- ❌ `this.element` manipulation
+- ❌ `querySelector` calls
+- ❌ View imports (`import { XxxView }`)
+- ❌ Factory imports (`import { createXxxFactory }`)
+- ❌ Direct service imports (must use `this.services.*` via DI)
+
+**Required in Presenters:**
+- ✅ `constructor(view, options)` — stores view reference, initializes `this.services = {}`
+- ✅ `injectServices(services)` — receives injected services map
+- ✅ `onInit(props)` — business logic, API calls, EventBus subscriptions
+- ✅ `onStateChange(prev, next)` — updates View when state changes
+- ✅ `setState(partialState)` — merges state and triggers `onStateChange`
+- ✅ `autoDispose(cleanupFn)` — registers cleanup callbacks (unsubscribes, timers)
+- ✅ `destroy()` — runs all disposers, cleans up subscriptions
+
+**Required Service Injection Pattern:**
+```javascript
+// Presenter constructor
+constructor(view, { props }) {
+  super(view, { props });
+  this.services = {};          // Abstraction — will be filled by injectServices
+  this.state = {};
+  this.disposers = [];
+}
+
+// Factory injects services
+function createFeedContainerFactory() {
+  return createViewPresenterFactory(
+    FeedContainerView,
+    FeedContainerPresenter,
+    { feed: feedService }     // Service names/keys — not concrete imports
+  );
+}
+
+// Presenter uses abstraction
+_loadData() {
+  const data = this.services.feed();   // ✅ Via this.services, not direct import
+  this.setState({ data });
+}
+```
+
+### Factory Responsibilities (L3c)
+
+Factories are **thin wrappers** that:
+
+- ✅ **Sole constructor** of View+Presenter pairs
+- ✅ Pull services from `ServiceRegistry.getAll()` (Phase 4) or receive as third argument
+- ✅ Call `presenter.injectServices(services)`
+- ✅ Call `presenter.onInit(props)`
+- ✅ Return `{ mount(container), destroy() }` with proper ordering:
+  - `presenter.destroy(); view.destroy();`
+- ✅ **No business logic**, no DOM building, no service implementation
+- ✅ **No View class imports** — factories are framework glue only
+
+**Forbidden in Factories:**
+- ❌ Business logic
+- ❌ DOM building
+- ❌ Service implementation
+- ❌ View class importing other Views
+
+**Required in Factories:**
+- ✅ `createViewPresenterFactory(ViewClass, PresenterClass, services)`
+- ✅ Proper mount/destroy ordering
+- ✅ Service injection before `onInit()` call
+
+## User Interface Components
+
+### Feed Components
+
+| Component | View | Presenter | Factory | Status |
+|-----------|------|-----------|---------|--------|
+| **FeedContainer** | `FeedContainer.js` | `FeedContainerPresenter.js` ✅ | `FeedContainerFactory.js` ✅ | Complete |
+| **PostCard** | `PostCard.js` ✅ | `PostCardPresenter.js` ✅ | `PostCardFactory.js` ✅ | Complete |
+| **CommentPanel** | `CommentPanel.js` | `CommentPanelPresenter.js` ✅ | `CommentPanelFactory.js` ✅ | Complete |
+| **PostLoader** | `PostLoader.js` ✅ | `PostLoaderPresenter.js` ✅ | `PostLoaderFactory.js` ✅ | Complete (Phase 3) |
+| **PostMessageCard** | `PostMessageCard.js` ✅ | `PostMessageCardPresenter.js` ✅ | `PostMessageCardFactory.js` ✅ | Complete (Phase 3) |
+| **PostReplyCard** | `PostReplyCard.js` ✅ | `PostReplyCardPresenter.js` ✅ | `PostReplyCardFactory.js` ✅ | Complete (Phase 3) |
+| **FollowNotification** | `FollowNotification.js` ✅ | `FollowNotificationPresenter.js` ✅ | `FollowNotificationFactory.js` ✅ | Complete (Phase 3) |
+
+### Chat Components
+
+| Component | View | Presenter | Factory | Status |
+|-----------|------|-----------|---------|--------|
+| **ChatPanel** | `ChatPanel.js` ✅ | `ChatPanelPresenter.js` ✅ | `ChatPanelFactory.js` ✅ | Complete |
+| **ChatContainer** | `ChatContainer.js` ✅ | `ChatContainerPresenter.js` ✅ | `ChatContainerFactory.js` ✅ | Complete |
+| **MessageBox** | `MessageBox.js` | `MessageBoxPresenter.js` (existing) | `MessageBoxFactory.js` (existing) | Pre-existing |
+
+### Notification Components
+
+| Component | View | Presenter | Factory | Status |
+|-----------|------|-----------|---------|--------|
+| **NotificationContainer** | `NotificationContainer.js` ✅ | `NotificationContainerPresenter.js` ✅ | `NotificationContainerFactory.js` ✅ | Complete |
+| **FollowNotification** (fragments) | `FollowNotification.js` ✅ | `FollowNotificationPresenter.js` ✅ | `FollowNotificationFactory.js` ✅ | Complete (Phase 3) |
+
+### Shared Leaf Views
+
+| Component | Purpose | Status |
+|-----------|---------|--------|
+| **PostStats.js** | Like/dislike/count display | Pre-existing, uses delegation |
+| **CountdownTimer.js** | Timer display | Pre-existing |
+| **UserAvatar.js** | User profile avatar | Pre-existing |
+| **PostSkeletonView.js** | Loading skeleton | Pre-existing |
+| **PostMessageSkeletonView.js** | Message card skeleton | Pre-existing |
+| **NotificationSkeletonView.js** | Notification skeleton | Pre-existing |
+| **NotificationCard.js** | Individual notification card | Pre-existing, uses delegation |
+
+### Form Components
+
+| Component | Purpose | Status |
+|-----------|---------|--------|
+| **CreatePostForm.js** | Post creation form | Pre-existing |
+| **EditPostForm.js** | Post edit form | Pre-existing |
+| **CreateCommentForm.js** | Comment creation form | Pre-existing |
+| **CreateRepostForm.js** | Repost form | Pre-existing |
+| **ToggleFormSection.js** | Form section toggles | Pre-existing |
+
+## Component Dependency Diagram
+
+```text
+L5 App Composition        (App.js, bootstrap.js, pages)
+    ↓ (uses factories + ServiceRegistry)
+L3c Factories             (FeedContainerFactory, PostCardFactory, etc.)
+    ↓ (inject services + onInit)
+L3b Presenters            (FeedContainerPresenter, PostCardPresenter, etc.)
+    ↓ (inject services from L0 + call L1/L2)
+L1 Global State / Data    (zustand stores, api/*,
+                         data/*Service hooks)
+    ↓ (fetchers, no DOM access)
+L0 Core Foundations       (BaseView, BasePresenter,
+                         ViewPresenterFactory,
+                         ServiceRegistry, EventBus,
+                         delegation, dom utils)
+```
+
+### Communication Patterns
+
+#### View → Presenter
+- Constructor `props`: `{ post, chatId, notification, ... }`
+- `props.onXxx?.()` callbacks (e.g., `onLikeClick`, `onEditClick`)
+- `setProps()` for prop-only changes
+
+#### Presenter → View
+- `view.updateXxx()` methods (e.g., `view.updateLikeCount(n)`, `view.showEditForm()`)
+- `view.setXxx()` setters (e.g., `view.setData(posts)`, `view.setError(error)`)
+- `onStateChange(prev, next)` — called by `presenter.setState()`
+
+#### Presenter → Services
+- `this.services.xxxFn()` — injected service calls
+- Example: `this.services.feed()`, `this.services.post(postId)`, `this.services.chat(chatId)`
+
+#### View → Presenter (Event Bus)
+- Presenters subscribe: `on(EVENT.EVENT_NAME, handler)` with `autoDispose()`
+- Example: `on(EVENT.POST_LIKE_CLICKED, handler)`, `on(EVENT.POST_DELETED, handler)`
+
+#### Sibling Components
+- **Never import each other** — use EventBus or props callbacks
+- Example: `EVENT.POST_CREATED` published by one component, subscribed by another via EventBus
+
+#### Component → Router/Navigation
+- Factory `mount(container)` returns `view.element`
+- Pages call `instance.destroy()` on navigation (recursive — children + disposers)
+- Router calls `currentInstance.destroy()` on route change
+
+## Dependency Rules (Component-Level)
+
+```text
+- Views (L3a) must NOT import:
+    • Services (L2)
+    • Stores (L1 beyond props)
+    • Sibling Views
+    • document (use this.$() instead)
+    • EventBus on() for business logic
+
+- Presenters (L3b) must NOT touch:
+    • DOM (no document, no this.element, no querySelector)
+    • View imports
+    • Factory imports
+    • Direct service imports (must use this.services.*)
+
+- Factories (L3c) must NOT contain:
+    • Business logic
+    • DOM building
+    • Service implementation
+
+- Services (L2) must NOT import:
+    • Views
+    • Presenters
+    • Factories
+
+- L0 Core Foundations must NOT import anything from L1-L5
+
+- Cross-component traffic: EventBus or props callbacks only
+  (never direct sibling imports)
+
+- Event listeners: prefer this.delegate(); 
+  any raw addEventListener must be paired with 
+  autoDispose(() => removeEventListener(...))
+
+- Rendering: setProps/patchProps for prop-only changes;
+  render() only for mount or structural change;
+  virtualize with IntersectionObserver for large feeds
+
+- Animations: transform / opacity (+ will-change), 
+  never top/left/height loops;
+  heavy work (large STOMP JSON, image compression, 
+  search index) goes to Web Workers, never the UI thread
+```
+
+## Known Component Deviations (Design Choices)
+
+| Component | Deviation | Why | Priority |
+|-----------|-----------|-----|----------|
+| **FeedContainer.js** | View overrides `render()` without `super.render()` | Complex conditional rendering (error/loading/data states) doesn't fit template/mountChildren pattern | Low |
+| **ChatPanel.js** | View overrides `render()` without `super.render()` | Same — state-dependent rendering | Low |
+| **ChatContainer.js** | View overrides `render()` without `super.render()` | Same — state-dependent rendering | Low |
+| **NotificationContainer.js** | View overrides `render()` without `super.render()` | Same — state-dependent rendering | Low |
+| **4 Views** | `mountChildren()` not separate method | Children created inline in `render()` due to conditional logic | Low |
+| **Some Views** | `patchProps()` not implemented | Full `render()` re-cycles used instead of incremental DOM updates | Low |
+| **Update method names** | Differ from plan names (e.g., `setData()` vs `updatePosts()`) | Functionality present with different names | Low |
+| **Some Presenters** | Previously bypassed DI (direct service imports) | Fixed in Phase 2 — all now use `this.services.*` | ✅ Resolved |
+
+## Verification
+
+```bash
+# Verify all Presenters use this.services.* (not direct imports)
+grep -rn "import.*service" src/components/feed/ src/components/chat/ src/components/notification/ --include="*Presenter.js" | grep -v "this.services" | wc -l
+
+# Verify Views have no service imports
+grep -rn "import.*Service" src/components/ --include="*.js" | grep -v Presenter | grep -v Factory | wc -l
+
+# Verify factory pattern usage
+grep -rn "createViewPresenterFactory" src/components/ --include="*.js" | wc -l
+
+# Run full test suite
+NODE_OPTIONS=--experimental-vm-modules npx jest --no-coverage
+
+# Verify component lifecycle patterns
+grep -rn "onInit\|autoDispose\|destroy" src/components/ --include="*.js" | head -40
+```
+
+## Success Criteria
+
+All UI components following the MVP pattern must satisfy:
+
+- ✅ **No View contains business logic** (API calls, STOMP subscriptions, state management)
+- ✅ **All Views are "dumb"** — only render HTML and delegate events
+- ✅ **All Presenters are pure JS** — no DOM access
+- ✅ **Services are injected**, not imported directly in Views
+- ✅ **Factory pattern used** for View + Presenter lifecycle
+- ✅ **All existing functionality preserved**
+- ✅ **Unit tests for Presenters** written and passing
+- ✅ **Lint passes** without errors
+- ✅ **1098 tests pass** across 137 test suites
+
+## Mapping to Refactoring Plan Phases
+
+| Phase | Components Affected | Deliverable |
+|-------|--------------------|-------------|
+| **Phase 1** | L0 Foundations | BasePresenter, ViewPresenterFactory, ServiceRegistry |
+| **Phase 2** | Feed: Container, PostCard, CommentPanel; Chat: Panel, Container | Presenters + Factories with DI |
+| **Phase 3** | PostLoader, PostMessageCard, PostReplyCard, FollowNotification | Factories + Presenters wired + async fixes |
+| **Phase 4** | All Presenters | ServiceRegistry integration + DI |
+| **Phase 5** | App.js routes | Factory-based routing only |
+| **Phase 6** | All components | Test coverage + lint + full suite green |
+
+## Files by Layer
+
+### L3a — View Files (`src/components/*/view*` or `src/components/*/*.js`)
+- FeedContainer.js, PostCard.js, CommentPanel.js, ChatPanel.js, ChatContainer.js, NotificationContainer.js
+- PostLoader.js, PostMessageCard.js, PostReplyCard.js, FollowNotification.js
+- PostSkeletonView.js, PostMessageSkeletonView.js, NotificationSkeletonView.js
+- PostStats.js, CountdownTimer.js, UserAvatar.js
+- CreatePostForm.js, EditPostForm.js, CreateCommentForm.js, CreateRepostForm.js
+- ToggleFormSection.js, etc.
+
+### L3b — Presenter Files (`src/components/*/Presenter.js`)
+- FeedContainerPresenter.js, PostCardPresenter.js, CommentPanelPresenter.js
+- PostLoaderPresenter.js, PostMessageCardPresenter.js, PostReplyCardPresenter.js
+- FollowNotificationPresenter.js, ChatPanelPresenter.js, ChatContainerPresenter.js
+
+### L3c — Factory Files (`src/components/*/Factory.js`)
+- FeedContainerFactory.js, PostCardFactory.js, CommentPanelFactory.js
+- PostLoaderFactory.js, PostMessageCardFactory.js, PostReplyCardFactory.js
+- FollowNotificationFactory.js, ChatPanelFactory.js, ChatContainerFactory.js
+
+### L0 — Core Foundation Files (`src/core/`)
+- BaseView.js, BasePresenter.js, ViewPresenterFactory.js, ServiceRegistry.js
+- EventBus.js, delegation.js, dom.js, queryCache.js, createStore.js, Signal.js
+
+### L1 — Global State / Data Access (`src/services/`)
+- zustand store, use*Data.js hooks, api/* queries, constants
+
+### L2 — Services (`src/services/`)
+- StompService singleton, feed/reaction/chat hooks, pwaService, OfflineQueue, errorService
+
+### L5 — App Composition (`src/App.js`, `src/bootstrap.js`, `src/pages/`)
+- Route definitions using factory functions
+- Service registration in bootstrap.js
+- Page-level mount/destroy chains
