@@ -1,5 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto.js';
+import { UserAvatarPhotoView } from '@/components/shared/user-avatar-photo/UserAvatarPhoto.js';
 import { ChatMenuView } from './ChatMenu.js';
 
 const chatHeadlineStyles = { gap: '.8rem', position: 'relative', padding: '0 0.5rem 1rem .5rem', alignItems: 'center', display: 'flex' };

@@ -1,6 +1,6 @@
 import { BaseView } from '@/core/BaseView';
 import { EmojiInputView } from '@/components/shared/EmojiInput';
-import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
+import { UserAvatarPhotoView } from '@/components/shared/user-avatar-photo/UserAvatarPhoto';
 
 /**
  * ReplyInputView - Reply input with avatar

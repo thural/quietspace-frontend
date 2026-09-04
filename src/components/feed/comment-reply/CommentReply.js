@@ -1,7 +1,7 @@
 import { BaseView } from '@/core/BaseView';
 import { EmojiTextView } from '@/components/shared/EmojiText';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
-import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
+import { UserAvatarPhotoView } from '@/components/shared/user-avatar-photo/UserAvatarPhoto';
 import CreateCommentForm from '@/components/feed/create-comment-form/CreateCommentForm';
 import { CommentControlsView } from '../comment/CommentControls';
 

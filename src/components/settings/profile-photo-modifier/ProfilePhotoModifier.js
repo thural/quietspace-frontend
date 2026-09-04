@@ -50,7 +50,7 @@ export class ProfilePhotoModifierView extends BaseView {
   async _renderContent() {
     if (!this._signedUser) return;
 
-    const { UserCardView } = await import('@/components/shared/UserCard.js');
+    const { UserCardView } = await import('@/components/shared/user-card/UserCard.js');
     const userCardEl = new UserCardView({ userId: this._signedUser.id, isDisplayEmail: true });
     this.element.insertBefore(userCardEl.render(), this.element.firstChild);
     this.children.push(userCardEl);

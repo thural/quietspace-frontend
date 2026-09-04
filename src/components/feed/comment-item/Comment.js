@@ -1,5 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
+import { UserAvatarPhotoView } from '@/components/shared/user-avatar-photo/UserAvatarPhoto';
 import { EmojiTextView } from '@/components/shared/EmojiText';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
 import CreateCommentForm from '@/components/feed/create-comment-form/CreateCommentForm';

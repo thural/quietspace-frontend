@@ -1,5 +1,5 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { createNotificationBadge } from '@/components/shared/NotificationBadge.js';
+import { createNotificationBadge } from '@/components/shared/notification-badge/NotificationBadge.js';
 import { EVENT, createScopedEmitter } from '@/core/EventBus';
 
 export class NavbarPresenter extends BasePresenter {

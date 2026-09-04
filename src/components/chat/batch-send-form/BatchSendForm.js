@@ -6,7 +6,7 @@ import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js
 import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
 import { InputStyledView } from '@/components/shared/InputStyled.js';
 import { TypographyView } from '@/components/shared/Typography.js';
-import { UserQueryItemView } from '@/components/shared/UserQueryItem.js';
+import { UserQueryItemView } from '@/components/shared/user-query-item/UserQueryItem.js';
 
 const connectionStyles = { container: { display: 'flex', flexDirection: 'column', padding: '1rem', gap: '1rem', width: '100%' } };
 

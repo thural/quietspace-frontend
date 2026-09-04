@@ -1,6 +1,6 @@
 import { BaseView } from '@/core/BaseView';
 import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
-import { UserQueryItemView } from '@/components/shared/UserQueryItem.js';
+import { UserQueryItemView } from '@/components/shared/user-query-item/UserQueryItem.js';
 import { SearchBarView } from '../searchbar/SearchBar.js';
 
 export class UserConnectionsView extends BaseView {

@@ -2,7 +2,7 @@ import { BaseView } from '@/core/BaseView';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
 import { PostSkeletonView } from '@/components/shared/PostSkeleton';
 import { UserDetailsView } from '@/components/shared/UserDetails';
-import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
+import { UserAvatarPhotoView } from '@/components/shared/user-avatar-photo/UserAvatarPhoto';
 import { PostMenuView } from '@/components/feed/post-menu/PostMenu';
 import { PostCardView } from '@/components/feed/post-card/PostCard';
 

@@ -1,5 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
+import { UserAvatarPhotoView } from '@/components/shared/user-avatar-photo/UserAvatarPhoto';
 import { FormControlsView } from '@/components/feed/fragments/FormControls';
 import { TextInputView } from '@/components/feed/fragments/TextInput';
 import { PostCardBaseView } from '@/components/feed/post/PostCardBase';

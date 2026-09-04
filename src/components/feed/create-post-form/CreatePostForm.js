@@ -1,6 +1,6 @@
 import { BaseView } from '@/core/BaseView';
 import { CloseButtonStyledView } from '@/components/shared/CloseButtonStyled';
-import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
+import { UserAvatarPhotoView } from '@/components/shared/user-avatar-photo/UserAvatarPhoto';
 import { TitleInputView } from '@/components/feed/fragments/TitleInput';
 import { TextInputView } from '@/components/feed/fragments/TextInput';
 import { FormControlsView } from '@/components/feed/fragments/FormControls';

@@ -17,7 +17,7 @@ const mockChild = () => class {
 
 jest.unstable_mockModule('@/components/shared/DefaultContainer', () => ({ DefaultContainerView: mockChild() }));
 jest.unstable_mockModule('@/components/shared/errors/ErrorComponent', () => ({ ErrorComponentView: mockChild() }));
-jest.unstable_mockModule('@/components/shared/Overlay', () => ({ OverlayView: mockChild() }));
+jest.unstable_mockModule('@/components/shared/overlay/Overlay', () => ({ OverlayView: mockChild() }));
 jest.unstable_mockModule('@/components/shared/LoaderStyled', () => ({ LoaderStyledView: mockChild() }));
 jest.unstable_mockModule('@/components/shared/InfinateScrollContainer', () => ({ InfinateScrollContainerView: mockChild() }));
 jest.unstable_mockModule('@/components/feed/create-post-form/CreatePostForm', () => ({ CreatePostFormView: mockChild() }));

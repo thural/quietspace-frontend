@@ -1,5 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { UserCardView } from '@/components/shared/UserCard';
+import { UserCardView } from '@/components/shared/user-card/UserCard';
 
 /**
  * PostHeaderView - Post header with user card and title

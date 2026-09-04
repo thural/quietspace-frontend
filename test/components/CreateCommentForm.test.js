@@ -12,7 +12,7 @@ jest.unstable_mockModule('@/components/shared/LoaderStyled', () => ({
   },
 }));
 
-jest.unstable_mockModule('@/components/shared/UserAvatarPhoto', () => ({
+jest.unstable_mockModule('@/components/shared/user-avatar-photo/UserAvatarPhoto', () => ({
   UserAvatarPhotoView: class {
     constructor() { this.element = document.createElement('div'); }
     render() { return this.element; }

@@ -38,7 +38,7 @@ jest.unstable_mockModule('@/components/shared/LoaderStyled', () => ({
   },
 }));
 
-jest.unstable_mockModule('@/components/shared/FollowToggle', () => ({
+jest.unstable_mockModule('@/components/shared/follow-toggle/FollowToggle', () => ({
   FollowToggleView: class {
     constructor() { this.element = document.createElement('div'); }
     render() { return this.element; }

@@ -1,6 +1,6 @@
 import { BaseView } from '@/core/BaseView';
 import { TypographyView } from '@/components/shared/Typography.js';
-import { UserCardView } from '@/components/shared/UserCard.js';
+import { UserCardView } from '@/components/shared/user-card/UserCard.js';
 import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
 import { ChatQueryInputView } from '../sidebar/ChatQueryInput.js';

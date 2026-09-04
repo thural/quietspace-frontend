@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { OverlayView } from '@/components/shared/Overlay';
+import { OverlayView } from '@/components/shared/overlay/Overlay';
 import { ModalStyledView } from '@/components/shared/ModalStyled';
 import { ListMenuView } from '@/components/shared/ListMenu';
 

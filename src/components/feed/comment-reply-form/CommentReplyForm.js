@@ -1,5 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
+import { UserAvatarPhotoView } from '@/components/shared/user-avatar-photo/UserAvatarPhoto';
 import { EmojiInputView } from '@/components/shared/EmojiInput';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
 

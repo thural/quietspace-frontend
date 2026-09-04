@@ -1,5 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto.js';
+import { UserAvatarPhotoView } from '@/components/shared/user-avatar-photo/UserAvatarPhoto.js';
 import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
 import { createDelegationTracker } from '@/core/delegation';

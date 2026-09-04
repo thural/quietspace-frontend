@@ -1,7 +1,7 @@
 import { BaseView } from '@/core/BaseView';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
 import { DefaultContainerView } from '@/components/shared/DefaultContainer.js';
-import { FollowToggleView } from '@/components/shared/FollowToggle.js';
+import { FollowToggleView } from '@/components/shared/follow-toggle/FollowToggle.js';
 import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
 import { UserConnectionsView } from '../connections/UserConnections.js';
 import { FollowSectionView } from '../follow-section/FollowSection.js';

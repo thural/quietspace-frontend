@@ -1,5 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { UserCardView } from '@/components/shared/UserCard.js';
+import { UserCardView } from '@/components/shared/user-card/UserCard.js';
 import { emit, EVENT } from '@/core/EventBus';
 
 export class NotificationCardView extends BaseView {

@@ -1,5 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { FollowToggleView } from '@/components/shared/FollowToggle.js';
+import { FollowToggleView } from '@/components/shared/follow-toggle/FollowToggle.js';
 import { NotificationCardView } from '@/components/notification/base/NotificationCard.js';
 import { NotificationSkeletonView } from '@/components/shared/NotificationSkeleton.js';
 
