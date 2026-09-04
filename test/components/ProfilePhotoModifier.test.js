@@ -46,7 +46,7 @@ jest.unstable_mockModule('@/components/shared/errors/ErrorComponent', () => ({
 
 const { getSignedUserElseThrow } = await import('@/api/queries/useUserQueryCache.js');
 const { uploadProfilePhoto } = await import('@/services/data/useUserData.js');
-const { ProfilePhotoModifierPresenter } = await import('@/components/settings/ProfilePhotoModifierPresenter.js');
+const { ProfilePhotoModifierPresenter } = await import('@/components/settings/profile-photo-modifier/ProfilePhotoModifierPresenter.js');
 
 describe('ProfilePhotoModifierPresenter', () => {
   let mockView;

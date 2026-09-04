@@ -1,4 +1,4 @@
-import SettingContainer from '../../components/settings/SettingContainer.js';
+import SettingContainer from '../../components/settings/setting-container/SettingContainer.js';
 
 /**
  * SettingsPage - Settings page

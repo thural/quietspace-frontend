@@ -54,7 +54,7 @@ jest.unstable_mockModule('@/components/settings/SettingsPanel', () => ({
   },
 }));
 
-jest.unstable_mockModule('@/components/settings/ProfilePhotoModifier', () => ({
+jest.unstable_mockModule('@/components/settings/profile-photo-modifier/ProfilePhotoModifier', () => ({
   ProfilePhotoModifierView: class {
     constructor() { this.element = document.createElement('div'); }
     render() { return this.element; }
@@ -71,7 +71,7 @@ jest.unstable_mockModule('@/components/shared/SwitchStyled', () => ({
 }));
 
 const { createProfileSettings } = await import('@/services/hook/profile/profileSettingsService.js');
-const { SettingContainerPresenter } = await import('@/components/settings/SettingContainerPresenter.js');
+const { SettingContainerPresenter } = await import('@/components/settings/setting-container/SettingContainerPresenter.js');
 
 describe('SettingContainerPresenter', () => {
   let mockView;

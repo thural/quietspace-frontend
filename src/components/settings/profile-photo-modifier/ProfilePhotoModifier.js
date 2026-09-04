@@ -1,9 +1,9 @@
 import { BaseView } from '@/core/BaseView';
-import { LightButtonView } from '../shared/buttons/LightButton.js';
-import { ModalStyledView } from '../shared/ModalStyled.js';
-import { TypographyView } from '../shared/Typography.js';
-import { HiddenFileInputView } from '../shared/HiddenFileInput.js';
-import { ClickableView } from '../shared/Clickable.js';
+import { LightButtonView } from '@/components/shared/buttons/LightButton.js';
+import { ModalStyledView } from '@/components/shared/ModalStyled.js';
+import { TypographyView } from '@/components/shared/Typography.js';
+import { HiddenFileInputView } from '@/components/shared/HiddenFileInput.js';
+import { ClickableView } from '@/components/shared/Clickable.js';
 
 export class ProfilePhotoModifierView extends BaseView {
   constructor() {

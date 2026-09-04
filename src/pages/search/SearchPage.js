@@ -1,4 +1,4 @@
-import SearchContainer from '../../components/search/SearchContainer.js';
+import SearchContainer from '../../components/search/search-container/SearchContainer.js';
 
 /**
  * SearchPage - Search page

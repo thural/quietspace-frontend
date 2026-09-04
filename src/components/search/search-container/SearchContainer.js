@@ -1,7 +1,7 @@
 import { BaseView } from '@/core/BaseView';
-import { SearchBarView } from './base/SearchBar.js';
-import { UserQueryView } from './query/UserQuery.js';
-import { PostQueryView } from './query/PostQuery.js';
+import { SearchBarView } from '../base/SearchBar.js';
+import { UserQueryView } from '../query/UserQuery.js';
+import { PostQueryView } from '../query/PostQuery.js';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
 import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
 

@@ -75,7 +75,7 @@ jest.unstable_mockModule('@/components/search/query/PostQuery', () => ({
 }));
 
 const { createSearch } = await import('@/services/hook/search/searchService.js');
-const { SearchContainerPresenter } = await import('@/components/search/SearchContainerPresenter.js');
+const { SearchContainerPresenter } = await import('@/components/search/search-container/SearchContainerPresenter.js');
 
 describe('SearchContainerPresenter', () => {
   let mockView;

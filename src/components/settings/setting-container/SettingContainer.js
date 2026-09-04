@@ -1,8 +1,8 @@
 import { BaseView } from '@/core/BaseView';
-import { TypographyView } from '../shared/Typography.js';
-import { SwitchStyledView } from '../shared/SwitchStyled.js';
-import { SettingsPanelView } from './SettingsPanel.js';
-import { ProfilePhotoModifierView } from './ProfilePhotoModifier.js';
+import { TypographyView } from '@/components/shared/Typography.js';
+import { SwitchStyledView } from '@/components/shared/SwitchStyled.js';
+import { SettingsPanelView } from '../SettingsPanel.js';
+import { ProfilePhotoModifierView } from '../profile-photo-modifier/ProfilePhotoModifier.js';
 
 const PRIVACY_DESCRIPTION = 'When enabled, only approved followers can see your posts.';
 
