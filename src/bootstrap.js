@@ -35,6 +35,8 @@ import { getSignedUser } from './api/queries/useUserQueryCache.js';
 import { createProfileSettings } from './services/hook/profile/profileSettingsService.js';
 import { uploadProfilePhoto } from './services/data/useUserData.js';
 import { toggleFollow } from './services/data/useUserData.js';
+import notificationService from './services/hook/navbar/notificationService.js';
+import { useThemeStore } from './services/store/zustand.js';
 
 const SERVICE_REGISTRY = [
   {
@@ -126,6 +128,8 @@ export function initializeServices() {
   ServiceRegistry.register('profileSettings', createProfileSettings);
   ServiceRegistry.register('uploadProfilePhoto', uploadProfilePhoto);
   ServiceRegistry.register('toggleFollow', toggleFollow);
+  ServiceRegistry.register('notificationService', notificationService);
+  ServiceRegistry.register('themeStore', useThemeStore);
 }
 
 /**

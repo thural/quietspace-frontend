@@ -54,6 +54,7 @@ const { NavMenuPresenter } = await import('@/components/navbar/menu/NavMenuPrese
 describe('NavMenuPresenter theme broadcast', () => {
   it('exposes menu links', () => {
     const presenter = new NavMenuPresenter({});
+    presenter.injectServices({ themeStore: useThemeStore });
     const links = presenter.getMenuLinks();
     expect(links.length).toBe(4);
     expect(links[0].getAttribute('data-path')).toBe('/saved');
@@ -62,6 +63,7 @@ describe('NavMenuPresenter theme broadcast', () => {
 
   it('exposes theme toggle', () => {
     const presenter = new NavMenuPresenter({});
+    presenter.injectServices({ themeStore: useThemeStore });
     const toggle = presenter.getThemeToggle();
     expect(toggle).toBeDefined();
     const switchEl = toggle.querySelector('input[type="checkbox"]');

@@ -1,5 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import notificationService from '@/services/hook/navbar/notificationService.js';
 import { createNotificationBadge } from '@/components/shared/NotificationBadge.js';
 import { EVENT, createScopedEmitter } from '@/core/EventBus';
 
@@ -16,7 +15,7 @@ export class NavbarPresenter extends BasePresenter {
 
   onInit(props) {
     try {
-      this._data = notificationService();
+      this._data = this.services.notificationService();
       this._badge = createNotificationBadge();
       this._scoped = createScopedEmitter();
       this._scoped.on(EVENT.USER_LOGIN, () => this._setAuthenticated(true));

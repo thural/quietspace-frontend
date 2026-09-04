@@ -1,6 +1,5 @@
 import { BasePresenter } from '@/core/BasePresenter';
 import { emit, EVENT, createScopedEmitter } from '@/core/EventBus';
-import { useThemeStore } from '@/services/store/zustand.js';
 
 function createMenuLink(to, text) {
   const link = document.createElement('a');
@@ -53,9 +52,9 @@ export class NavMenuPresenter extends BasePresenter {
     themeLabel.textContent = 'Dark mode';
     const themeSwitch = document.createElement('input');
     themeSwitch.type = 'checkbox';
-    themeSwitch.checked = useThemeStore.getState().isDarkMode;
+    themeSwitch.checked = this.services.themeStore.getState().isDarkMode;
     themeSwitch.addEventListener('change', (e) => {
-      useThemeStore.getState().setThemeMode(e.target.checked);
+      this.services.themeStore.getState().setThemeMode(e.target.checked);
       emit(EVENT.THEME_CHANGE, { theme: e.target.checked ? 'dark' : 'light' });
     });
     themeToggle.appendChild(themeSwitch);
