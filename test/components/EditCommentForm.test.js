@@ -50,6 +50,7 @@ describe('EditCommentFormPresenter', () => {
     editCommentFormService.mockReturnValue(mockFormData);
 
     const presenter = new EditCommentFormPresenter(mockView);
+    presenter.injectServices({ editCommentForm: editCommentFormService });
     presenter.onInit({ postId: 'c1' });
 
     expect(editCommentFormService).toHaveBeenCalledWith('c1');
@@ -61,6 +62,7 @@ describe('EditCommentFormPresenter', () => {
     editCommentFormService.mockImplementation(() => { throw new Error('service error'); });
 
     const presenter = new EditCommentFormPresenter(mockView);
+    presenter.injectServices({ editCommentForm: editCommentFormService });
     presenter.onInit({ postId: 'c1' });
 
     expect(mockView.setError).toHaveBeenCalled();

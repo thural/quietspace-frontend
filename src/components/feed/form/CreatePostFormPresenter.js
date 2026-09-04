@@ -1,5 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { createPostFormService } from '@/services/hook/feed/createPostFormService';
 import { EVENT, emit } from '@/core/EventBus';
 
 export class CreatePostFormPresenter extends BasePresenter {
@@ -14,7 +13,7 @@ export class CreatePostFormPresenter extends BasePresenter {
 
   onInit() {
     try {
-      const formData = createPostFormService();
+      const formData = this.services.createPostForm();
       this.setState({ formData, isLoading: false, error: null });
     } catch (error) {
       this.setState({ isLoading: false, error });

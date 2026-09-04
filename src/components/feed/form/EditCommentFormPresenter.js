@@ -1,5 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { editCommentFormService } from '@/services/hook/feed/editCommentFormService';
 
 export class EditCommentFormPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -13,7 +12,7 @@ export class EditCommentFormPresenter extends BasePresenter {
 
   onInit(props) {
     try {
-      const formData = editCommentFormService(props.postId);
+      const formData = this.services.editCommentForm(props.postId);
       this.setState({ formData, isLoading: false, error: null });
     } catch (error) {
       this.setState({ isLoading: false, error });

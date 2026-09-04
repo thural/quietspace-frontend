@@ -21,6 +21,11 @@ import { createSearch } from './services/hook/search/searchService.js';
 import { commentService } from './services/hook/feed/commentService.js';
 import { commentFormService } from './services/hook/feed/commentFormService.js';
 import { replyFormService } from './services/hook/feed/replyFormService.js';
+import { createPostFormService } from './services/hook/feed/createPostFormService';
+import { editPostFormService } from './services/hook/feed/editPostFormService';
+import { createCommentFormService } from './services/hook/feed/createCommentFormService';
+import { editCommentFormService } from './services/hook/feed/editCommentFormService';
+import { createRepostFormService } from './services/hook/feed/createRepostFormService';
 
 const SERVICE_REGISTRY = [
   {
@@ -95,6 +100,11 @@ export function initializeServices() {
   ServiceRegistry.register('comment', commentService);
   ServiceRegistry.register('commentForm', commentFormService);
   ServiceRegistry.register('replyForm', replyFormService);
+  ServiceRegistry.register('createPostForm', createPostFormService);
+  ServiceRegistry.register('editPostForm', editPostFormService);
+  ServiceRegistry.register('createCommentForm', createCommentFormService);
+  ServiceRegistry.register('editCommentForm', editCommentFormService);
+  ServiceRegistry.register('createRepostForm', createRepostFormService);
 }
 
 /**

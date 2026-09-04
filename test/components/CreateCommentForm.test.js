@@ -67,6 +67,7 @@ describe('CreateCommentFormPresenter', () => {
     createCommentFormService.mockReturnValue(mockFormData);
 
     const presenter = new CreateCommentFormPresenter(mockView);
+    presenter.injectServices({ createCommentForm: createCommentFormService });
     presenter.onInit({ postItem: mockPostItem });
 
     expect(createCommentFormService).toHaveBeenCalledWith(mockPostItem);
@@ -78,6 +79,7 @@ describe('CreateCommentFormPresenter', () => {
     createCommentFormService.mockImplementation(() => { throw new Error('service error'); });
 
     const presenter = new CreateCommentFormPresenter(mockView);
+    presenter.injectServices({ createCommentForm: createCommentFormService });
     presenter.onInit({ postItem: { id: 'p1' } });
 
     expect(mockView.setError).toHaveBeenCalled();

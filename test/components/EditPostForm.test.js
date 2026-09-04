@@ -66,6 +66,7 @@ describe('EditPostFormPresenter', () => {
     editPostFormService.mockReturnValue(mockFormData);
 
     const presenter = new EditPostFormPresenter(mockView);
+    presenter.injectServices({ editPostForm: editPostFormService });
     presenter.onInit({ postId: 'p1' });
 
     expect(editPostFormService).toHaveBeenCalledWith('p1');
@@ -77,6 +78,7 @@ describe('EditPostFormPresenter', () => {
     editPostFormService.mockImplementation(() => { throw new Error('service error'); });
 
     const presenter = new EditPostFormPresenter(mockView);
+    presenter.injectServices({ editPostForm: editPostFormService });
     presenter.onInit({ postId: 'p1' });
 
     expect(mockView.setError).toHaveBeenCalled();

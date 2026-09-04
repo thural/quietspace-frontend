@@ -1,5 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { createRepostFormService } from '@/services/hook/feed/createRepostFormService';
 
 export class CreateRepostFormPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -13,7 +12,7 @@ export class CreateRepostFormPresenter extends BasePresenter {
 
   onInit(props) {
     try {
-      const formData = createRepostFormService(props.post);
+      const formData = this.services.createRepostForm(props.post);
       this.setState({ formData, isLoading: false, error: null });
     } catch (error) {
       this.setState({ isLoading: false, error });

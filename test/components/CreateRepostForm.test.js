@@ -67,6 +67,7 @@ describe('CreateRepostFormPresenter', () => {
     createRepostFormService.mockReturnValue(mockFormData);
 
     const presenter = new CreateRepostFormPresenter(mockView);
+    presenter.injectServices({ createRepostForm: createRepostFormService });
     presenter.onInit({ post: mockPost });
 
     expect(createRepostFormService).toHaveBeenCalledWith(mockPost);
@@ -78,6 +79,7 @@ describe('CreateRepostFormPresenter', () => {
     createRepostFormService.mockImplementation(() => { throw new Error('service error'); });
 
     const presenter = new CreateRepostFormPresenter(mockView);
+    presenter.injectServices({ createRepostForm: createRepostFormService });
     presenter.onInit({ post: { id: 'p1' } });
 
     expect(mockView.setError).toHaveBeenCalled();

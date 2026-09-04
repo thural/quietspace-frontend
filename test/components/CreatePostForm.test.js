@@ -97,6 +97,7 @@ describe('CreatePostFormPresenter', () => {
     createPostFormService.mockReturnValue(mockFormData);
 
     const presenter = new CreatePostFormPresenter(mockView);
+    presenter.injectServices({ createPostForm: createPostFormService });
     presenter.onInit();
 
     expect(createPostFormService).toHaveBeenCalled();
@@ -108,6 +109,7 @@ describe('CreatePostFormPresenter', () => {
     createPostFormService.mockImplementation(() => { throw new Error('service error'); });
 
     const presenter = new CreatePostFormPresenter(mockView);
+    presenter.injectServices({ createPostForm: createPostFormService });
     presenter.onInit();
 
     expect(mockView.setError).toHaveBeenCalled();
@@ -116,6 +118,7 @@ describe('CreatePostFormPresenter', () => {
 
   it('onClose emits FORM_CLOSED event', () => {
     const presenter = new CreatePostFormPresenter(mockView);
+    presenter.injectServices({ createPostForm: createPostFormService });
     presenter.onClose();
     expect(emit).toHaveBeenCalledWith('app:form:closed', { formType: 'createPost' });
     presenter.destroy();
@@ -127,6 +130,7 @@ describe('CreatePostFormPresenter', () => {
     createPostFormService.mockReturnValue(mockFormData);
 
     const presenter = new CreatePostFormPresenter(mockView);
+    presenter.injectServices({ createPostForm: createPostFormService });
     presenter.onInit();
     presenter.onTogglePoll();
 
