@@ -1,5 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { createSearch } from '@/services/hook/search/searchService.js';
 
 export class SearchContainerPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -13,7 +12,7 @@ export class SearchContainerPresenter extends BasePresenter {
 
   onInit() {
     try {
-      const searchMethods = createSearch();
+      const searchMethods = this.services.createSearch();
       this.setState({ searchMethods, isLoading: false, error: null });
     } catch (error) {
       this.setState({ searchMethods: null, isLoading: false, error });

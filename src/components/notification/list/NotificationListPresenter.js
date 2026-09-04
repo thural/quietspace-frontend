@@ -1,5 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { getNotifications } from '@/services/data/useNotificationData.js';
 import { pickNotificationFilter } from '@/utils/notificationUtils.js';
 import { NotificationType } from '@/api/schemas/notification.js';
 import { CommentNotificationView } from '../fragments/CommentNotification.js';
@@ -38,7 +37,7 @@ export class NotificationListPresenter extends BasePresenter {
 
   async _loadData(_props) {
     try {
-      const pagedData = await getNotifications();
+      const pagedData = await this.services.getNotifications();
       this.setState({ notifications: pagedData, isLoading: false, error: null });
     } catch (error) {
       this.setState({ isLoading: false, error });

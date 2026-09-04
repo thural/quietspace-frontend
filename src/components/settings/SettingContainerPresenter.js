@@ -1,5 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { createProfileSettings } from '@/services/hook/profile/profileSettingsService.js';
 
 export class SettingContainerPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -13,7 +12,7 @@ export class SettingContainerPresenter extends BasePresenter {
 
   onInit(_props) {
     try {
-      const settingsData = createProfileSettings();
+      const settingsData = this.services.profileSettings();
       this.setState({ settingsData, isLoading: false, error: null });
     } catch (error) {
       this.setState({ settingsData: null, isLoading: false, error });

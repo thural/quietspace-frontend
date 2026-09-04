@@ -93,6 +93,7 @@ describe('SearchContainerPresenter', () => {
 
   it('calls createSearch on init', () => {
     const presenter = new SearchContainerPresenter(mockView);
+    presenter.injectServices({ createSearch });
     presenter.onInit();
 
     expect(createSearch).toHaveBeenCalled();

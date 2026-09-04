@@ -1,6 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { getSignedUserElseThrow } from '@/api/queries/useUserQueryCache.js';
-import { uploadProfilePhoto } from '@/services/data/useUserData.js';
 
 export class ProfilePhotoModifierPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -14,7 +12,7 @@ export class ProfilePhotoModifierPresenter extends BasePresenter {
 
   onInit() {
     try {
-      const signedUser = getSignedUserElseThrow();
+      const signedUser = this.services.getUserElseThrow();
       this.setState({ signedUser, isLoading: false });
     } catch (error) {
       this.setState({ isLoading: false, error });
@@ -37,7 +35,7 @@ export class ProfilePhotoModifierPresenter extends BasePresenter {
     if (!e.target.files) return;
     const formData = new FormData();
     formData.append('image', e.target.files[0]);
-    uploadProfilePhoto(formData);
+    this.services.uploadProfilePhoto(formData);
   }
 
   isModalVisible() {

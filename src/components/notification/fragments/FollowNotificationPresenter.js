@@ -1,5 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { getUserById } from '@/services/data/useUserData.js';
 import { emit, EVENT } from '@/core/EventBus.js';
 
 /**
@@ -22,7 +21,7 @@ export class FollowNotificationPresenter extends BasePresenter {
 
   async _loadUser(actorId) {
     try {
-      const user = await getUserById(actorId);
+      const user = await this.services.getUser(actorId);
       this.setState({ user, isLoading: false, error: null });
     } catch (error) {
       this.setState({ user: null, isLoading: false, error });

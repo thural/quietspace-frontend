@@ -66,6 +66,7 @@ describe('ProfilePhotoModifierPresenter', () => {
 
   it('fetches signed user on init', () => {
     const presenter = new ProfilePhotoModifierPresenter(mockView);
+    presenter.injectServices({ getUserElseThrow: getSignedUserElseThrow, uploadProfilePhoto });
     presenter.onInit();
 
     expect(getSignedUserElseThrow).toHaveBeenCalled();
@@ -75,6 +76,7 @@ describe('ProfilePhotoModifierPresenter', () => {
 
   it('onToggleModal toggles state', () => {
     const presenter = new ProfilePhotoModifierPresenter(mockView);
+    presenter.injectServices({ getUserElseThrow: getSignedUserElseThrow, uploadProfilePhoto });
     presenter.onInit();
     expect(presenter.isModalVisible()).toBe(false);
 
@@ -91,6 +93,7 @@ describe('ProfilePhotoModifierPresenter', () => {
     const mockEvent = { target: { files: [mockFile] } };
 
     const presenter = new ProfilePhotoModifierPresenter(mockView);
+    presenter.injectServices({ getUserElseThrow: getSignedUserElseThrow, uploadProfilePhoto });
     presenter.onInit();
     presenter.onFileChange(mockEvent);
 

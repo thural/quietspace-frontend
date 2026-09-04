@@ -89,6 +89,7 @@ describe('SettingContainerPresenter', () => {
 
   it('calls createProfileSettings on init', () => {
     const presenter = new SettingContainerPresenter(mockView);
+    presenter.injectServices({ profileSettings: createProfileSettings });
     presenter.onInit();
 
     expect(createProfileSettings).toHaveBeenCalled();

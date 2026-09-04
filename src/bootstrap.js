@@ -32,6 +32,8 @@ import { repostService } from './services/hook/feed/repostService';
 import { getFollowers, getFollowings } from './services/data/useUserData.js';
 import { getPostsByUserId, getRepliedPostsByUserId, getSavedPostsByUserId } from './services/data/usePostData.js';
 import { getSignedUser } from './api/queries/useUserQueryCache.js';
+import { createProfileSettings } from './services/hook/profile/profileSettingsService.js';
+import { uploadProfilePhoto } from './services/data/useUserData.js';
 
 const SERVICE_REGISTRY = [
   {
@@ -120,6 +122,8 @@ export function initializeServices() {
   ServiceRegistry.register('getRepliedPostsByUserId', getRepliedPostsByUserId);
   ServiceRegistry.register('getSavedPostsByUserId', getSavedPostsByUserId);
   ServiceRegistry.register('getSignedUser', getSignedUser);
+  ServiceRegistry.register('profileSettings', createProfileSettings);
+  ServiceRegistry.register('uploadProfilePhoto', uploadProfilePhoto);
 }
 
 /**
