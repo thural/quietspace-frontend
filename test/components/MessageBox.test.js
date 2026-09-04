@@ -69,6 +69,7 @@ describe('MessageBoxPresenter', () => {
   it('calls messageService on init with comment', () => {
     const mockMessage = { id: 'm1', text: 'hi', senderId: 'u1' };
     const presenter = new MessageBoxPresenter(mockView);
+    presenter.injectServices({ message: messageService });
     presenter.onInit({ message: mockMessage });
 
     expect(messageService).toHaveBeenCalledWith(mockMessage);
@@ -78,6 +79,7 @@ describe('MessageBoxPresenter', () => {
   it('passes user and handleDeleteMessage to view', () => {
     const mockMessage = { id: 'm1', text: 'hi', senderId: 'u1' };
     const presenter = new MessageBoxPresenter(mockView);
+    presenter.injectServices({ message: messageService });
     presenter.onInit({ message: mockMessage });
 
     expect(mockView.setLoading).toHaveBeenCalledWith(false);

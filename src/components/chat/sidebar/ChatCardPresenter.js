@@ -1,5 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { getSignedUserElseThrow } from '@/api/queries/useUserQueryCache.js';
 import { emit, EVENT } from '@/core/EventBus';
 import { processRecentText } from '@/utils/stringUtils.js';
 
@@ -19,7 +18,7 @@ export class ChatCardPresenter extends BasePresenter {
 
   onInit(props) {
     try {
-      const user = getSignedUserElseThrow();
+      const user = this.services.getUserElseThrow();
       const contactId = props.chat.userIds.find(userId => userId !== user.id);
       const username = props.chat.members.find(member => member.id !== user.id)?.username || '';
       const recentText = processRecentText(props.chat.recentMessage ? props.chat.recentMessage.text : 'chat is empty');

@@ -1,6 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import chatQueryService from '@/services/hook/chat/chatQueryService.js';
-import { createSearch } from '@/services/hook/search/searchService.js';
 import { assertIsNotNullish } from '@/utils/assertions.js';
 
 export class ChatQueryPresenter extends BasePresenter {
@@ -18,8 +16,8 @@ export class ChatQueryPresenter extends BasePresenter {
   onInit(props) {
     try {
       assertIsNotNullish({ postId: props.postId });
-      const searchData = createSearch();
-      const formData = chatQueryService();
+      const searchData = this.services.createSearch();
+      const formData = this.services.chatQuery();
       this.setState({ formData, searchData, isLoading: false, error: null });
     } catch (error) {
       this.setState({ isLoading: false, error });

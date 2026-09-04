@@ -14,6 +14,10 @@ import { getComments } from './services/data/useCommentData.js';
 import { getPostByIdFn } from './services/data/usePostData.js';
 import { getUserById } from './services/data/useUserData.js';
 import { getSignedUserElseThrow } from './api/queries/useUserQueryCache.js';
+import batchShareFormService from './services/hook/chat/batchShareFormService.js';
+import { messageService } from './services/hook/chat/messageService.js';
+import chatQueryService from './services/hook/chat/chatQueryService.js';
+import { createSearch } from './services/hook/search/searchService.js';
 
 const SERVICE_REGISTRY = [
   {
@@ -81,6 +85,10 @@ export function initializeServices() {
   ServiceRegistry.register('getPost', getPostByIdFn);
   ServiceRegistry.register('getUser', getUserById);
   ServiceRegistry.register('getUserElseThrow', getSignedUserElseThrow);
+  ServiceRegistry.register('batchShareForm', batchShareFormService);
+  ServiceRegistry.register('message', messageService);
+  ServiceRegistry.register('chatQuery', chatQueryService);
+  ServiceRegistry.register('createSearch', createSearch);
 }
 
 /**

@@ -1,7 +1,5 @@
 import { BasePresenter } from '@/core/BasePresenter';
 import { assertIsNotNullish } from '@/utils/assertions.js';
-import batchShareFormService from '@/services/hook/chat/batchShareFormService.js';
-import { createSearch } from '@/services/hook/search/searchService.js';
 
 export class BatchSendFormPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -17,8 +15,8 @@ export class BatchSendFormPresenter extends BasePresenter {
   onInit(props) {
     try {
       assertIsNotNullish({ postId: props.postId });
-      const searchData = createSearch();
-      const formData = batchShareFormService(props.postId);
+      const searchData = this.services.createSearch();
+      const formData = this.services.batchShareForm(props.postId);
       this.setState({ formData, searchData, isLoading: false, error: null });
     } catch (error) {
       this.setState({ isLoading: false, error });

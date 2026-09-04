@@ -1,5 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { messageService } from '@/services/hook/chat/messageService.js';
 
 export class MessageBoxPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -13,7 +12,7 @@ export class MessageBoxPresenter extends BasePresenter {
 
   onInit(props) {
     try {
-      const { user, handleDeleteMessage } = messageService(props.message);
+      const { user, handleDeleteMessage } = this.services.message(props.message);
       this.setState({ user, handleDeleteMessage, isLoading: false });
     } catch (error) {
       this.setState({ isLoading: false, error });
