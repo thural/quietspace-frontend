@@ -29,6 +29,9 @@ import { createRepostFormService } from './services/hook/feed/createRepostFormSe
 import { savePost } from './services/data/usePostData';
 import { pollService } from './services/hook/feed/pollService';
 import { repostService } from './services/hook/feed/repostService';
+import { getFollowers, getFollowings } from './services/data/useUserData.js';
+import { getPostsByUserId, getRepliedPostsByUserId, getSavedPostsByUserId } from './services/data/usePostData.js';
+import { getSignedUser } from './api/queries/useUserQueryCache.js';
 
 const SERVICE_REGISTRY = [
   {
@@ -111,6 +114,12 @@ export function initializeServices() {
   ServiceRegistry.register('savePost', savePost);
   ServiceRegistry.register('poll', pollService);
   ServiceRegistry.register('repost', repostService);
+  ServiceRegistry.register('getFollowers', getFollowers);
+  ServiceRegistry.register('getFollowings', getFollowings);
+  ServiceRegistry.register('getPostsByUserId', getPostsByUserId);
+  ServiceRegistry.register('getRepliedPostsByUserId', getRepliedPostsByUserId);
+  ServiceRegistry.register('getSavedPostsByUserId', getSavedPostsByUserId);
+  ServiceRegistry.register('getSignedUser', getSignedUser);
 }
 
 /**

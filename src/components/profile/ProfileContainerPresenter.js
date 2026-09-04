@@ -1,7 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { getUserById, getFollowers, getFollowings } from '@/services/data/useUserData.js';
-import { getPostsByUserId } from '@/services/data/usePostData.js';
-import { getSignedUser } from '@/api/queries/useUserQueryCache.js';
 
 export class ProfileContainerPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -28,13 +25,13 @@ export class ProfileContainerPresenter extends BasePresenter {
   async _loadData(userId) {
     try {
       const [user, followers, followings, userPosts] = await Promise.all([
-        getUserById(userId),
-        getFollowers(userId),
-        getFollowings(userId),
-        getPostsByUserId(userId)
+        this.services.getUser(userId),
+        this.services.getFollowers(userId),
+        this.services.getFollowings(userId),
+        this.services.getPostsByUserId(userId)
       ]);
 
-      const signedUser = getSignedUser();
+      const signedUser = this.services.getSignedUser();
       this.setState({ user, followers, followings, userPosts, signedUser, isLoading: false, error: null });
     } catch (error) {
       this.setState({ isLoading: false, error });

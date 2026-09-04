@@ -1,5 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { getPostsByUserId, getRepliedPostsByUserId, getSavedPostsByUserId } from '@/services/data/usePostData.js';
 
 export class UserPostListPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -13,10 +12,10 @@ export class UserPostListPresenter extends BasePresenter {
 
   onInit(props) {
     const fetchFn = props.isRepliedPosts
-      ? getRepliedPostsByUserId
+      ? this.services.getRepliedPostsByUserId
       : props.isSavedPosts
-        ? getSavedPostsByUserId
-        : getPostsByUserId;
+        ? this.services.getSavedPostsByUserId
+        : this.services.getPostsByUserId;
 
     fetchFn(props.userId).then((data) => {
       this.setState({ posts: data, isLoading: false, error: null });

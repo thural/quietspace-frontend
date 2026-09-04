@@ -69,6 +69,7 @@ describe('UserPostListPresenter', () => {
     getPostsByUserId.mockResolvedValue({ pages: [{ content: [{ id: 'p1' }] }] });
 
     const presenter = new UserPostListPresenter(mockView);
+    presenter.injectServices({ getPostsByUserId, getRepliedPostsByUserId, getSavedPostsByUserId });
     presenter.onInit({ userId: 'u1' });
 
     await new Promise(r => setTimeout(r, 10));
@@ -82,6 +83,7 @@ describe('UserPostListPresenter', () => {
     getRepliedPostsByUserId.mockResolvedValue({ pages: [{ content: [] }] });
 
     const presenter = new UserPostListPresenter(mockView);
+    presenter.injectServices({ getPostsByUserId, getRepliedPostsByUserId, getSavedPostsByUserId });
     presenter.onInit({ userId: 'u1', isRepliedPosts: true });
 
     await new Promise(r => setTimeout(r, 10));
@@ -95,6 +97,7 @@ describe('UserPostListPresenter', () => {
     getSavedPostsByUserId.mockResolvedValue({ pages: [{ content: [] }] });
 
     const presenter = new UserPostListPresenter(mockView);
+    presenter.injectServices({ getPostsByUserId, getRepliedPostsByUserId, getSavedPostsByUserId });
     presenter.onInit({ userId: 'u1', isSavedPosts: true });
 
     await new Promise(r => setTimeout(r, 10));

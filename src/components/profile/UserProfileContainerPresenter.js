@@ -1,7 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { getFollowers, getFollowings } from '@/services/data/useUserData.js';
-import { getPostsByUserId } from '@/services/data/usePostData.js';
-import { getSignedUser } from '@/api/queries/useUserQueryCache.js';
 import { emit, EVENT } from '@/core/EventBus.js';
 
 export class UserProfileContainerPresenter extends BasePresenter {
@@ -23,13 +20,13 @@ export class UserProfileContainerPresenter extends BasePresenter {
 
   async _loadData() {
     try {
-      const signedUser = getSignedUser();
+      const signedUser = this.services.getSignedUser();
       if (!signedUser) throw new Error('User not authenticated');
 
       const [userPosts, followers, followings] = await Promise.all([
-        getPostsByUserId(signedUser.id),
-        getFollowers(signedUser.id),
-        getFollowings(signedUser.id)
+        this.services.getPostsByUserId(signedUser.id),
+        this.services.getFollowers(signedUser.id),
+        this.services.getFollowings(signedUser.id)
       ]);
 
       this.setState({ userPosts, followers, followings, signedUser, isLoading: false, error: null });

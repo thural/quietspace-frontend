@@ -121,6 +121,7 @@ describe('UserProfileContainerPresenter', () => {
     getFollowings.mockResolvedValue({ pages: [{ content: [], page: { totalElements: 15 } }] });
 
     const presenter = new UserProfileContainerPresenter(mockView);
+    presenter.injectServices({ getSignedUser, getFollowers, getFollowings, getPostsByUserId });
     presenter.onInit();
 
     await new Promise(r => setTimeout(r, 10));
@@ -136,6 +137,7 @@ describe('UserProfileContainerPresenter', () => {
     getSignedUser.mockReturnValue(null);
 
     const presenter = new UserProfileContainerPresenter(mockView);
+    presenter.injectServices({ getSignedUser, getFollowers, getFollowings, getPostsByUserId });
     presenter.onInit();
 
     await new Promise(r => setTimeout(r, 10));

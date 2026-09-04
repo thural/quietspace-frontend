@@ -124,6 +124,7 @@ describe('ProfileContainerPresenter', () => {
     getSignedUser.mockReturnValue({ id: 'u1' });
 
     const presenter = new ProfileContainerPresenter(mockView);
+    presenter.injectServices({ getUser: getUserById, getFollowers, getFollowings, getPostsByUserId, getSignedUser });
     presenter.onInit({ userId: 'u1' });
 
     await new Promise(r => setTimeout(r, 10));
@@ -139,6 +140,7 @@ describe('ProfileContainerPresenter', () => {
     getUserById.mockRejectedValue(new Error('network error'));
 
     const presenter = new ProfileContainerPresenter(mockView);
+    presenter.injectServices({ getUser: getUserById, getFollowers, getFollowings, getPostsByUserId, getSignedUser });
     presenter.onInit({ userId: 'u1' });
 
     await new Promise(r => setTimeout(r, 10));
