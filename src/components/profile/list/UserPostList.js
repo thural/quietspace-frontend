@@ -1,7 +1,7 @@
 import { BaseView } from '@/core/BaseView';
-import { PostCardView } from '@/components/feed/post/PostCard.js';
-import { PostReplyCardView } from '@/components/feed/post/PostReplyCard.js';
-import { RepostCardView } from '@/components/feed/repost/RepostCard.js';
+import { PostCardView } from '@/components/feed/post-card/PostCard.js';
+import { PostReplyCardView } from '@/components/feed/post-reply-card/PostReplyCard.js';
+import { RepostCardView } from '@/components/feed/repost-card/RepostCard.js';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
 import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
 

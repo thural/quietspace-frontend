@@ -1,8 +1,8 @@
 import { BaseView } from '@/core/BaseView';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
 import { LoaderStyledView } from '@/components/shared/LoaderStyled';
-import { CommentBoxView } from './Comment';
-import { CommentReplyView } from './CommentReply';
+import { CommentBoxView } from '../comment-item/Comment';
+import { CommentReplyView } from '../comment-reply/CommentReply';
 
 const COMMENT_RENDERERS = {
   root: {

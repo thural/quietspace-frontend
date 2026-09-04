@@ -37,7 +37,7 @@ jest.unstable_mockModule('@/components/shared/errors/ErrorComponent', () => ({
 }));
 
 const { pollService } = await import('@/services/hook/feed/pollService');
-const { PollPresenter } = await import('@/components/feed/poll/PollPresenter.js');
+const { PollPresenter } = await import('@/components/feed/poll-item/PollPresenter.js');
 
 describe('PollPresenter', () => {
   const mockOptions = [

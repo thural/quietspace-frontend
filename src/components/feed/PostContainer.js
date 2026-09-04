@@ -1,6 +1,6 @@
 import { BaseView } from '@/core/BaseView';
-import { CommentPanelView } from './comment/CommentPanel';
-import { PostLoaderView } from './post/PostLoader';
+import { CommentPanelView } from './comment-panel/CommentPanel';
+import { PostLoaderView } from './post-loader/PostLoader';
 import { validateIsNotUndefined } from '@/utils/validations';
 
 /**

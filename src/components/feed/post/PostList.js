@@ -1,8 +1,8 @@
 import { BaseView } from '@/core/BaseView';
 import { PostSkeletonView } from '@/components/shared/PostSkeleton';
 import { VirtualListView } from '@/components/shared/VirtualList';
-import RepostCard from '../repost/RepostCard';
-import { PostCardView } from './PostCard';
+import RepostCard from '../repost-card/RepostCard';
+import { PostCardView } from '../post-card/PostCard';
 
 const POST_ITEM_HEIGHT = 200;
 

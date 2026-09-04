@@ -40,7 +40,7 @@ const mockChild = () => class {
 
 jest.unstable_mockModule('@/components/shared/UserAvatarPhoto', () => ({ UserAvatarPhotoView: mockChild() }));
 jest.unstable_mockModule('@/components/shared/EmojiText', () => ({ EmojiTextView: mockChild() }));
-jest.unstable_mockModule('@/components/feed/form/CreateCommentForm', () => ({ default: mockChild() }));
+jest.unstable_mockModule('@/components/feed/create-comment-form/CreateCommentForm', () => ({ default: mockChild() }));
 
 jest.unstable_mockModule('@/services/hook/feed/commentService', () => ({
   commentService: jest.fn(() => ({

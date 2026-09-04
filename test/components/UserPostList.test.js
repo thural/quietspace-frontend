@@ -6,7 +6,7 @@ jest.unstable_mockModule('@/services/data/usePostData', () => ({
   getSavedPostsByUserId: jest.fn(),
 }));
 
-jest.unstable_mockModule('@/components/feed/post/PostCard', () => ({
+jest.unstable_mockModule('@/components/feed/post-card/PostCard', () => ({
   PostCardView: class {
     constructor() { this.element = document.createElement('div'); }
     render() { return this.element; }
@@ -14,7 +14,7 @@ jest.unstable_mockModule('@/components/feed/post/PostCard', () => ({
   },
 }));
 
-jest.unstable_mockModule('@/components/feed/post/PostReplyCard', () => ({
+jest.unstable_mockModule('@/components/feed/post-reply-card/PostReplyCard', () => ({
   PostReplyCardView: class {
     constructor() { this.element = document.createElement('div'); }
     render() { return this.element; }
@@ -22,7 +22,7 @@ jest.unstable_mockModule('@/components/feed/post/PostReplyCard', () => ({
   },
 }));
 
-jest.unstable_mockModule('@/components/feed/repost/RepostCard', () => ({
+jest.unstable_mockModule('@/components/feed/repost-card/RepostCard', () => ({
   RepostCardView: class {
     constructor() { this.element = document.createElement('div'); }
     render() { return this.element; }

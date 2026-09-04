@@ -2,8 +2,8 @@ import { BaseView } from '@/core/BaseView';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
 import { LoaderStyledView } from '@/components/shared/LoaderStyled';
 import { InfinateScrollContainerView } from '@/components/shared/InfinateScrollContainer';
-import { ToggleFormSectionView } from './fragments/ToggleFormSection';
-import { PostListBoxView } from './post/PostList';
+import { ToggleFormSectionView } from '@/components/feed/fragments/ToggleFormSection';
+import { PostListBoxView } from '@/components/feed/post/PostList';
 
 /**
  * FeedContainerView - Main feed container

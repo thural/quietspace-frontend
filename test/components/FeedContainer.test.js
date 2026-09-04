@@ -20,7 +20,7 @@ jest.unstable_mockModule('@/components/shared/errors/ErrorComponent', () => ({ E
 jest.unstable_mockModule('@/components/shared/Overlay', () => ({ OverlayView: mockChild() }));
 jest.unstable_mockModule('@/components/shared/LoaderStyled', () => ({ LoaderStyledView: mockChild() }));
 jest.unstable_mockModule('@/components/shared/InfinateScrollContainer', () => ({ InfinateScrollContainerView: mockChild() }));
-jest.unstable_mockModule('@/components/feed/form/CreatePostForm', () => ({ CreatePostFormView: mockChild() }));
+jest.unstable_mockModule('@/components/feed/create-post-form/CreatePostForm', () => ({ CreatePostFormView: mockChild() }));
 jest.unstable_mockModule('@/components/feed/fragments/ToggleFormSection', () => ({ ToggleFormSectionView: mockChild() }));
 jest.unstable_mockModule('@/components/feed/post/PostList', () => ({ PostListBoxView: mockChild() }));
 
@@ -56,7 +56,7 @@ jest.unstable_mockModule('@/core/BasePresenter', () => ({
 
 const { feedService } = await import('@/services/hook/feed/feedService');
 const { EVENT } = await import('@/core/EventBus');
-const { FeedContainerPresenter } = await import('@/components/feed/FeedContainerPresenter.js');
+const { FeedContainerPresenter } = await import('@/components/feed/feed-container/FeedContainerPresenter.js');
 
 describe('FeedContainerPresenter EventBus refresh', () => {
   let mockView;

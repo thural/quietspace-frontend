@@ -45,7 +45,7 @@ jest.unstable_mockModule('@/components/feed/fragments/TruncatedContent', () => (
 }));
 
 const { createCommentFormService } = await import('@/services/hook/feed/createCommentFormService');
-const { CreateCommentFormPresenter } = await import('@/components/feed/form/CreateCommentFormPresenter.js');
+const { CreateCommentFormPresenter } = await import('@/components/feed/create-comment-form/CreateCommentFormPresenter.js');
 
 describe('CreateCommentFormPresenter', () => {
   let mockView;

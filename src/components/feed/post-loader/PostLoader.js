@@ -1,7 +1,7 @@
 import { BaseView } from '@/core/BaseView';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
 import { PostSkeletonView } from '@/components/shared/PostSkeleton';
-import { PostCardView } from './PostCard';
+import { PostCardView } from '../post-card/PostCard';
 
 /**
  * PostLoaderView - Loads and displays a post

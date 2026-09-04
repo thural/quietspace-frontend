@@ -1,12 +1,12 @@
 import { BaseView } from '@/core/BaseView';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
-import { PostHeaderView } from '../fragments/PostHeader';
-import { PostContentView } from '../fragments/PostContent';
-import { PostInteractionsView } from '../fragments/PostInteractions';
-import { PostMenuView } from '../fragments/PostMenu';
-import EditPostForm from '../form/EditPostForm';
-import CreateCommentForm from '../form/CreateCommentForm';
-import CreateRepostForm from '../form/CreateRepostForm';
+import { PostHeaderView } from '@/components/feed/fragments/PostHeader';
+import { PostContentView } from '@/components/feed/fragments/PostContent';
+import { PostInteractionsView } from '@/components/feed/fragments/PostInteractions';
+import { PostMenuView } from '@/components/feed/post-menu/PostMenu';
+import EditPostForm from '@/components/feed/edit-post-form/EditPostForm';
+import CreateCommentForm from '@/components/feed/create-comment-form/CreateCommentForm';
+import CreateRepostForm from '@/components/feed/create-repost-form/CreateRepostForm';
 
 /**
  * PostCardView - Full post card component

@@ -3,8 +3,8 @@ import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
 import { PostSkeletonView } from '@/components/shared/PostSkeleton';
 import { UserDetailsView } from '@/components/shared/UserDetails';
 import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
-import { PostMenuView } from '../fragments/PostMenu';
-import { PostCardView } from '../post/PostCard';
+import { PostMenuView } from '@/components/feed/post-menu/PostMenu';
+import { PostCardView } from '@/components/feed/post-card/PostCard';
 
 /**
  * RepostCardView - Repost card component (dumb view)

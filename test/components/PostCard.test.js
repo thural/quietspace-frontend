@@ -71,7 +71,7 @@ jest.unstable_mockModule('@/core/BasePresenter', () => ({
 
 const { postService } = await import('@/services/hook/feed/postService.js');
 const { reactionService } = await import('@/services/hook/feed/reactionService.js');
-const { PostCardPresenter } = await import('@/components/feed/post/PostCardPresenter.js');
+const { PostCardPresenter } = await import('@/components/feed/post-card/PostCardPresenter.js');
 
 describe('PostCardPresenter EventBus wiring', () => {
   let mockView;

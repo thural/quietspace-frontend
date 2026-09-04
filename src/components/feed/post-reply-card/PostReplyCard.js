@@ -1,8 +1,8 @@
 import { BaseView } from '@/core/BaseView';
-import { PostCardView } from './PostCard';
+import { PostCardView } from '../post-card/PostCard';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
 import { PostSkeletonView } from '@/components/shared/PostSkeleton';
-import CommentBox from '../comment/Comment';
+import CommentBox from '@/components/feed/comment-item/Comment';
 
 /**
  * PostReplyCardView - Post with latest comment

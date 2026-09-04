@@ -45,7 +45,7 @@ jest.unstable_mockModule('@/components/feed/post/PostCardBase', () => ({
 }));
 
 const { createRepostFormService } = await import('@/services/hook/feed/createRepostFormService');
-const { CreateRepostFormPresenter } = await import('@/components/feed/form/CreateRepostFormPresenter.js');
+const { CreateRepostFormPresenter } = await import('@/components/feed/create-repost-form/CreateRepostFormPresenter.js');
 
 describe('CreateRepostFormPresenter', () => {
   let mockView;

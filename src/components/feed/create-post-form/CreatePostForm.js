@@ -1,11 +1,11 @@
 import { BaseView } from '@/core/BaseView';
 import { CloseButtonStyledView } from '@/components/shared/CloseButtonStyled';
 import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
-import { TitleInputView } from '../fragments/TitleInput';
-import { TextInputView } from '../fragments/TextInput';
-import { FormControlsView } from '../fragments/FormControls';
-import { ComboMenuView } from '../fragments/ComboMenu';
-import { PollFormView } from './PollForm';
+import { TitleInputView } from '@/components/feed/fragments/TitleInput';
+import { TextInputView } from '@/components/feed/fragments/TextInput';
+import { FormControlsView } from '@/components/feed/fragments/FormControls';
+import { ComboMenuView } from '@/components/feed/fragments/ComboMenu';
+import { PollFormView } from '../form/PollForm';
 
 /**
  * CreatePostFormView - Create post form (dumb view)

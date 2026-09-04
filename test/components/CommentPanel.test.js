@@ -43,7 +43,7 @@ jest.unstable_mockModule('@/core/BasePresenter', () => ({
 
 const { getComments } = await import('@/services/data/useCommentData');
 const { EVENT } = await import('@/core/EventBus');
-const { CommentPanelPresenter } = await import('@/components/feed/comment/CommentPanelPresenter.js');
+const { CommentPanelPresenter } = await import('@/components/feed/comment-panel/CommentPanelPresenter.js');
 
 describe('CommentPanelPresenter EventBus subscriptions', () => {
   let mockView;

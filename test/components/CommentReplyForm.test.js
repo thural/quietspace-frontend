@@ -29,7 +29,7 @@ jest.unstable_mockModule('@/components/shared/errors/ErrorComponent', () => ({
 }));
 
 const { replyFormService } = await import('@/services/hook/feed/replyFormService');
-const { CommentReplyFormPresenter } = await import('@/components/feed/comment/CommentReplyFormPresenter.js');
+const { CommentReplyFormPresenter } = await import('@/components/feed/comment-reply-form/CommentReplyFormPresenter.js');
 
 describe('CommentReplyFormPresenter', () => {
   let mockView;

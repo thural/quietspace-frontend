@@ -2,7 +2,7 @@
  * FeedPage - Feed page (renders child routes)
  * @returns {{ mount: Function, destroy: Function }}
  */
-import FeedContainer from '@/components/feed/FeedContainer.js';
+import FeedContainer from '@/components/feed/feed-container/FeedContainer.js';
 
 export function FeedPage() {
   let root = null;

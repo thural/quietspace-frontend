@@ -2,8 +2,8 @@ import { BaseView } from '@/core/BaseView';
 import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
 import { EmojiTextView } from '@/components/shared/EmojiText';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
-import CreateCommentForm from '../form/CreateCommentForm';
-import { CommentControlsView } from './CommentControls';
+import CreateCommentForm from '@/components/feed/create-comment-form/CreateCommentForm';
+import { CommentControlsView } from '../comment/CommentControls';
 
 /**
  * CommentBoxView - Comment display component (dumb view)

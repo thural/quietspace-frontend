@@ -51,7 +51,7 @@ jest.unstable_mockModule('@/components/feed/comment/CommentControls', () => ({
 }));
 
 const { commentService } = await import('@/services/hook/feed/commentService');
-const { CommentPresenter } = await import('@/components/feed/comment/CommentPresenter.js');
+const { CommentPresenter } = await import('@/components/feed/comment-item/CommentPresenter.js');
 
 describe('CommentPresenter', () => {
   let mockView;

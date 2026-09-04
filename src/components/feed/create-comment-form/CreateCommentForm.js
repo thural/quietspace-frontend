@@ -1,8 +1,8 @@
 import { BaseView } from '@/core/BaseView';
 import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
-import { FormControlsView } from '../fragments/FormControls';
-import { ReplyInputView } from '../fragments/ReplyInput';
-import { TruncatedContentView } from '../fragments/TruncatedContent';
+import { FormControlsView } from '@/components/feed/fragments/FormControls';
+import { ReplyInputView } from '@/components/feed/fragments/ReplyInput';
+import { TruncatedContentView } from '@/components/feed/fragments/TruncatedContent';
 
 /**
  * CreateCommentFormView - Create comment form (dumb view)

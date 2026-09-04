@@ -1,6 +1,6 @@
 import { BaseView } from '@/core/BaseView';
 import { PhotoDisplayView } from '@/components/shared/PhotoDisplay';
-import { PollBoxView } from '../poll/Poll';
+import { PollBoxView } from '../poll-item/Poll';
 
 const DEFAULT_CONTENT_BLOCKS = [
   {

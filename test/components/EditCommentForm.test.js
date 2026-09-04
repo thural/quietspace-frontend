@@ -29,7 +29,7 @@ jest.unstable_mockModule('@/components/shared/buttons/DarkButton', () => ({
 }));
 
 const { editCommentFormService } = await import('@/services/hook/feed/editCommentFormService');
-const { EditCommentFormPresenter } = await import('@/components/feed/form/EditCommentFormPresenter.js');
+const { EditCommentFormPresenter } = await import('@/components/feed/edit-comment-form/EditCommentFormPresenter.js');
 
 describe('EditCommentFormPresenter', () => {
   let mockView;

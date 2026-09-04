@@ -7,7 +7,7 @@ import Navbar from './components/navbar/Navbar.js';
 
 // Route imports - using factory functions for MVP pattern
 import FeedPage from './pages/feed/FeedPage.js';
-import { createFeedContainerFactory } from './components/feed/FeedContainerFactory.js';
+import { createFeedContainerFactory } from './components/feed/feed-container/FeedContainerFactory.js';
 import PostContainer from './components/feed/PostContainer.js';
 import SearchPage from './pages/search/SearchPage.js';
 import ChatPage from './pages/chat/ChatPage.js';

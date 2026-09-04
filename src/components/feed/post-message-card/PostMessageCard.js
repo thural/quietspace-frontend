@@ -1,7 +1,7 @@
 import { BaseView } from '@/core/BaseView';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
 import { PostMessageSkeletonView } from '@/components/shared/PostMessageSkeleton';
-import { PostCardBaseView } from './PostCardBase';
+import { PostCardBaseView } from '../post/PostCardBase';
 
 /**
  * PostMessageCardView - Compact post message card

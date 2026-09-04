@@ -67,7 +67,7 @@ jest.unstable_mockModule('@/components/shared/Clickable', () => ({
 
 const { emit } = await import('@/core/EventBus');
 const { savePost } = await import('@/services/data/usePostData');
-const { PostMenuPresenter } = await import('@/components/feed/fragments/PostMenuPresenter.js');
+const { PostMenuPresenter } = await import('@/components/feed/post-menu/PostMenuPresenter.js');
 
 describe('PostMenuPresenter EventBus wiring', () => {
   beforeEach(() => { emit.mockClear(); });

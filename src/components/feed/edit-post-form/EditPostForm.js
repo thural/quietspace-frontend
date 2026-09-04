@@ -1,8 +1,8 @@
 import { BaseView } from '@/core/BaseView';
 import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
-import { TitleInputView } from '../fragments/TitleInput';
-import { TextInputView } from '../fragments/TextInput';
-import { FormControlsView } from '../fragments/FormControls';
+import { TitleInputView } from '@/components/feed/fragments/TitleInput';
+import { TextInputView } from '@/components/feed/fragments/TextInput';
+import { FormControlsView } from '@/components/feed/fragments/FormControls';
 
 /**
  * EditPostFormView - Edit post form (dumb view)

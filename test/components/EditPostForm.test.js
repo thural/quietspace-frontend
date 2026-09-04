@@ -45,7 +45,7 @@ jest.unstable_mockModule('@/components/feed/fragments/FormControls', () => ({
 }));
 
 const { editPostFormService } = await import('@/services/hook/feed/editPostFormService');
-const { EditPostFormPresenter } = await import('@/components/feed/form/EditPostFormPresenter.js');
+const { EditPostFormPresenter } = await import('@/components/feed/edit-post-form/EditPostFormPresenter.js');
 
 describe('EditPostFormPresenter', () => {
   let mockView;
