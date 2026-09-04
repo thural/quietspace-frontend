@@ -1,5 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { loginFormService } from '@/services/hook/auth/loginFormService.js';
 
 export class LoginFormPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -12,7 +11,7 @@ export class LoginFormPresenter extends BasePresenter {
 
   onInit(props) {
     try {
-      const formData = loginFormService({ setAuthState: props.setAuthState, authState: props.authState });
+      const formData = this.services.loginFormService({ setAuthState: props.setAuthState, authState: props.authState });
       this.setState({ formData, error: null });
     } catch (error) {
       this.setState({ formData: null, error });

@@ -103,6 +103,7 @@ describe('SignupFormPresenter', () => {
 
   it('calls signupFormService on init', () => {
     const presenter = new SignupFormPresenter(mockView);
+    presenter.injectServices({ signupFormService });
     presenter.onInit({ setAuthState: jest.fn(), authState: {} });
 
     expect(signupFormService).toHaveBeenCalled();
