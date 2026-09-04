@@ -1,8 +1,8 @@
 import { BaseView } from '@/core/BaseView';
-import { viewStore } from '@/services/store/zustand.js';
 
 /**
- * OverlayWithStoreView - An overlay that uses viewStore for state
+ * OverlayWithStoreView - An overlay that uses viewStore for state.
+ * Store access is delegated to OverlayWithStorePresenter via DI.
  */
 export class OverlayWithStoreView extends BaseView {
   constructor({ closable = null } = {}) {
@@ -22,12 +22,11 @@ export class OverlayWithStoreView extends BaseView {
   }
 
   bindEvents() {
-    const { data: viewState, setViewData } = viewStore.getState();
-    const active = this.props.closable !== undefined && this.props.closable !== null;
-    if (active) {
-      const handler = () => {
-        setViewData(viewState, { overlay: false, ...this.props.closable });
-      };
+  }
+
+  setClickHandler(handler) {
+    this._clickHandler = handler;
+    if (this.element) {
       this.element.addEventListener('click', handler);
       this.autoDispose(() => this.element.removeEventListener('click', handler));
     }
