@@ -86,7 +86,7 @@ jest.unstable_mockModule('@/components/shared/errors/ErrorComponent', () => ({
 }));
 
 const { loginFormService } = await import('@/services/hook/auth/loginFormService.js');
-const { LoginFormPresenter } = await import('@/components/auth/LoginFormPresenter.js');
+const { LoginFormPresenter } = await import('@/components/auth/login-form/LoginFormPresenter.js');
 
 describe('LoginFormPresenter', () => {
   let mockView;

@@ -1,10 +1,10 @@
 import { BaseView } from '@/core/BaseView';
-import { TypographyView } from '../shared/Typography.js';
-import { GradientButtonView } from '../shared/buttons/GradientButton.js';
-import { OutlineButtonView } from '../shared/buttons/OutlineButton.js';
-import { FormStyledView } from '../shared/FormStyled.js';
-import { CountdownTimerView } from '../shared/CountdownTimer.js';
-import { ErrorComponentView } from '../shared/errors/ErrorComponent.js';
+import { TypographyView } from '@/components/shared/Typography.js';
+import { GradientButtonView } from '@/components/shared/buttons/GradientButton.js';
+import { OutlineButtonView } from '@/components/shared/buttons/OutlineButton.js';
+import { FormStyledView } from '@/components/shared/FormStyled.js';
+import { CountdownTimerView } from '@/components/shared/CountdownTimer.js';
+import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
 
 export class ActivationFormView extends BaseView {
   constructor({ setAuthState, authState }) {

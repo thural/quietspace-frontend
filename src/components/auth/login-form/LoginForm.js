@@ -1,11 +1,11 @@
 import { BaseView } from '@/core/BaseView';
-import { TextInputStyledView } from '../shared/TextInputStyled.js';
-import { PassInputView } from '../shared/PassInput.js';
-import { FormStyledView } from '../shared/FormStyled.js';
-import { GradientButtonView } from '../shared/buttons/GradientButton.js';
-import { OutlineButtonView } from '../shared/buttons/OutlineButton.js';
-import { TypographyView } from '../shared/Typography.js';
-import { ErrorComponentView } from '../shared/errors/ErrorComponent.js';
+import { TextInputStyledView } from '@/components/shared/TextInputStyled.js';
+import { PassInputView } from '@/components/shared/PassInput.js';
+import { FormStyledView } from '@/components/shared/FormStyled.js';
+import { GradientButtonView } from '@/components/shared/buttons/GradientButton.js';
+import { OutlineButtonView } from '@/components/shared/buttons/OutlineButton.js';
+import { TypographyView } from '@/components/shared/Typography.js';
+import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
 
 export class LoginFormView extends BaseView {
   constructor({ setAuthState, authState }) {

@@ -1,8 +1,8 @@
 import { BaseView } from '@/core/BaseView';
 import { TypographyView } from '../shared/Typography.js';
-import { LoginFormView } from './LoginForm.js';
-import { SignupFormView } from './SignupForm.js';
-import { ActivationFormView } from './ActivationForm.js';
+import { LoginFormView } from './login-form/LoginForm.js';
+import { SignupFormView } from './signup-form/SignupForm.js';
+import { ActivationFormView } from './activation-form/ActivationForm.js';
 import { AuthPages } from '@/constants/domainTypes';
 
 const AUTH_FORM_REGISTRY = {
