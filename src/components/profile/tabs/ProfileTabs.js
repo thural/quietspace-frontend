@@ -1,5 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { UserPostListView } from '../list/UserPostList.js';
+import { UserPostListView } from '../user-post-list/UserPostList.js';
 
 export class ProfileTabsView extends BaseView {
   constructor({ userId } = {}) {

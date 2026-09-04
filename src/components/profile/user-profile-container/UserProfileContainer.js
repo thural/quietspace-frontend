@@ -2,11 +2,11 @@ import { BaseView } from '@/core/BaseView';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
 import { DefaultContainerView } from '@/components/shared/DefaultContainer.js';
 import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
-import { UserConnectionsView } from './connections/UserConnections.js';
-import { FollowSectionView } from './follow-section/FollowSection.js';
-import { ProfileControlsView } from './profile-controls/ProfileControls.js';
-import { UserProfileTabsView } from './tabs/UserProfileTabs.js';
-import { UserDetailsSectionView } from './user-details/UserDetailsSection.js';
+import { UserConnectionsView } from '../connections/UserConnections.js';
+import { FollowSectionView } from '../follow-section/FollowSection.js';
+import { ProfileControlsView } from '../profile-controls/ProfileControls.js';
+import { UserProfileTabsView } from '../tabs/UserProfileTabs.js';
+import { UserDetailsSectionView } from '../user-details/UserDetailsSection.js';
 import { OutlineButtonView } from '@/components/shared/buttons/OutlineButton.js';
 
 export class UserProfileContainerView extends BaseView {

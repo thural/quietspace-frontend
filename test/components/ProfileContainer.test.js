@@ -89,7 +89,7 @@ jest.unstable_mockModule('@/components/profile/user-details/UserDetailsSection',
 const { getUserById, getFollowers, getFollowings } = await import('@/services/data/useUserData');
 const { getPostsByUserId } = await import('@/services/data/usePostData');
 const { getSignedUser } = await import('@/api/queries/useUserQueryCache');
-const { ProfileContainerPresenter } = await import('@/components/profile/ProfileContainerPresenter.js');
+const { ProfileContainerPresenter } = await import('@/components/profile/profile-container/ProfileContainerPresenter.js');
 
 describe('ProfileContainerPresenter', () => {
   let mockView;

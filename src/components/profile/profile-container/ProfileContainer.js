@@ -3,11 +3,11 @@ import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js
 import { DefaultContainerView } from '@/components/shared/DefaultContainer.js';
 import { FollowToggleView } from '@/components/shared/FollowToggle.js';
 import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
-import { UserConnectionsView } from './connections/UserConnections.js';
-import { FollowSectionView } from './follow-section/FollowSection.js';
-import { ProfileControlsView } from './profile-controls/ProfileControls.js';
-import { ProfileTabsView } from './tabs/ProfileTabs.js';
-import { UserDetailsSectionView } from './user-details/UserDetailsSection.js';
+import { UserConnectionsView } from '../connections/UserConnections.js';
+import { FollowSectionView } from '../follow-section/FollowSection.js';
+import { ProfileControlsView } from '../profile-controls/ProfileControls.js';
+import { ProfileTabsView } from '../tabs/ProfileTabs.js';
+import { UserDetailsSectionView } from '../user-details/UserDetailsSection.js';
 
 export class ProfileContainerView extends BaseView {
   constructor({ userId } = {}) {

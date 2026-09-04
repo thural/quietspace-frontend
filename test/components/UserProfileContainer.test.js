@@ -94,7 +94,7 @@ const { getFollowers, getFollowings } = await import('@/services/data/useUserDat
 const { getPostsByUserId } = await import('@/services/data/usePostData');
 const { getSignedUser } = await import('@/api/queries/useUserQueryCache');
 const { emit } = await import('@/core/EventBus');
-const { UserProfileContainerPresenter } = await import('@/components/profile/UserProfileContainerPresenter.js');
+const { UserProfileContainerPresenter } = await import('@/components/profile/user-profile-container/UserProfileContainerPresenter.js');
 
 describe('UserProfileContainerPresenter', () => {
   let mockView;

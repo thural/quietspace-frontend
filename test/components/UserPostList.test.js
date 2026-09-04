@@ -47,7 +47,7 @@ jest.unstable_mockModule('@/components/shared/LoaderStyled', () => ({
 }));
 
 const { getPostsByUserId, getRepliedPostsByUserId, getSavedPostsByUserId } = await import('@/services/data/usePostData');
-const { UserPostListPresenter } = await import('@/components/profile/list/UserPostListPresenter.js');
+const { UserPostListPresenter } = await import('@/components/profile/user-post-list/UserPostListPresenter.js');
 
 describe('UserPostListPresenter', () => {
   let mockView;
