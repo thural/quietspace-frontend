@@ -412,23 +412,30 @@ All UI components following the MVP pattern must satisfy:
 
 ## Files by Layer
 
-### L3a — View Files (`src/components/*/view*` or `src/components/*/*.js`)
-- FeedContainer.js, PostCard.js, CommentPanel.js, ChatPanel.js, ChatContainer.js, NotificationContainer.js
-- PostLoader.js, PostMessageCard.js, PostReplyCard.js, FollowNotification.js
+### L3a — View Files (`src/components/{domain}/{component-name}/{ComponentName}.js`)
+- auth/activation-form/ActivationForm.js, auth/login-form/LoginForm.js, auth/signup-form/SignupForm.js
+- chat/chat-container/ChatContainer.js, chat/chat-panel/ChatPanel.js, chat/message-box/MessageBox.js
+- feed/feed-container/FeedContainer.js, feed/post-card/PostCard.js, feed/comment-panel/CommentPanel.js
+- feed/post-loader/PostLoader.js, feed/post-message-card/PostMessageCard.js, feed/post-reply-card/PostReplyCard.js
+- notification/notification-container/NotificationContainer.js, notification/follow-notification/FollowNotification.js
+- profile/profile-container/ProfileContainer.js, profile/user-profile-container/UserProfileContainer.js
+- search/search-container/SearchContainer.js, settings/setting-container/SettingContainer.js
+- shared/connection-banner/ConnectionBanner.js, shared/follow-toggle/FollowToggle.js, shared/overlay/Overlay.js
 - PostSkeletonView.js, PostMessageSkeletonView.js, NotificationSkeletonView.js
 - PostStats.js, CountdownTimer.js, UserAvatar.js
-- CreatePostForm.js, EditPostForm.js, CreateCommentForm.js, CreateRepostForm.js
-- ToggleFormSection.js, etc.
+- feed/create-post-form/CreatePostForm.js, feed/edit-post-form/EditPostForm.js
+- feed/create-comment-form/CreateCommentForm.js, feed/create-repost-form/CreateRepostForm.js
+- feed/fragments/ToggleFormSection.js, etc.
 
-### L3b — Presenter Files (`src/components/*/Presenter.js`)
-- FeedContainerPresenter.js, PostCardPresenter.js, CommentPanelPresenter.js
-- PostLoaderPresenter.js, PostMessageCardPresenter.js, PostReplyCardPresenter.js
-- FollowNotificationPresenter.js, ChatPanelPresenter.js, ChatContainerPresenter.js
+### L3b — Presenter Files (`src/components/{domain}/{component-name}/{ComponentName}Presenter.js`)
+- feed/feed-container/FeedContainerPresenter.js, feed/post-card/PostCardPresenter.js, feed/comment-panel/CommentPanelPresenter.js
+- feed/post-loader/PostLoaderPresenter.js, feed/post-message-card/PostMessageCardPresenter.js, feed/post-reply-card/PostReplyCardPresenter.js
+- notification/follow-notification/FollowNotificationPresenter.js, chat/chat-panel/ChatPanelPresenter.js, chat/chat-container/ChatContainerPresenter.js
 
-### L3c — Factory Files (`src/components/*/Factory.js`)
-- FeedContainerFactory.js, PostCardFactory.js, CommentPanelFactory.js
-- PostLoaderFactory.js, PostMessageCardFactory.js, PostReplyCardFactory.js
-- FollowNotificationFactory.js, ChatPanelFactory.js, ChatContainerFactory.js
+### L3c — Factory Files (`src/components/{domain}/{component-name}/{ComponentName}Factory.js`)
+- feed/feed-container/FeedContainerFactory.js, feed/post-card/PostCardFactory.js, feed/comment-panel/CommentPanelFactory.js
+- feed/post-loader/PostLoaderFactory.js, feed/post-message-card/PostMessageCardFactory.js, feed/post-reply-card/PostReplyCardFactory.js
+- notification/follow-notification/FollowNotificationFactory.js, chat/chat-panel/ChatPanelFactory.js, chat/chat-container/ChatContainerFactory.js
 
 ### L0 — Core Foundation Files (`src/core/`)
 - BaseView.js, BasePresenter.js, ViewPresenterFactory.js, ServiceRegistry.js

@@ -60,7 +60,7 @@ Depends on: nothing in the app.
 
 Used by: all upper layers.
 
-Forbidden: importing `src/services/*`, `src/components/*`, `src/api/*`,
+Forbidden: importing `src/services/*`, `src/components/*/`, `src/api/*`,
 `src/pages/*`; any `document.querySelector` (use `this.$`).
 
 ## L1 — Global State / Data Access
@@ -117,13 +117,13 @@ DI rule: Services are registered once in `src/bootstrap.js`
 (`ServiceRegistry.register(...)`) and injected into Presenters by
 Factories. Views never import Services directly.
 
-## L3 — MVP Components (`src/components/*/`)
+## L3 — MVP Components (`src/components/{domain}/{component-name}/`)
 
 Split into three sub-roles. This is the main output of plan Phases 2-3.
 
 ### L3a — View (dumb render + event capture)
 
-Examples: `FeedContainer.js`, `feed/post/PostCard.js`,
+Examples: `feed/feed-container/FeedContainer.js`, `feed/post-card/PostCard.js`,
 `chat/*`, `notification/NotificationContainer.js`,
 `shared/*` leaf views (`PostStats.js`, `CountdownTimer.js`, `UserAvatar.js`).
 
