@@ -1,6 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { getUserById as useGetUserById } from '@/services/data/useUserData';
-import { repostService } from '@/services/hook/feed/repostService';
 import { isRepost } from '@/utils/typeUtils';
 
 export class RepostCardPresenter extends BasePresenter {
@@ -17,8 +15,8 @@ export class RepostCardPresenter extends BasePresenter {
   onInit(props) {
     try {
       if (!props.post.repost || !isRepost(props.post.repost)) throw new TypeError('object is not repost');
-      const data = repostService(props.post.repost);
-      const user = useGetUserById(props.post.repost.userId);
+      const data = this.services.repost(props.post.repost);
+      const user = this.services.getUser(props.post.repost.userId);
 
       this.setState({ user, userData: data, isLoading: false, error: null });
     } catch (error) {

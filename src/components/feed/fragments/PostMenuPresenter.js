@@ -1,5 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { savePost as useSavePost } from '@/services/data/usePostData';
 import { emit, EVENT } from '@/core/EventBus';
 
 export class PostMenuPresenter extends BasePresenter {
@@ -20,7 +19,7 @@ export class PostMenuPresenter extends BasePresenter {
   }
 
   onSave() {
-    useSavePost().mutate(this._props.postId);
+    this.services.savePost().mutate(this._props.postId);
   }
 
   onReport() {

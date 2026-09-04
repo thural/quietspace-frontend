@@ -26,6 +26,9 @@ import { editPostFormService } from './services/hook/feed/editPostFormService';
 import { createCommentFormService } from './services/hook/feed/createCommentFormService';
 import { editCommentFormService } from './services/hook/feed/editCommentFormService';
 import { createRepostFormService } from './services/hook/feed/createRepostFormService';
+import { savePost } from './services/data/usePostData';
+import { pollService } from './services/hook/feed/pollService';
+import { repostService } from './services/hook/feed/repostService';
 
 const SERVICE_REGISTRY = [
   {
@@ -105,6 +108,9 @@ export function initializeServices() {
   ServiceRegistry.register('createCommentForm', createCommentFormService);
   ServiceRegistry.register('editCommentForm', editCommentFormService);
   ServiceRegistry.register('createRepostForm', createRepostFormService);
+  ServiceRegistry.register('savePost', savePost);
+  ServiceRegistry.register('poll', pollService);
+  ServiceRegistry.register('repost', repostService);
 }
 
 /**

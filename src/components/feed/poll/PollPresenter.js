@@ -1,5 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { pollService } from '@/services/hook/feed/pollService';
 import { isDateExpired } from '@/utils/dateUtils';
 
 export class PollPresenter extends BasePresenter {
@@ -17,7 +16,7 @@ export class PollPresenter extends BasePresenter {
   onInit(props) {
     try {
       if (!props.pollData) throw new Error('pollData is undefined');
-      const data = pollService(props.pollData, props.postId);
+      const data = this.services.poll(props.pollData, props.postId);
       this._handleVote = data.handleVote;
       this._data = data;
 

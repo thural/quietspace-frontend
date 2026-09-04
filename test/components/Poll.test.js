@@ -72,6 +72,7 @@ describe('PollPresenter', () => {
     };
 
     const presenter = new PollPresenter(mockView);
+    presenter.injectServices({ poll: pollService });
     presenter.onInit({ pollData: mockPollData, postId: 'p1' });
 
     expect(pollService).toHaveBeenCalledWith(mockPollData, 'p1');

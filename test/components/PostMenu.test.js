@@ -90,6 +90,7 @@ describe('PostMenuPresenter EventBus wiring', () => {
 
   it('onSave calls savePost().mutate', () => {
     const presenter = new PostMenuPresenter(null, { props: { postId: 'p1' } });
+    presenter.injectServices({ savePost });
     presenter.onInit({ postId: 'p1' });
     presenter.onSave();
     expect(savePost).toHaveBeenCalled();
