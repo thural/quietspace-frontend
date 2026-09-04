@@ -21,7 +21,7 @@ import NotificationList from './components/notification/notification-list/Notifi
 import SettingsPage from './pages/settings/SettingsPage.js';
 import SignoutPage from './pages/auth/signout/SignoutPage.js';
 import ErrorComponent from './components/shared/errors/ErrorComponent.js';
-import { createConnectionBanner } from './components/shared/ConnectionBanner.js';
+import { createConnectionBanner } from './components/shared/connection-banner/ConnectionBanner.js';
 
 const routes = [
   { path: '/', component: createFeedContainerFactory() },

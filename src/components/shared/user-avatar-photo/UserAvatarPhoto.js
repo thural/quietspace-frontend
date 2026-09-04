@@ -1,7 +1,7 @@
 import { BaseView } from '@/core/BaseView';
 import { formatPhotoData } from '@/utils/dataUtils.js';
 import { toUpperFirstChar } from '@/utils/stringUtils.js';
-import { UserAvatarView } from './UserAvatar.js';
+import { UserAvatarView } from '../UserAvatar.js';
 
 /**
  * UserAvatarPhotoView - Displays user avatar (dumb view)

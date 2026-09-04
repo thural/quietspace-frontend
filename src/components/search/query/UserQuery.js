@@ -1,5 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { UserQueryItemView } from '../../shared/UserQueryItem.js';
+import { UserQueryItemView } from '../../shared/user-query-item/UserQueryItem.js';
 import { LoaderStyledView } from '../../shared/LoaderStyled.js';
 
 export class UserQueryView extends BaseView {

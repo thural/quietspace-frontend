@@ -1,8 +1,8 @@
 import { BaseView } from '@/core/BaseView';
-import { UserAvatarPhotoView } from './UserAvatarPhoto.js';
-import { UserDetailsView } from './UserDetails.js';
-import { FollowToggleView } from './FollowToggle.js';
-import { ErrorComponentView } from './errors/ErrorComponent.js';
+import { UserAvatarPhotoView } from '../user-avatar-photo/UserAvatarPhoto.js';
+import { UserDetailsView } from '../UserDetails.js';
+import { FollowToggleView } from '../follow-toggle/FollowToggle.js';
+import { ErrorComponentView } from '../errors/ErrorComponent.js';
 
 /**
  * UserQueryItemView - User list item with avatar, details, and follow toggle (dumb view)

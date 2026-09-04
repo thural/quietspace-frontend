@@ -96,7 +96,7 @@ jest.unstable_mockModule('@/components/shared/UserDetails', () => ({
   },
 }));
 
-jest.unstable_mockModule('@/components/shared/UserAvatarPhoto', () => ({
+jest.unstable_mockModule('@/components/shared/user-avatar-photo/UserAvatarPhoto', () => ({
   UserAvatarPhotoView: class {
     constructor(props) {
       this.element = document.createElement('div');
@@ -137,13 +137,13 @@ jest.unstable_mockModule('@/components/shared/buttons/LightButton', () => ({
 }));
 
 const { UserAvatarView } = await import('@/components/shared/UserAvatar');
-const { UserAvatarPhotoView } = await import('@/components/shared/UserAvatarPhoto');
+const { UserAvatarPhotoView } = await import('@/components/shared/user-avatar-photo/UserAvatarPhoto');
 const { UserDetailsView } = await import('@/components/shared/UserDetails');
-const { UserCardView } = await import('@/components/shared/UserCard');
-const { FollowToggleView } = await import('@/components/shared/FollowToggle');
-const { UserAvatarPhotoPresenter } = await import('@/components/shared/UserAvatarPhotoPresenter.js');
-const { UserCardPresenter } = await import('@/components/shared/UserCardPresenter.js');
-const { FollowTogglePresenter } = await import('@/components/shared/FollowTogglePresenter.js');
+const { UserCardView } = await import('@/components/shared/user-card/UserCard');
+const { FollowToggleView } = await import('@/components/shared/follow-toggle/FollowToggle');
+const { UserAvatarPhotoPresenter } = await import('@/components/shared/user-avatar-photo/UserAvatarPhotoPresenter.js');
+const { UserCardPresenter } = await import('@/components/shared/user-card/UserCardPresenter.js');
+const { FollowTogglePresenter } = await import('@/components/shared/follow-toggle/FollowTogglePresenter.js');
 
 describe('Avatar and User Components (BaseView classes)', () => {
   let container;

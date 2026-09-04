@@ -1,6 +1,6 @@
 import { BaseView } from '@/core/BaseView';
-import { UserAvatarPhotoView } from './UserAvatarPhoto.js';
-import { UserDetailsView } from './UserDetails.js';
+import { UserAvatarPhotoView } from '../user-avatar-photo/UserAvatarPhoto.js';
+import { UserDetailsView } from '../UserDetails.js';
 
 /**
  * UserCardView - User card with avatar and details (dumb view)

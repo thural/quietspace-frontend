@@ -1,5 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { LightButtonView } from './buttons/LightButton.js';
+import { LightButtonView } from '../buttons/LightButton.js';
 
 /**
  * FollowToggleView - Follow/unfollow toggle button (dumb view)

@@ -20,7 +20,7 @@ jest.unstable_mockModule('@/core/BasePresenter', () => ({
   },
 }));
 
-const { ConnectionBannerPresenter } = await import('@/components/shared/ConnectionBannerPresenter.js');
+const { ConnectionBannerPresenter } = await import('@/components/shared/connection-banner/ConnectionBannerPresenter.js');
 
 describe('ConnectionBannerPresenter', () => {
   let presenter;

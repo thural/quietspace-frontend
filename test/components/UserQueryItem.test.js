@@ -31,7 +31,7 @@ jest.unstable_mockModule('@/core/EventBus', () => ({
 }));
 
 const { getSignedUser } = await import('@/api/queries/useUserQueryCache.js');
-const { UserQueryItemPresenter } = await import('@/components/shared/UserQueryItemPresenter.js');
+const { UserQueryItemPresenter } = await import('@/components/shared/user-query-item/UserQueryItemPresenter.js');
 
 describe('UserQueryItemPresenter', () => {
   let mockView;
