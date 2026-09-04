@@ -49,7 +49,7 @@ jest.unstable_mockModule('@/core/EventBus', () => ({
 }));
 
 const { useThemeStore } = await import('@/services/store/zustand.js');
-const { NavMenuPresenter } = await import('@/components/navbar/menu/NavMenuPresenter.js');
+const { NavMenuPresenter } = await import('@/components/navbar/nav-menu/NavMenuPresenter.js');
 
 describe('NavMenuPresenter theme broadcast', () => {
   it('exposes menu links', () => {

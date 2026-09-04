@@ -32,7 +32,7 @@ jest.unstable_mockModule('@/components/navbar/base/NavItem.js', () => ({
   },
 }));
 
-jest.unstable_mockModule('@/components/navbar/menu/NavMenu.js', () => ({
+jest.unstable_mockModule('@/components/navbar/nav-menu/NavMenu.js', () => ({
   NavMenuView: class {
     constructor(props) { this.props = props || {}; this.element = document.createElement('div'); }
     render() { return this.element; }
@@ -67,7 +67,7 @@ jest.unstable_mockModule('@/components/shared/errors/ErrorComponent', () => ({
 }));
 
 const { EVENT, createScopedEmitter } = await import('@/core/EventBus');
-const { NavbarPresenter } = await import('@/components/navbar/NavbarPresenter.js');
+const { NavbarPresenter } = await import('@/components/navbar/navbar-layout/NavbarPresenter.js');
 
 describe('NavbarPresenter auth-driven visibility', () => {
   let scopedSubs;

@@ -3,7 +3,7 @@ import { initializeServices, destroyServices } from './bootstrap.js';
 import { createRouter } from './core/Router.js';
 
 import AuthPage from './pages/auth/AuthPage.js';
-import Navbar from './components/navbar/Navbar.js';
+import Navbar from './components/navbar/navbar-layout/Navbar.js';
 
 // Route imports - using factory functions for MVP pattern
 import FeedPage from './pages/feed/FeedPage.js';

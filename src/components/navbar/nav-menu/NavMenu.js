@@ -1,5 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { ListMenuView } from '../../shared/ListMenu.js';
+import { ListMenuView } from '@/components/shared/ListMenu.js';
 
 /**
  * NavMenuView - Navigation menu (dumb view)
