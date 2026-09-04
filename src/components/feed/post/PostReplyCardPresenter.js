@@ -1,6 +1,5 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { getLatestComment as useGetLatestComment } from '@/services/data/useCommentData';
-import { getUserById as useGetUserById } from '@/services/data/useUserData';
+
 
 /**
  * PostReplyCardPresenter - Handles all business logic for the post reply card.
@@ -21,22 +20,19 @@ export class PostReplyCardPresenter extends BasePresenter {
     this._loadData(props);
   }
 
-  _loadData(props) {
+  async _loadData(props) {
     try {
       if (!props.userId) throw new Error('userId is undefined');
       if (!props.post) throw new Error('post is undefined');
 
-      const userData = useGetUserById(props.userId);
-      const commentData = useGetLatestComment(props.userId, props.post.id);
+      this.setState({ isLoading: true, error: null });
 
-      if (userData.isError) throw userData.error;
-      if (commentData.isError) throw commentData.error;
+      const [user, comment] = await Promise.all([
+        this.services.getUser(props.userId),
+        this.services.getComment(props.userId, props.post.id),
+      ]);
 
-      const { data: user, isLoading: isUserLoading } = userData;
-      const { data: comment, isLoading: isCommentLoading } = commentData;
-
-      const isLoading = isCommentLoading || isUserLoading || !user || !comment;
-
+      const isLoading = !user || !comment;
       this.setState({ user, comment, isLoading, error: null });
     } catch (error) {
       this.setState({ user: null, comment: null, isLoading: false, error });

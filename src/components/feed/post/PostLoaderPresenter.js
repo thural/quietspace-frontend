@@ -1,5 +1,5 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { getPostByIdFn as useGetPostById } from '@/services/data/usePostData';
+
 
 /**
  * PostLoaderPresenter - Handles all business logic for the post loader.
@@ -20,10 +20,11 @@ export class PostLoaderPresenter extends BasePresenter {
     this._loadPost(props.postId);
   }
 
-  _loadPost(postId) {
+  async _loadPost(postId) {
     try {
-      const { data: post, isLoading, isError, error } = useGetPostById(postId);
-      this.setState({ post, isLoading, isError, error });
+      this.setState({ isLoading: true, isError: false, error: null });
+      const post = await this.services.getPost(postId);
+      this.setState({ post, isLoading: false });
     } catch (error) {
       this.setState({ post: null, isLoading: false, isError: true, error });
     }

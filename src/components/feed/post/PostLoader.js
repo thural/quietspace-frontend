@@ -58,12 +58,12 @@ export class PostLoaderView extends BaseView {
   }
 }
 
+import { createPostLoaderFactory } from './PostLoaderFactory';
+
+const _factory = createPostLoaderFactory();
+
 export function PostLoader(props) {
-  const instance = new PostLoaderView(props);
-  return {
-    mount(container) { container.appendChild(instance.render()); return instance.element; },
-    destroy() { instance.destroy(); }
-  };
+  return _factory(props);
 }
 
 export default PostLoader;

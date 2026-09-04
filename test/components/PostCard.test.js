@@ -93,6 +93,7 @@ describe('PostCardPresenter EventBus wiring', () => {
 
   it('calls postService on initialization', () => {
     const presenter = new PostCardPresenter(mockView);
+    presenter.injectServices({ post: postService, reaction: reactionService });
     presenter.onInit({ post: { id: 'p1', userId: 'u1' } });
     expect(postService).toHaveBeenCalled();
     presenter.destroy();
@@ -103,6 +104,7 @@ describe('PostCardPresenter EventBus wiring', () => {
     reactionService.mockReturnValue(handleReaction);
 
     const presenter = new PostCardPresenter(mockView);
+    presenter.injectServices({ post: postService, reaction: reactionService });
     presenter.onInit({ post: { id: 'p1', userId: 'u1' } });
 
     const likeHandler = scopedSubs.find((s) => s.event === 'app:post:likeClicked')?.handler;
@@ -119,6 +121,7 @@ describe('PostCardPresenter EventBus wiring', () => {
     reactionService.mockReturnValue(handleReaction);
 
     const presenter = new PostCardPresenter(mockView);
+    presenter.injectServices({ post: postService, reaction: reactionService });
     presenter.onInit({ post: { id: 'p1', userId: 'u1' } });
 
     const likeHandler = scopedSubs.find((s) => s.event === 'app:post:likeClicked')?.handler;
@@ -131,6 +134,7 @@ describe('PostCardPresenter EventBus wiring', () => {
   it('closes edit form on FORM_CLOSED editPost', () => {
     reactionService.mockReturnValue(jest.fn());
     const presenter = new PostCardPresenter(mockView);
+    presenter.injectServices({ post: postService, reaction: reactionService });
     presenter.onInit({ post: { id: 'p1', userId: 'u1' } });
     presenter.setState({ showEditForm: true });
 
@@ -144,6 +148,7 @@ describe('PostCardPresenter EventBus wiring', () => {
   it('closes repost form on FORM_CLOSED createRepost', () => {
     reactionService.mockReturnValue(jest.fn());
     const presenter = new PostCardPresenter(mockView);
+    presenter.injectServices({ post: postService, reaction: reactionService });
     presenter.onInit({ post: { id: 'p1', userId: 'u1' } });
     presenter.setState({ showRepostForm: true });
 
@@ -157,6 +162,7 @@ describe('PostCardPresenter EventBus wiring', () => {
   it('opens edit form on POST_EDIT_REQUESTED for its post', () => {
     reactionService.mockReturnValue(jest.fn());
     const presenter = new PostCardPresenter(mockView);
+    presenter.injectServices({ post: postService, reaction: reactionService });
     presenter.onInit({ post: { id: 'p1', userId: 'u1' } });
 
     const handler = scopedSubs.find((s) => s.event === 'app:post:editRequested')?.handler;
@@ -178,6 +184,7 @@ describe('PostCardPresenter EventBus wiring', () => {
     });
 
     const presenter = new PostCardPresenter(mockView);
+    presenter.injectServices({ post: postService, reaction: reactionService });
     presenter.onInit({ post: { id: 'p1', userId: 'u1' } });
 
     const handler = scopedSubs.find((s) => s.event === 'app:post:deleteRequested')?.handler;

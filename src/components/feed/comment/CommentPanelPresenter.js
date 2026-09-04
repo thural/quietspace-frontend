@@ -1,5 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { getComments as useGetComments } from '@/services/data/useCommentData';
 import { EVENT, createScopedEmitter } from '@/core/EventBus';
 
 /**
@@ -25,11 +24,11 @@ export class CommentPanelPresenter extends BasePresenter {
     this._subscribeToEvents(postId);
   }
 
-  _loadComments(postId) {
+  async _loadComments(postId) {
     if (postId === undefined) return;
 
     try {
-      const comments = useGetComments(postId);
+      const comments = await this.services.comments(postId);
       this.setState({ comments, error: null });
     } catch (error) {
       this.setState({ comments: null, error });
@@ -41,7 +40,9 @@ export class CommentPanelPresenter extends BasePresenter {
     this._scoped.on(EVENT.COMMENT_CREATED, (e) => {
       if (e.detail.postId === postId) this.refresh();
     });
-    this._scoped.on(EVENT.COMMENT_DELETED, () => this.refresh());
+    this._scoped.on(EVENT.COMMENT_DELETED, (e) => {
+      if (e.detail?.postId === postId) this.refresh();
+    });
     this.autoDispose(() => this._scoped.destroy());
   }
 

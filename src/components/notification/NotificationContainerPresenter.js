@@ -1,5 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { getNotifications } from '@/services/data/useNotificationData.js';
 import { emit, EVENT } from '@/core/EventBus.js';
 
 const DEFAULT_TABS = [
@@ -30,7 +29,7 @@ export class NotificationContainerPresenter extends BasePresenter {
 
   async _loadData() {
     try {
-      await getNotifications();
+      await this.services.notifications();
       this.setState({ loaded: true });
     } catch (error) {
       this.setState({ loaded: false, error });

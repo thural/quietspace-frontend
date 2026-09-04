@@ -1,6 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { postService } from '@/services/hook/feed/postService';
-import { reactionService } from '@/services/hook/feed/reactionService';
 import { ContentType } from '@/api/schemas/common';
 import { ReactionType } from '@/api/schemas/reaction';
 import { isRepost } from '@/utils/typeUtils';
@@ -29,7 +27,7 @@ export class PostCardPresenter extends BasePresenter {
 
     try {
       if (isRepost(post)) throw new TypeError('object is not post');
-      const postData = postService(post);
+      const postData = this.services.post(post);
       this.setState({ postData, error: null });
     } catch (error) {
       this.setState({ postData: null, error });
@@ -43,7 +41,7 @@ export class PostCardPresenter extends BasePresenter {
 
     this.autoDispose(on(EVENT.POST_LIKE_CLICKED, (event) => {
       if (event?.detail?.postId !== post.id) return;
-      const handleReaction = reactionService(post.id);
+      const handleReaction = this.services.reaction(post.id);
       handleReaction(ContentType.POST, event.detail.like ? ReactionType.LIKE : ReactionType.DISLIKE);
     }));
 

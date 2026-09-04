@@ -1,5 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { feedService } from '@/services/hook/feed/feedService';
 import { EVENT, createScopedEmitter } from '@/core/EventBus';
 
 /**
@@ -23,7 +22,7 @@ export class FeedContainerPresenter extends BasePresenter {
 
   _loadData() {
     try {
-      const data = feedService();
+      const data = this.services.feed();
       this.setState({ data, error: null });
     } catch (error) {
       this.setState({ data: null, error });

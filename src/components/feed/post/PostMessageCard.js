@@ -68,12 +68,12 @@ export class PostMessageCardView extends BaseView {
   }
 }
 
+import { createPostMessageCardFactory } from './PostMessageCardFactory';
+
+const _factory = createPostMessageCardFactory();
+
 export function PostMessageCard(props) {
-  const instance = new PostMessageCardView(props);
-  return {
-    mount(container) { container.appendChild(instance.render()); return instance.element; },
-    destroy() { instance.destroy(); }
-  };
+  return _factory(props);
 }
 
 export default PostMessageCard;

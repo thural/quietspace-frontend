@@ -3,7 +3,7 @@ import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 const scopedSubs = [];
 
 jest.unstable_mockModule('@/services/data/useCommentData', () => ({
-  getComments: jest.fn(() => ({ data: { page: { totalElements: 0 } } })),
+  getComments: jest.fn(async () => ({ data: { page: { totalElements: 0 } } })),
   postComment: jest.fn(),
   deleteComment: jest.fn(),
 }));
@@ -60,39 +60,42 @@ describe('CommentPanelPresenter EventBus subscriptions', () => {
     };
   });
 
-  it('re-fetches comments when a COMMENT_CREATED event matches the post', () => {
+  it('re-fetches comments when a COMMENT_CREATED event matches the post', async () => {
     const presenter = new CommentPanelPresenter(mockView);
-    presenter.onInit({ postId: 'p1' });
+    presenter.injectServices({ comments: getComments });
+    await presenter.onInit({ postId: 'p1' });
     const initialCalls = getComments.mock.calls.length;
 
     const createdHandler = scopedSubs.find(s => s.event === EVENT.COMMENT_CREATED)?.handler;
     expect(createdHandler).toBeDefined();
-    createdHandler({ detail: { postId: 'p1', comment: { id: 'c1' } } });
+    await createdHandler({ detail: { postId: 'p1', comment: { id: 'c1' } } });
 
     expect(getComments.mock.calls.length).toBeGreaterThan(initialCalls);
     presenter.destroy();
   });
 
-  it('ignores COMMENT_CREATED events for a different post', () => {
+  it('ignores COMMENT_CREATED events for a different post', async () => {
     const presenter = new CommentPanelPresenter(mockView);
-    presenter.onInit({ postId: 'p1' });
+    presenter.injectServices({ comments: getComments });
+    await presenter.onInit({ postId: 'p1' });
     const initialCalls = getComments.mock.calls.length;
 
     const createdHandler = scopedSubs.find(s => s.event === EVENT.COMMENT_CREATED)?.handler;
-    createdHandler({ detail: { postId: 'other', comment: { id: 'c2' } } });
+    await createdHandler({ detail: { postId: 'other', comment: { id: 'c2' } } });
 
     expect(getComments.mock.calls.length).toBe(initialCalls);
     presenter.destroy();
   });
 
-  it('re-fetches comments when a COMMENT_DELETED event fires', () => {
+  it('re-fetches comments when a COMMENT_DELETED event matches the post', async () => {
     const presenter = new CommentPanelPresenter(mockView);
-    presenter.onInit({ postId: 'p1' });
+    presenter.injectServices({ comments: getComments });
+    await presenter.onInit({ postId: 'p1' });
     const initialCalls = getComments.mock.calls.length;
 
     const deletedHandler = scopedSubs.find(s => s.event === EVENT.COMMENT_DELETED)?.handler;
     expect(deletedHandler).toBeDefined();
-    deletedHandler({ detail: { commentId: 'c1' } });
+    await deletedHandler({ detail: { postId: 'p1', commentId: 'c1' } });
 
     expect(getComments.mock.calls.length).toBeGreaterThan(initialCalls);
     presenter.destroy();

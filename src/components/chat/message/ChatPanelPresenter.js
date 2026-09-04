@@ -1,5 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { chatService } from '@/services/hook/chat/chatService.js';
 import { validateIsNotUndefined } from '@/utils/validations.js';
 import { EVENT, createScopedEmitter } from '@/core/EventBus';
 
@@ -32,7 +31,7 @@ export class ChatPanelPresenter extends BasePresenter {
 
     try {
       const { chatId: validatedChatId } = validateIsNotUndefined({ chatId });
-      const data = chatService(validatedChatId);
+      const data = this.services.chat(validatedChatId);
       this.setState({ data, error: null });
     } catch (error) {
       this.setState({ data: null, error });
@@ -62,7 +61,7 @@ export class ChatPanelPresenter extends BasePresenter {
   refresh() {
     try {
       if (this.state.chatId) {
-        const data = chatService(this.state.chatId);
+        const data = this.services.chat(this.state.chatId);
         this.setState({ data });
       }
       this.view.refresh();

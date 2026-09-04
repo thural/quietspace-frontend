@@ -63,12 +63,12 @@ export class PostReplyCardView extends BaseView {
   }
 }
 
+import { createPostReplyCardFactory } from './PostReplyCardFactory';
+
+const _factory = createPostReplyCardFactory();
+
 export function PostReplyCard(props) {
-  const instance = new PostReplyCardView(props);
-  return {
-    mount(container) { container.appendChild(instance.render()); return instance.element; },
-    destroy() { instance.destroy(); }
-  };
+  return _factory(props);
 }
 
 export default PostReplyCard;

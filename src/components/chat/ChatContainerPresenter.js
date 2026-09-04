@@ -1,6 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { getSignedUserElseThrow } from '@/api/queries/useUserQueryCache.js';
-import { getChats } from '@/services/data/useChatData.js';
 
 /**
  * ChatContainerPresenter - Handles all business logic for the chat container.
@@ -21,14 +19,14 @@ export class ChatContainerPresenter extends BasePresenter {
 
   _loadData() {
     try {
-      getSignedUserElseThrow();
+      this.services.getUser();
     } catch (error) {
       this.setState({ chats: null, error });
       return;
     }
 
     try {
-      const chats = getChats();
+      const chats = this.services.getChats();
       this.setState({ chats, error: null });
     } catch (error) {
       this.setState({ chats: null, error });

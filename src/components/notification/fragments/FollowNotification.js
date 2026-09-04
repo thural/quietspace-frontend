@@ -59,8 +59,11 @@ export class FollowNotificationView extends BaseView {
   }
 }
 
+import { createFollowNotificationFactory } from './FollowNotificationFactory';
+
+const _factory = createFollowNotificationFactory();
+
 export function FollowNotification(props) {
-  const instance = new FollowNotificationView(props);
-  return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
+  return _factory(props);
 }
 export default FollowNotification;

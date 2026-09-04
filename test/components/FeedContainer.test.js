@@ -75,6 +75,7 @@ describe('FeedContainerPresenter EventBus refresh', () => {
 
   it('calls feedService on initialization', () => {
     const presenter = new FeedContainerPresenter(mockView);
+    presenter.injectServices({ feed: feedService });
     presenter.onInit();
     expect(feedService).toHaveBeenCalled();
     presenter.destroy();
@@ -82,6 +83,7 @@ describe('FeedContainerPresenter EventBus refresh', () => {
 
   it('re-fetches the feed when POST_DELETED fires', () => {
     const presenter = new FeedContainerPresenter(mockView);
+    presenter.injectServices({ feed: feedService });
     presenter.onInit();
     const initialCalls = feedService.mock.calls.length;
 
@@ -95,6 +97,7 @@ describe('FeedContainerPresenter EventBus refresh', () => {
 
   it('ignores POST_CREATED events with source self', () => {
     const presenter = new FeedContainerPresenter(mockView);
+    presenter.injectServices({ feed: feedService });
     presenter.onInit();
     const initialCalls = feedService.mock.calls.length;
 
@@ -107,6 +110,7 @@ describe('FeedContainerPresenter EventBus refresh', () => {
 
   it('re-fetches when POST_CREATED has source other', () => {
     const presenter = new FeedContainerPresenter(mockView);
+    presenter.injectServices({ feed: feedService });
     presenter.onInit();
     const initialCalls = feedService.mock.calls.length;
 

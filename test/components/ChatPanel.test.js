@@ -86,6 +86,7 @@ describe('ChatPanelPresenter EventBus refresh', () => {
 
   it('calls chatService on initialization', () => {
     const presenter = new ChatPanelPresenter(mockView);
+    presenter.injectServices({ chat: chatService });
     presenter.onInit();
     expect(chatService).toHaveBeenCalled();
     presenter.destroy();
@@ -93,6 +94,7 @@ describe('ChatPanelPresenter EventBus refresh', () => {
 
   it('re-renders when a matching CHAT_MESSAGE_RECEIVED fires', () => {
     const presenter = new ChatPanelPresenter(mockView);
+    presenter.injectServices({ chat: chatService });
     presenter.onInit();
     const initialCalls = chatService.mock.calls.length;
 
@@ -105,6 +107,7 @@ describe('ChatPanelPresenter EventBus refresh', () => {
 
   it('ignores CHAT_MESSAGE_RECEIVED for a different chat', () => {
     const presenter = new ChatPanelPresenter(mockView);
+    presenter.injectServices({ chat: chatService });
     presenter.onInit();
     const initialCalls = chatService.mock.calls.length;
 
@@ -117,6 +120,7 @@ describe('ChatPanelPresenter EventBus refresh', () => {
 
   it('re-renders when a matching CHAT_MESSAGE_DELETED fires', () => {
     const presenter = new ChatPanelPresenter(mockView);
+    presenter.injectServices({ chat: chatService });
     presenter.onInit();
     const initialCalls = chatService.mock.calls.length;
 
