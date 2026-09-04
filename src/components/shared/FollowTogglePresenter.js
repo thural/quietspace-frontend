@@ -1,5 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { toggleFollow } from '@/services/data/useUserData.js';
 
 export class FollowTogglePresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -24,7 +23,7 @@ export class FollowTogglePresenter extends BasePresenter {
 
   onToggleFollow() {
     if (this.state.user) {
-      toggleFollow(this.state.user.id);
+      this.services.toggleFollow(this.state.user.id);
     }
   }
 

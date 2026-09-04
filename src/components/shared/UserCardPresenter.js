@@ -1,6 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { getUserById } from '@/services/data/useUserData.js';
-import { getSignedUser } from '@/api/queries/useUserQueryCache.js';
 import { emit, EVENT } from '@/core/EventBus';
 
 export class UserCardPresenter extends BasePresenter {
@@ -14,8 +12,8 @@ export class UserCardPresenter extends BasePresenter {
 
   onInit(props) {
     try {
-      const signedUser = getSignedUser();
-      const user = props.userId ? getUserById(props.userId) : getUserById(signedUser?.id);
+      const signedUser = this.services.getSignedUser();
+      const user = props.userId ? this.services.getUser(props.userId) : this.services.getUser(signedUser?.id);
       this.setState({ user, isLoading: false });
     } catch (error) {
       this.setState({ user: null, isLoading: false, error });
@@ -27,7 +25,7 @@ export class UserCardPresenter extends BasePresenter {
   }
 
   onClick() {
-    const signedUser = getSignedUser();
+    const signedUser = this.services.getSignedUser();
     if (this.options.props?.isIgnoreNavigation) return;
     if (this.options.props?.userId === signedUser?.id) {
       window.history.pushState({}, '', '/profile');

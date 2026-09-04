@@ -1,5 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { getSignedUser } from '@/api/queries/useUserQueryCache.js';
 import { emit, EVENT } from '@/core/EventBus';
 
 export class UserQueryItemPresenter extends BasePresenter {
@@ -14,7 +13,7 @@ export class UserQueryItemPresenter extends BasePresenter {
 
   onInit(props) {
     try {
-      const signedUser = getSignedUser();
+      const signedUser = this.services.getSignedUser();
       if (!signedUser) throw new Error('signedUser is undefined');
       this.setState({ data: props.data, signedUser, isLoading: false });
     } catch (error) {

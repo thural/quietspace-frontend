@@ -49,6 +49,7 @@ describe('UserQueryItemPresenter', () => {
   it('fetches signed user and sets data on view', () => {
     const mockData = { id: 'u2', username: 'test' };
     const presenter = new UserQueryItemPresenter(mockView);
+    presenter.injectServices({ getSignedUser });
     presenter.onInit({ data: mockData, handleItemClick: jest.fn() });
 
     expect(getSignedUser).toHaveBeenCalled();

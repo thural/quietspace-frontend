@@ -34,6 +34,7 @@ import { getPostsByUserId, getRepliedPostsByUserId, getSavedPostsByUserId } from
 import { getSignedUser } from './api/queries/useUserQueryCache.js';
 import { createProfileSettings } from './services/hook/profile/profileSettingsService.js';
 import { uploadProfilePhoto } from './services/data/useUserData.js';
+import { toggleFollow } from './services/data/useUserData.js';
 
 const SERVICE_REGISTRY = [
   {
@@ -124,6 +125,7 @@ export function initializeServices() {
   ServiceRegistry.register('getSignedUser', getSignedUser);
   ServiceRegistry.register('profileSettings', createProfileSettings);
   ServiceRegistry.register('uploadProfilePhoto', uploadProfilePhoto);
+  ServiceRegistry.register('toggleFollow', toggleFollow);
 }
 
 /**

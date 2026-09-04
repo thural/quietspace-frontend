@@ -1,5 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { getUserById } from '@/services/data/useUserData.js';
 
 export class UserAvatarPhotoPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -12,7 +11,7 @@ export class UserAvatarPhotoPresenter extends BasePresenter {
 
   onInit(props) {
     try {
-      const user = getUserById(props.userId);
+      const user = this.services.getUser(props.userId);
       this.setState({ user, isLoading: false });
     } catch (error) {
       this.setState({ user: null, isLoading: false, error });
