@@ -49,7 +49,7 @@ jest.unstable_mockModule('@/components/shared/errors/ErrorComponent', () => ({
 
 const deleteChatMessage = jest.fn();
 const { messageService } = await import('@/services/hook/chat/messageService');
-const { MessageBoxPresenter } = await import('@/components/chat/message/MessageBoxPresenter.js');
+const { MessageBoxPresenter } = await import('@/components/chat/message-box/MessageBoxPresenter.js');
 
 describe('MessageBoxPresenter', () => {
   let mockView;

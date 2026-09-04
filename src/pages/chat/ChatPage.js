@@ -1,4 +1,4 @@
-import ChatContainer from '../../components/chat/ChatContainer.js';
+import ChatContainer from '../../components/chat/chat-container/ChatContainer.js';
 
 /**
  * ChatPage - Chat page with container

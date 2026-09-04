@@ -11,7 +11,7 @@ import { createFeedContainerFactory } from './components/feed/FeedContainerFacto
 import PostContainer from './components/feed/PostContainer.js';
 import SearchPage from './pages/search/SearchPage.js';
 import ChatPage from './pages/chat/ChatPage.js';
-import { createChatPanelFactory } from './components/chat/message/ChatPanelFactory.js';
+import { createChatPanelFactory } from './components/chat/chat-panel/ChatPanelFactory.js';
 import ChatPlaceholder from './components/chat/message/ChatPlaceholder.js';
 import ProfilePage from './pages/profile/ProfilePage.js';
 import UserProfileContainer from './components/profile/UserProfileContainer.js';

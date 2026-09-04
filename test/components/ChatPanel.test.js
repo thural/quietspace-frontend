@@ -60,7 +60,7 @@ jest.unstable_mockModule('@/core/BasePresenter', () => ({
 
 const { chatService } = await import('@/services/hook/chat/chatService');
 const { EVENT } = await import('@/core/EventBus');
-const { ChatPanelPresenter } = await import('@/components/chat/message/ChatPanelPresenter.js');
+const { ChatPanelPresenter } = await import('@/components/chat/chat-panel/ChatPanelPresenter.js');
 
 describe('ChatPanelPresenter EventBus refresh', () => {
   let mockView;

@@ -1,9 +1,9 @@
 import { BaseView } from '@/core/BaseView';
 import { escapeHtml } from '@/core/escapeHtml.js';
-import { ChatHeadlineView } from './ChatHeadline.js';
-import { MessageInputView } from './MessageInput.js';
-import { MessageListView } from './MessageList.js';
-import { PlaceholderView } from './Placeholder.js';
+import { ChatHeadlineView } from '../message/ChatHeadline.js';
+import { MessageInputView } from '../message/MessageInput.js';
+import { MessageListView } from '../message/MessageList.js';
+import { PlaceholderView } from '../message/Placeholder.js';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
 
 const chatPanelStyles = { chatboard: { display: 'flex', overflow: 'hidden', flexFlow: 'column nowrap', width: '100%' } };

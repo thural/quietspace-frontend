@@ -1,7 +1,7 @@
 import { BaseView } from '@/core/BaseView';
 import { TypographyView } from '@/components/shared/Typography.js';
-import { ChatCardView } from './ChatCard.js';
-import { ChatQueryView } from './ChatQuery.js';
+import { ChatCardView } from '../chat-card/ChatCard.js';
+import { ChatQueryView } from '../chat-query/ChatQuery.js';
 
 const chatSidebarStyles = { chatContainer: { display: 'flex', width: '24rem', flexFlow: 'column nowrap', borderRight: '1px solid #e8e8e8', overflowY: 'overlay', overflowX: 'hidden', position: 'relative' } };
 

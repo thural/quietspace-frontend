@@ -1,7 +1,7 @@
 import { BaseView } from '@/core/BaseView';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
 import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
-import { ChatSidebarView } from './sidebar/ChatSidebar.js';
+import { ChatSidebarView } from '../sidebar/ChatSidebar.js';
 
 /**
  * ChatContainerView - Chat container
