@@ -71,6 +71,7 @@ export const WebSocketService = {
 export default WebSocketService;
 
 export { StompService } from './stomp.js';
+export { default as useChatSocket } from './useChatSocket.js';
 
 /**
  * Register WebSocketService with the ServiceRegistry.

@@ -7,7 +7,7 @@ import { ConnectivityService, registerConnectivityService } from './modules/conn
 import { PersistenceService, registerPersistenceService } from './modules/persistence/index.js';
 import { ConfigService, registerConfigService } from './modules/config/index.js';
 import { userStatusSocketService } from './services/hook/chat/userStatusSocketService.js';
-import { useChatSocket } from './services/socket/useChatSocket.js';
+import { useChatSocket } from './modules/websocket/useChatSocket.js';
 import { NetworkService, registerNetworkService } from '@/modules/network';
 import { WebSocketService, registerWebSocketService } from '@/modules/websocket';
 import { CacheService, registerCacheService } from '@/modules/cache';
