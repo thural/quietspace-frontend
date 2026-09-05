@@ -61,6 +61,9 @@ const _builtinEvents = Object.freeze({
   STOMP_DISCONNECTED: 'app:stomp:disconnected',
   STOMP_RECONNECTING: 'app:stomp:reconnecting',
   STOMP_STATE_CHANGED: 'app:stomp:stateChanged',
+
+  // Error handling
+  APP_ERROR: 'app:error',
 });
 
 const _customEvents = {};
