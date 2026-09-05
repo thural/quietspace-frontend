@@ -1,7 +1,7 @@
 import { fetchChatByUserId, fetchCreateChat, fetchDeleteChat } from "@/api/requests/chatRequests";
 import { fetchMessages } from "@/api/requests/messageRequests";
 import { useAuthStore } from "../store/zustand";
-import { setQueryData } from "@/core/queryCache";
+import { setQueryData } from "@/modules/cache";
 import { buildPageParams, getNextPageParam } from "@/modules/fetch";
 
 

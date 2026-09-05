@@ -11,6 +11,11 @@ export function createMockCacheService(overrides = {}) {
     invalidatePattern: vi.fn(),
     clear: vi.fn(),
     subscribe: vi.fn().mockReturnValue(vi.fn()),
+    getQueryData: vi.fn(),
+    setQueryData: vi.fn(),
+    removeQueryData: vi.fn(),
+    invalidateQueries: vi.fn(),
+    clearQueryCache: vi.fn(),
     ...overrides,
   };
 }

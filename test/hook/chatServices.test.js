@@ -1,6 +1,6 @@
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 
-jest.unstable_mockModule('@/core/queryCache', () => ({
+jest.unstable_mockModule('@/modules/cache', () => ({
   invalidateQueries: jest.fn(),
   getQueryData: jest.fn(),
   setQueryData: jest.fn(),

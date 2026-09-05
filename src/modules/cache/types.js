@@ -6,6 +6,11 @@
  * @property {function(string): void} invalidatePattern - Invalidate cache keys matching pattern
  * @property {function(): void} clear - Clear all cache
  * @property {function(string, function): function} subscribe - Subscribe to cache changes
+ * @property {function(Array): any} getQueryData - Get query data by key
+ * @property {function(Array, *, object=): void} setQueryData - Set query data by key
+ * @property {function(Array): void} removeQueryData - Remove query data by key
+ * @property {function(Array): void} invalidateQueries - Invalidate queries by prefix
+ * @property {function(): void} clearQueryCache - Clear entire query cache
  * @property {function(): CacheService} createMock - Create mock CacheService
  */
 

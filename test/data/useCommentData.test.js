@@ -12,7 +12,7 @@ jest.unstable_mockModule('@/api/queries/useCommentQueryCache', () => ({
   deleteCommentCache: jest.fn(),
 }));
 
-jest.unstable_mockModule('@/core/queryCache', () => ({
+jest.unstable_mockModule('@/modules/cache', () => ({
   getQueryData: jest.fn(),
   setQueryData: jest.fn(),
   removeQueryData: jest.fn(),

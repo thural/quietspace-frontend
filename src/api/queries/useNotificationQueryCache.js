@@ -1,5 +1,5 @@
 import {DataUtils} from "@/modules/utils/data";
-import {getQueryData, setQueryData} from "@/core/queryCache";
+import {getQueryData, setQueryData} from "@/modules/cache";
 
 
 export const handleReceivedNotifcation = (notification) => {

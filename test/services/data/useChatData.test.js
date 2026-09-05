@@ -16,7 +16,7 @@ beforeAll(async () => {
             getState: jest.fn(() => ({ data: { userId: 'u1' }, isAuthenticated: true })),
         },
     }));
-    jest.unstable_mockModule('@/core/queryCache', () => ({
+    jest.unstable_mockModule('@/modules/cache', () => ({
         setQueryData: jest.fn(),
     }));
     jest.unstable_mockModule('@/modules/fetch', () => ({
@@ -39,7 +39,7 @@ describe('useChatData', () => {
     describe('getChats', () => {
         it('fetches chats for the authenticated user and stores them in cache', async () => {
             const { fetchChatByUserId } = await import('@/api/requests/chatRequests');
-            const { setQueryData } = await import('@/core/queryCache');
+            const { setQueryData } = await import('@/modules/cache');
             fetchChatByUserId.mockResolvedValue([{ id: 'c1' }]);
 
             const result = await getChats();

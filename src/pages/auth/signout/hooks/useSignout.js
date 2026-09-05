@@ -1,7 +1,7 @@
 import { signout } from '@/services/hook/auth/authActionsService.js';
 import { tokenRefreshService } from '@/services/hook/auth/tokenRefreshService.js';
 import { useAuthStore } from '@/services/store/zustand.js';
-import { clearQueryCache } from '@/core/queryCache.js';
+import { clearQueryCache } from '@/modules/cache';
 import { RouterService } from '@/modules/router/index.js';
 
 /**

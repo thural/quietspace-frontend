@@ -1,5 +1,5 @@
 import {jest} from '@jest/globals';
-import {getQueryData, setQueryData} from '@/core/queryCache';
+import {getQueryData, setQueryData} from '@/modules/cache';
 
 let getSignedUser;
 

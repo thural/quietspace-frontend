@@ -12,7 +12,7 @@ beforeAll(async () => {
             getState: jest.fn(() => ({ isAuthenticated: true })),
         },
     }));
-    jest.unstable_mockModule('@/core/queryCache', () => ({
+    jest.unstable_mockModule('@/modules/cache', () => ({
         setQueryData: jest.fn(),
     }));
     jest.unstable_mockModule('@/modules/fetch', () => ({

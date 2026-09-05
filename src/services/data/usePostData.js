@@ -19,7 +19,7 @@ import {
     deletePostCache,
     getPostById
 } from "@/api/queries/usePostQueryCache";
-import { setQueryData } from "@/core/queryCache";
+import { setQueryData } from "@/modules/cache";
 import { useAuthStore } from "../store/zustand";
 import { buildPageParams } from "@/modules/fetch";
 import { emit, EVENT } from "@/core/EventBus";

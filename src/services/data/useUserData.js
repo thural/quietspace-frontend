@@ -10,7 +10,7 @@ import {
     fetchUsersByQuery
 } from "@/api/requests/userRequests";
 import { getSignedUser } from "@/api/queries/useUserQueryCache";
-import { setQueryData, invalidateQueries } from "@/core/queryCache";
+import { setQueryData, invalidateQueries } from "@/modules/cache";
 import { useAuthStore } from "../store/zustand";
 import { buildPageParams, getNextPageParam } from "@/modules/fetch";
 import { emit, EVENT } from "@/core/EventBus";

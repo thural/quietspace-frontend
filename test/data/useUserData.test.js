@@ -16,7 +16,7 @@ jest.unstable_mockModule('@/api/queries/useUserQueryCache', () => ({
   getSignedUser: jest.fn(() => ({ id: 'me' })),
 }));
 
-jest.unstable_mockModule('@/core/queryCache', () => ({
+jest.unstable_mockModule('@/modules/cache', () => ({
   getQueryData: jest.fn(),
   setQueryData: jest.fn(),
   removeQueryData: jest.fn(),
@@ -154,7 +154,7 @@ describe('useUserData', () => {
 
   describe('blockUser', () => {
     it('blocks a user and invalidates followings and followers queries', async () => {
-      const { invalidateQueries } = await import('@/core/queryCache');
+      const { invalidateQueries } = await import('@/modules/cache');
       userRequestsMock.fetchBlockUserById.mockResolvedValue({ blocked: true });
 
       const result = await blockUser('u1');
@@ -168,7 +168,7 @@ describe('useUserData', () => {
 
   describe('saveProfileSettings', () => {
     it('saves settings and invalidates the user query', async () => {
-      const { invalidateQueries } = await import('@/core/queryCache');
+      const { invalidateQueries } = await import('@/modules/cache');
       userRequestsMock.fetchSaveSettings.mockResolvedValue({ saved: true });
 
       const result = await saveProfileSettings({ displayName: 'Alice' });
@@ -181,7 +181,7 @@ describe('useUserData', () => {
 
   describe('uploadProfilePhoto', () => {
     it('uploads a photo and invalidates the user query', async () => {
-      const { invalidateQueries } = await import('@/core/queryCache');
+      const { invalidateQueries } = await import('@/modules/cache');
       const formData = new FormData();
       userRequestsMock.fetchUploadPhoto.mockResolvedValue({ photoUrl: 'http://img' });
 

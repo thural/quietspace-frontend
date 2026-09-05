@@ -6,7 +6,7 @@ beforeAll(async () => {
     jest.unstable_mockModule('@/api/requests/postRequests', () => ({
         fetchReaction: jest.fn(),
     }));
-    jest.unstable_mockModule('@/core/queryCache', () => ({
+    jest.unstable_mockModule('@/modules/cache', () => ({
         invalidateQueries: jest.fn(),
     }));
 
@@ -22,7 +22,7 @@ describe('useReactionData', () => {
     describe('toggleReaction', () => {
         it('sends the reaction and invalidates the post query cache', async () => {
             const { fetchReaction } = await import('@/api/requests/postRequests');
-            const { invalidateQueries } = await import('@/core/queryCache');
+            const { invalidateQueries } = await import('@/modules/cache');
             fetchReaction.mockResolvedValue({ reactionId: 'r1' });
 
             const result = await toggleReaction('p1', { type: 'LIKE' });

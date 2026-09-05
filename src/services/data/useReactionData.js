@@ -1,5 +1,5 @@
 import { fetchReaction } from "@/api/requests/postRequests";
-import { invalidateQueries } from "@/core/queryCache";
+import { invalidateQueries } from "@/modules/cache";
 
 
 export const toggleReaction = async (postId, reactionBody) => {

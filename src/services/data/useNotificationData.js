@@ -1,7 +1,7 @@
 import { buildPageParams } from "@/modules/fetch";
 import { fetchCountOfPendingNotifications, fetchNotifications } from "@/api/requests/notificationRequests";
 import { useAuthStore } from "../store/zustand";
-import { setQueryData } from "@/core/queryCache";
+import { setQueryData } from "@/modules/cache";
 
 
 export const getNotifications = async (pageParam = 0) => {

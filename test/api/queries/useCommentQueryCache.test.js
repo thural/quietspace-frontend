@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { clearQueryCache, getQueryData, setQueryData } from '@/core/queryCache';
+import { clearQueryCache, getQueryData, setQueryData } from '@/modules/cache';
 import {
     getComments,
     getCommentsById,

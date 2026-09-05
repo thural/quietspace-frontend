@@ -5,7 +5,7 @@ import {
     fetchLatestComment
 } from "@/api/requests/commentRequests";
 import { insertCommentCache, deleteCommentCache } from "@/api/queries/useCommentQueryCache";
-import { setQueryData } from "@/core/queryCache";
+import { setQueryData } from "@/modules/cache";
 import { useAuthStore } from "../store/zustand";
 import { emit, EVENT } from "@/core/EventBus";
 

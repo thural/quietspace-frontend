@@ -1,6 +1,6 @@
 import { useAuthStore } from "@/services/store/zustand";
 import { getChatsCache } from "@/api/queries/useChatQueryCache";
-import { invalidateQueries } from "@/core/queryCache";
+import { invalidateQueries } from "@/modules/cache";
 import { deleteChat } from "@/services/data/useChatData";
 import { chatMessagingService } from "./chatMessagingService";
 
