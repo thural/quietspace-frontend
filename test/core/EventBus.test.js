@@ -172,4 +172,46 @@ describe('EventBus', () => {
       expect(events.length).toBeGreaterThan(0);
     });
   });
+
+  describe('payload size restriction', () => {
+    it('should warn when payload exceeds MAX_EVENT_PAYLOAD_SIZE', () => {
+      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      const handler = jest.fn();
+      on(EVENT.USER_LOGIN, handler);
+
+      const largePayload = { data: 'x'.repeat(2000) };
+      emit(EVENT.USER_LOGIN, largePayload);
+
+      expect(handler).toHaveBeenCalledTimes(1);
+      expect(consoleSpy).toHaveBeenCalled();
+      consoleSpy.mockRestore();
+      document.removeEventListener(EVENT.USER_LOGIN, handler);
+    });
+
+    it('should not warn for small payloads', () => {
+      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      const handler = jest.fn();
+      on(EVENT.USER_LOGIN, handler);
+
+      emit(EVENT.USER_LOGIN, { small: true });
+
+      expect(consoleSpy).not.toHaveBeenCalled();
+      consoleSpy.mockRestore();
+      document.removeEventListener(EVENT.USER_LOGIN, handler);
+    });
+
+    it('should still emit event even when payload is large', () => {
+      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      const handler = jest.fn();
+      on(EVENT.USER_LOGIN, handler);
+
+      const largePayload = { data: 'x'.repeat(2000) };
+      emit(EVENT.USER_LOGIN, largePayload);
+
+      expect(handler).toHaveBeenCalledTimes(1);
+      expect(handler.mock.calls[0][0].detail).toEqual(largePayload);
+      consoleSpy.mockRestore();
+      document.removeEventListener(EVENT.USER_LOGIN, handler);
+    });
+  });
 });

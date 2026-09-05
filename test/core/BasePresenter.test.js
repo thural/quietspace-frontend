@@ -148,6 +148,107 @@ describe('BasePresenter', () => {
     });
   });
 
+  describe('deriveFromStore', () => {
+    it('sets state from deriveFn and marks source as store', () => {
+      const deriveFn = jest.fn(() => ({ id: 1, name: 'test' }));
+      const result = presenter.deriveFromStore('data', deriveFn, null);
+
+      expect(deriveFn).toHaveBeenCalled();
+      expect(presenter.state.data).toEqual({ id: 1, name: 'test' });
+      expect(result).toEqual({ id: 1, name: 'test' });
+      expect(presenter._stateSources.data).toBe('store');
+    });
+
+    it('calls onStateChange when deriveFromStore sets state', () => {
+      const spy = jest.spyOn(presenter, 'onStateChange');
+      presenter.deriveFromStore('data', () => 'value', null);
+
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy).toHaveBeenCalledWith({}, { data: 'value' });
+    });
+
+    it('returns defaultValue on deriveFn error', () => {
+      const deriveFn = jest.fn(() => { throw new Error('fail'); });
+      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      const result = presenter.deriveFromStore('data', deriveFn, 'fallback');
+
+      expect(result).toBe('fallback');
+      expect(presenter.state.data).toBe('fallback');
+      expect(presenter._stateSources.data).toBe('store-fallback');
+      expect(consoleSpy).toHaveBeenCalled();
+      consoleSpy.mockRestore();
+    });
+
+    it('sets undefined as defaultValue when not provided', () => {
+      const deriveFn = jest.fn(() => { throw new Error('fail'); });
+      jest.spyOn(console, 'warn').mockImplementation(() => {});
+      const result = presenter.deriveFromStore('data', deriveFn);
+
+      expect(result).toBeUndefined();
+      expect(presenter.state.data).toBeUndefined();
+      jest.restoreAllMocks();
+    });
+  });
+
+  describe('isStateDerivedFromStore', () => {
+    it('returns true when source is store', () => {
+      presenter.deriveFromStore('data', () => 'value', null);
+      expect(presenter.isStateDerivedFromStore('data')).toBe(true);
+    });
+
+    it('returns false when source is store-fallback', () => {
+      jest.spyOn(console, 'warn').mockImplementation(() => {});
+      presenter.deriveFromStore('data', () => { throw new Error('fail'); }, null);
+      expect(presenter.isStateDerivedFromStore('data')).toBe(false);
+      jest.restoreAllMocks();
+    });
+
+    it('returns false for unknown key', () => {
+      expect(presenter.isStateDerivedFromStore('unknown')).toBe(false);
+    });
+  });
+
+  describe('getStateSource', () => {
+    it('returns store for derived state', () => {
+      presenter.deriveFromStore('data', () => 'value', null);
+      expect(presenter.getStateSource('data')).toBe('store');
+    });
+
+    it('returns store-fallback for failed derivation', () => {
+      jest.spyOn(console, 'warn').mockImplementation(() => {});
+      presenter.deriveFromStore('data', () => { throw new Error('fail'); }, null);
+      expect(presenter.getStateSource('data')).toBe('store-fallback');
+      jest.restoreAllMocks();
+    });
+
+    it('returns local for unknown key', () => {
+      expect(presenter.getStateSource('unknown')).toBe('local');
+    });
+
+    it('returns local for manually set state', () => {
+      presenter.setState({ data: 'value' });
+      expect(presenter.getStateSource('data')).toBe('local');
+    });
+  });
+
+  describe('onInit', () => {
+    it('is not defined on base class', () => {
+      expect(presenter.onInit).toBeUndefined();
+    });
+
+    it('can be overridden by subclass', () => {
+      class CustomPresenter extends BasePresenter {
+        onInit() {
+          this.setState({ initialized: true });
+        }
+      }
+      const custom = new CustomPresenter(mockView);
+      custom.onInit();
+
+      expect(custom.state.initialized).toBe(true);
+    });
+  });
+
   describe('subclassing', () => {
     it('allows subclass to override onStateChange', () => {
       class CustomPresenter extends BasePresenter {
