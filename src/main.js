@@ -1,5 +1,5 @@
 import { initErrorHandling } from './services/errorService.js';
-import { registerServiceWorker } from './services/pwaService.js';
+import { OfflineService } from './modules/pwa/index.js';
 import App from './App.js';
 import './styles/App.css';
 import './styles/theme.css';
@@ -22,4 +22,4 @@ if (root) {
   app.mount(root);
 }
 
-registerServiceWorker();
+OfflineService.register();
