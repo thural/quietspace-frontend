@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { createRouter } from '@/core/Router';
+import { createRouter } from '@/modules/router/router.js';
 
 jest.unstable_mockModule('@/core/EventBus', () => ({
   emit: jest.fn(),

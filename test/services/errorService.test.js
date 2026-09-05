@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { initErrorHandling } from '@/services/errorService.js';
+import { initErrorHandling } from '@/modules/error/reporter.js';
 
 describe('errorService', () => {
     let appEl;

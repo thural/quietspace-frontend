@@ -40,10 +40,6 @@ jest.unstable_mockModule('@/components/navbar/nav-menu/NavMenu.js', () => ({
   },
 }));
 
-jest.unstable_mockModule('@/services/hook/navbar/notificationService.js', () => ({
-  default: jest.fn(() => ({})),
-}));
-
 jest.unstable_mockModule('@/components/shared/notification-badge/NotificationBadge.js', () => ({
   createNotificationBadge: () => ({ mount: () => document.createElement('span'), destroy: jest.fn() }),
 }));

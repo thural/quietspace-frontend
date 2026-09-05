@@ -16,15 +16,21 @@ jest.unstable_mockModule('@/api/schemas/notification', () => ({
 
 jest.unstable_mockModule('@/services/store/zustand.js', () => ({
   useNotificationStore: jest.fn(() => ({ setClientMethods: jest.fn() })),
+  useAuthStore: { getState: jest.fn(() => ({ isAuthenticated: true, data: {} })) },
 }));
 
-jest.unstable_mockModule('@/services/socket/StompService.js', () => ({
+jest.unstable_mockModule('@/modules/websocket', () => ({
   StompService: {
     isConnected: true,
     subscribe: jest.fn(),
     sendMessage: jest.fn(),
     onConnect: jest.fn((cb) => cb()),
   },
+  WebSocketService: {
+    connect: jest.fn(),
+    disconnect: jest.fn(),
+  },
+  registerWebSocketService: jest.fn(),
 }));
 
 jest.unstable_mockModule('@/api/queries/useChatQueryCache', () => ({
@@ -39,11 +45,11 @@ jest.unstable_mockModule('@/services/data/useNotificationData', () => ({
   })),
 }));
 
-const stompServiceMock = await import('@/services/socket/StompService.js');
+const stompServiceMock = await import('@/modules/websocket');
 const notificationDataMock = await import('@/services/data/useNotificationData');
 
-const { default: notificationSocketService } = await import('@/services/hook/notification/notificationSocketService.js');
-const { default: notificationService } = await import('@/services/hook/navbar/notificationService.js');
+const { default: notificationSocketService } = await import('@/modules/notification/manager.js');
+const { default: notificationService } = await import('@/modules/notification/display.js');
 
 describe('notificationSocketService', () => {
   it('should return setNotificationSeen and isClientConnected', () => {

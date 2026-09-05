@@ -20,13 +20,18 @@ jest.unstable_mockModule('@/services/store/zustand.js', () => ({
   useNotificationStore: jest.fn(() => ({ setClientMethods: jest.fn() })),
 }));
 
-jest.unstable_mockModule('@/services/socket/StompService.js', () => ({
+jest.unstable_mockModule('@/modules/websocket', () => ({
   StompService: {
     isConnected: true,
     onConnect: (cb) => { onConnectCallbacks.push(cb); return jest.fn(); },
     subscribe: (dest, cb) => { subscribeCallbacks.push(cb); return 'sub'; },
     sendMessage: jest.fn(),
   },
+  WebSocketService: {
+    connect: jest.fn(),
+    disconnect: jest.fn(),
+  },
+  registerWebSocketService: jest.fn(),
 }));
 
 jest.unstable_mockModule('@/constants/stompPaths', () => ({
@@ -46,7 +51,7 @@ jest.unstable_mockModule('@/constants/stompPaths', () => ({
 const notificationCacheMock = await import('@/api/queries/useNotificationQueryCache');
 const schemaMock = await import('@/api/schemas/notification');
 const { emit, on, EVENT } = await import('@/core/EventBus');
-const { default: notificationSocketService } = await import('@/services/hook/notification/notificationSocketService.js');
+const { default: notificationSocketService } = await import('@/modules/notification/manager.js');
 
 describe('notificationSocketService EventBus broadcasts', () => {
   beforeEach(() => {

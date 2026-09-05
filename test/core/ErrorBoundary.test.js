@@ -15,7 +15,7 @@ const {
   tryCatch,
   destroyComponentPair,
   mountFallbackUI,
-} = await import('@/core/ErrorBoundary.js');
+} = await import('@/modules/error/boundary.js');
 
 describe('ErrorBoundary', () => {
   beforeEach(() => {

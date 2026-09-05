@@ -1,7 +1,7 @@
 import { describe, it, expect, jest } from '@jest/globals';
-import { createRouter } from '@/core/Router';
+import { createRouter } from '@/modules/router/router.js';
 import { emit, EVENT } from '@/core/EventBus';
-import { navigatePath } from '@/services/hook/shared/navigationService.js';
+import { navigatePath } from '@/modules/router/history.js';
 
 describe('Router <-> EventBus navigation bridge', () => {
   it('navigatePath triggers Router render through ROUTE_NAVIGATE', () => {

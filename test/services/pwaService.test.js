@@ -35,18 +35,18 @@ describe('pwaService', () => {
       configurable: true,
     });
 
-    pwaService = await import('@/services/pwaService');
+    pwaService = (await import('@/modules/pwa')).OfflineService;
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
-  describe('registerServiceWorker', () => {
+  describe('register', () => {
     it('should register service worker successfully', async () => {
       mockRegister.mockResolvedValue(mockRegistration);
 
-      const result = await pwaService.registerServiceWorker();
+      const result = await pwaService.register();
 
       expect(mockRegister).toHaveBeenCalledWith('/sw.js', { scope: '/' });
       expect(result).toBe(mockRegistration);
@@ -55,15 +55,15 @@ describe('pwaService', () => {
     it('should return null if service workers not supported', async () => {
       Object.defineProperty(navigator, 'serviceWorker', { value: undefined, configurable: true });
       jest.resetModules();
-      const mod = await import('@/services/pwaService');
-      const result = await mod.registerServiceWorker();
+      const mod = await import('@/modules/pwa');
+      const result = await mod.OfflineService.register();
       expect(result).toBeNull();
     });
 
     it('should return null on registration error', async () => {
       mockRegister.mockRejectedValue(new Error('Registration failed'));
 
-      const result = await pwaService.registerServiceWorker();
+      const result = await pwaService.register();
 
       expect(result).toBeNull();
     });
@@ -96,7 +96,7 @@ describe('pwaService', () => {
 
     it('should return true when sync is available', async () => {
       mockRegister.mockResolvedValue(mockRegistration);
-      await pwaService.registerServiceWorker();
+      await pwaService.register();
       expect(pwaService.isBackgroundSyncSupported()).toBe(true);
     });
   });
@@ -104,7 +104,7 @@ describe('pwaService', () => {
   describe('requestBackgroundSync', () => {
     it('should register sync tag when supported', async () => {
       mockRegister.mockResolvedValue(mockRegistration);
-      await pwaService.registerServiceWorker();
+      await pwaService.register();
 
       const result = await pwaService.requestBackgroundSync();
 
@@ -120,7 +120,7 @@ describe('pwaService', () => {
     it('should return false on sync registration error', async () => {
       mockSyncRegister.mockRejectedValue(new Error('Sync failed'));
       mockRegister.mockResolvedValue(mockRegistration);
-      await pwaService.registerServiceWorker();
+      await pwaService.register();
 
       const result = await pwaService.requestBackgroundSync();
 
