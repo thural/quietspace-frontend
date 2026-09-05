@@ -2,7 +2,7 @@ import { signout } from '@/services/hook/auth/authActionsService.js';
 import { tokenRefreshService } from '@/services/hook/auth/tokenRefreshService.js';
 import { useAuthStore } from '@/services/store/zustand.js';
 import { clearQueryCache } from '@/core/queryCache.js';
-import { navigatePath } from '@/services/hook/shared/navigationService.js';
+import { RouterService } from '@/modules/router/index.js';
 
 /**
  * Performs user sign-out and returns status.
@@ -27,7 +27,7 @@ export function createSignout() {
       clearQueryCache();
       useAuthStore.getState().resetAuthData();
       useAuthStore.getState().setIsAuthenticated(false);
-      navigatePath('/login');
+      RouterService.navigatePath('/login');
     } else {
       useAuthStore.getState().resetAuthData();
       error = result.error;
