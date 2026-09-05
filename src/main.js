@@ -1,4 +1,4 @@
-import { initErrorHandling } from './services/errorService.js';
+import { ErrorService } from './modules/error/index.js';
 import { OfflineService } from './modules/pwa/index.js';
 import App from './App.js';
 import './styles/App.css';
@@ -12,7 +12,7 @@ import './styles/profile.css';
 import './styles/notification.css';
 import './styles/settings.css';
 
-initErrorHandling();
+ErrorService.initErrorHandling();
 
 const app = App();
 const root = document.getElementById('root');

@@ -1,0 +1,10 @@
+/**
+ * @typedef {Object} ErrorService
+ * @property {function(Object=): Function} createPresenterErrorBoundary - Wrap Presenter onInit with error handling
+ * @property {function(Function, Object=): Function} withServiceBoundary - Wrap service call with try/catch
+ * @property {function(Object=): Function} tryCatch - Create try/catch wrapper for async ops
+ * @property {function(Object, Object=): void} destroyComponentPair - Safely destroy presenter + view
+ * @property {function(Object=): Object|null} mountFallbackUI - Mount error fallback UI
+ * @property {function(): void} initErrorHandling - Register global error handlers
+ * @property {function(): ErrorService} createMock - Create mock instance
+ */

@@ -1,5 +1,5 @@
 import { emit, on as eventOn, EVENT } from './EventBus';
-import { destroyComponentPair, mountFallbackUI } from './ErrorBoundary';
+import { ErrorService } from '@/modules/error/index.js';
 
 /**
  * Standalone History API router.
@@ -156,11 +156,11 @@ export function createRouter({ routes, outlet, middleware: initialMiddleware = [
         console.error(`[Router] Failed to mount component:`, error);
 
         // Clean up failed instance
-        destroyComponentPair(currentInstance);
+        ErrorService.destroyComponentPair(currentInstance);
         currentInstance = null;
 
         // Mount fallback UI
-        mountFallbackUI({
+        ErrorService.mountFallbackUI({
           container: outlet,
           message: `Failed to load ${route.path}`,
           onRetry: () => render(pathname),
