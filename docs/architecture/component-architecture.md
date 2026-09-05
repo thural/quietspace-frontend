@@ -43,6 +43,16 @@ Every component follows this structure:
                         └──────────┘
 ```
 
+### Component Lifecycle (Enforced by Factory)
+
+1. **Factory creates View instance**: `new ViewClass(props)`
+2. **Factory creates Presenter instance**: `new PresenterClass(view, { props })`
+3. **Presenter injects services**: `presenter.injectServices(services)`
+4. **Presenter initializes**: `presenter.onInit(props)`
+5. **Factory returns mount/destroy**:
+   - `mount(container)`: `container.appendChild(view.render())`
+   - `destroy()`: `presenter.destroy(); view.destroy()`
+
 ### State Management Discipline (L3b)
 
 - **Unidirectional flow:** If a post is liked, the Presenter must immediately dispatch the mutation to L1 Global State. All relevant Presenters should derive their state from L1 — never maintain isolated, divergent copies of domain data.
@@ -61,9 +71,113 @@ Every component follows this structure:
 - **Conflict precedence rules:** Define explicit precedence (e.g., `serverTimestamp > clientTimestamp`) so that `OfflineQueue.flush()` always applies mutations in a deterministic order, preventing silent data corruption or conflicting UI state.
 - **Idempotent mutation markers:** Tag enqueued mutations with unique IDs and timestamps so that duplicate or out-of-order replays can be safely dropped without violating application invariants.
 
-## The MVP Triad
+### View Responsibilities (L3a)
 
-### Feed Components
+Views are **dumb render engines** that:
+
+- ✅ **Only render HTML** based on props/state
+- ✅ **Only capture events** via `this.delegate()` or `props.onXxx?.()`
+- ✅ **Expose update methods** for Presenter to call (e.g., `updatePosts()`, `updateLikeCount()`, `showEditForm()`)
+- ✅ **No service imports** — no direct API calls, no EventBus subscriptions
+- ✅ **No business logic** — no state management, no data fetching
+- ✅ **Scoped DOM only**: `this.element.querySelector` / `this.$()`
+
+**Forbidden in Views:**
+- ❌ Service imports (`import { feedService }`)
+- ❌ Store imports
+- ❌ `fetch()` calls
+- ❌ EventBus `on(EVENT.*)` subscriptions for business logic
+- ❌ `document.querySelector` (use `this.$()` scoped methods)
+- ❌ Business state management
+
+**Required in Views:**
+- ✅ `template()` — returns HTML string
+- ✅ `render()` — creates DOM elements (calls `this.mountChildren()` and `this.bindEvents()` via BaseView)
+- ✅ `mountChildren()` — creates and mounts child views
+- ✅ `bindEvents()` — captures raw events, forwards via delegation or props callbacks
+- ✅ Update methods: `updatePosts()`, `updateLoading()`, `updateError()`, `updateLikeCount()`, `showEditForm()`, `hideEditForm()`, etc.
+- ✅ `setProps()` — for incremental prop updates via `patchProps()`
+- ✅ `setError()`, `setData()`, `setLoaded()`, etc. — state setters
+
+### Presenter Responsibilities (L3b)
+
+Presenters are **pure JS objects with no DOM access** that:
+
+- ✅ **Own component state**: `this.state = { ... }`
+- ✅ **Call L2 Services + L1 Stores**: API calls, payload transforms, validation
+- ✅ **Subscribe to EventBus**: `on(EVENT.EVENT_NAME, handler)` with `autoDispose()` cleanup
+- ✅ **Drive View via update API**: `onStateChange(prev, next)` calls `view.updateXxx()`
+- ✅ **No DOM access**: No `document`, no `this.element`, no `querySelector`
+- ✅ **No View imports**: Presenters don't import Views or other Components
+
+**Forbidden in Presenters:**
+- ❌ `document` access
+- ❌ `this.element` manipulation
+- ❌ `querySelector` calls
+- ❌ View imports (`import { XxxView }`)
+- ❌ Factory imports (`import { createXxxFactory }`)
+- ❌ Direct service imports (must use `this.services.*` via DI)
+
+**Required in Presenters:**
+- ✅ `constructor(view, options)` — stores view reference, initializes `this.services = {}`
+- ✅ `injectServices(services)` — receives injected services map
+- ✅ `onInit(props)` — business logic, API calls, EventBus subscriptions
+- ✅ `onStateChange(prev, next)` — updates View when state changes
+- ✅ `setState(partialState)` — merges state and triggers `onStateChange`
+- ✅ `autoDispose(cleanupFn)` — registers cleanup callbacks (unsubscribes, timers)
+- ✅ `destroy()` — runs all disposers, cleans up subscriptions
+
+**Required Service Injection Pattern:**
+```javascript
+// Presenter constructor
+constructor(view, { props }) {
+  super(view, { props });
+  this.services = {};          // Abstraction — will be filled by injectServices
+  this.state = {};
+  this.disposers = [];
+}
+
+// Factory injects services
+function createFeedContainerFactory() {
+  return createViewPresenterFactory(
+    FeedContainerView,
+    FeedContainerPresenter,
+    { feed: feedService }     // Service names/keys — not concrete imports
+  );
+}
+
+// Presenter uses abstraction
+_loadData() {
+  const data = this.services.feed();   // ✅ Via this.services, not direct import
+  this.setState({ data });
+}
+```
+
+### Factory Responsibilities (L3c)
+
+Factories are **thin wrappers** that:
+
+- ✅ **Sole constructor** of View+Presenter pairs
+- ✅ Pull services from `ServiceRegistry.getAll()` (Phase 4 pattern), or receive as third argument
+- ✅ Call `presenter.injectServices(services)`
+- ✅ Call `presenter.onInit(props)`
+- ✅ Return `{ mount(container), destroy() }` with proper ordering:
+  - `presenter.destroy(); view.destroy()`
+- ✅ **No business logic**, no DOM building, no service implementation
+- ✅ **No View class imports** — factories are framework glue only
+
+**Forbidden in Factories:**
+- ❌ Business logic
+- ❌ DOM building
+- ❌ Service implementation
+- ❌ View class importing other Views
+
+**Required in Factories:**
+- ✅ `createViewPresenterFactory(ViewClass, PresenterClass, services)`
+- ✅ Proper mount/destroy ordering
+- ✅ Service injection before `onInit()` call
+
+## User Interface Components
 
 | Component | View | Presenter | Factory | Status |
 |-----------|------|-----------|---------|--------|
