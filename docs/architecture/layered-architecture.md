@@ -121,7 +121,11 @@ Factories. Views never import Services directly.
 
 Split into three sub-roles. This is the main output of plan Phases 2-3.
 
-### L3a — View (dumb render + event capture)
+### State Management Discipline (L3b)
+
+- **Unidirectional flow:** If a post is liked, the Presenter must immediately dispatch the mutation to L1 Global State. All relevant Presenters should derive their state from L1 — never maintain isolated, divergent copies of domain data.
+- **EventBus scope:** Limit the L0 `EventBus` to transient, app-wide signals (e.g., `APP_OFFLINE`, `WS_RECONNECTING`). Do not pass heavy data payloads through the EventBus; this creates invisible dependencies and race conditions that bypass L1 entirely.
+- **State derivation rule:** Presenters must read domain data from L1 Stores, not from sibling Views or local `this.state` caches that can drift out of sync.
 
 Examples: `feed/feed-container/FeedContainer.js`, `feed/post-card/PostCard.js`,
 `chat/*`, `notification/NotificationContainer.js`,
@@ -189,7 +193,17 @@ Depends on: L0 (`ViewPresenterFactory`, `ServiceRegistry`), L3a+L3b classes.
 
 Used by: L5 Router/pages.
 
-## L4 — Platform / PWA + Realtime Infra
+## L3b — Presenter Validation & Error Isolation
+
+- **Dedicated validation service:** Extract complex input validation from Presenters into a dedicated L2 Validation Service. This keeps Presenters purely focused on flow coordination and keeps validation logic easily testable.
+- **Orchestrator error boundaries:** Wrap Presenter `onInit` and data parsing in L5 View Orchestrators with `try/catch` to catch localized failures. Destroy the broken component pair and mount a fallback UI without crashing the entire routing layer.
+- **State derivation rule:** Presenters must read domain data from L1 Global State, never maintain isolated copies that can drift out of sync.
+
+## Offline Sync Conflict Resolution (L2)
+
+- **Deterministic merging strategy:** Establish a formal conflict resolution strategy within the L2 `OfflineQueue`. If a user mutates a post offline, but a real-time STOMP event updates the exact same post upon reconnection, the system needs a strict rule (e.g., server-timestamp wins or client-override) before flushing the queue.
+- **Conflict precedence rules:** Define explicit precedence (e.g., `serverTimestamp > clientTimestamp`) so that `OfflineQueue.flush()` always applies mutations in a deterministic order, preventing silent data corruption or conflicting UI state.
+- **Idempotent mutation markers:** Tag enqueued mutations with unique IDs and timestamps so that duplicate or out-of-order replays can be safely dropped without violating application invariants.
 
 Files: `public/sw.js`, `public/manifest.json`, `public/index.html`
 (manifest link, theme-color), `src/services/pwaService.js` glue
