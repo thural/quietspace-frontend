@@ -3,7 +3,7 @@ import { getChats } from './services/data/useChatData.js';
 import { getNotifications } from './services/data/useNotificationData.js';
 import useNotification from './services/hook/notification/notificationSocketService.js';
 import { userStatusSocketService } from './services/hook/chat/userStatusSocketService.js';
-import useChatSocket from './services/socket/useChatSocket.js';
+import { useChatSocket } from './services/socket/useChatSocket.js';
 import { StompService } from './services/socket/StompService.js';
 import { NetworkService } from '@/modules/network';
 import { WebSocketService } from '@/modules/websocket';
