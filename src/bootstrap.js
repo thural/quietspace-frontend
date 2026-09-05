@@ -1,19 +1,22 @@
 import { tokenRefreshService } from './services/hook/auth/tokenRefreshService.js';
 import { getChats } from './services/data/useChatData.js';
 import { getNotifications } from './services/data/useNotificationData.js';
-import { NotificationService } from './modules/notification/index.js';
-import { LoggerService } from './modules/logging/index.js';
-import { ConnectivityService } from './modules/connectivity/index.js';
-import { PersistenceService } from './modules/persistence/index.js';
-import { ConfigService } from './modules/config/index.js';
+import { NotificationService, registerNotificationService } from './modules/notification/index.js';
+import { LoggerService, registerLoggerService } from './modules/logging/index.js';
+import { ConnectivityService, registerConnectivityService } from './modules/connectivity/index.js';
+import { PersistenceService, registerPersistenceService } from './modules/persistence/index.js';
+import { ConfigService, registerConfigService } from './modules/config/index.js';
 import { userStatusSocketService } from './services/hook/chat/userStatusSocketService.js';
 import { useChatSocket } from './services/socket/useChatSocket.js';
-import { StompService } from './services/socket/StompService.js';
-import { NetworkService } from '@/modules/network';
-import { WebSocketService } from '@/modules/websocket';
-import { CacheService } from '@/modules/cache';
-import { StoreService } from '@/modules/store';
+import { NetworkService, registerNetworkService } from '@/modules/network';
+import { WebSocketService, registerWebSocketService } from '@/modules/websocket';
+import { CacheService, registerCacheService } from '@/modules/cache';
+import { StoreService, registerStoreService } from '@/modules/store';
 import { ServiceRegistry } from './core/ServiceRegistry.js';
+import { ValidationService, registerValidationService } from '@/modules/validation';
+import { OfflineService, registerPWAService } from './modules/pwa/index.js';
+import { RouterService, registerRouterService } from './modules/router/index.js';
+import { ErrorService, registerErrorService } from './modules/error/index.js';
 import { feedService } from './services/hook/feed/feedService.js';
 import { postService } from './services/hook/feed/postService.js';
 import { reactionService } from './services/hook/feed/reactionService.js';
@@ -44,13 +47,12 @@ import { createProfileSettings } from './services/hook/profile/profileSettingsSe
 import { uploadProfilePhoto } from './services/data/useUserData.js';
 import { toggleFollow } from './services/data/useUserData.js';
 import { useThemeStore, viewStore } from './services/store/zustand.js';
-import { ValidationService } from '@/modules/validation';
 
 const SERVICE_REGISTRY = [
   {
-    name: 'stomp',
-    init: () => StompService.connect(),
-    destroy: () => StompService.destroy(),
+    name: 'websocket',
+    init: () => WebSocketService.connect(),
+    destroy: () => WebSocketService.disconnect(),
   },
   {
     name: 'chatSocket',
@@ -103,11 +105,21 @@ export function initializeServices() {
   });
 
   // Register core services for dependency injection
-  ServiceRegistry.register('stomp', StompService);
-  ServiceRegistry.register('network', NetworkService);
-  ServiceRegistry.register('websocket', WebSocketService);
-  ServiceRegistry.register('cache', CacheService);
-  ServiceRegistry.register('store', StoreService);
+  // Register core services for dependency injection using module registration functions
+  registerNetworkService(ServiceRegistry);
+  registerWebSocketService(ServiceRegistry);
+  registerCacheService(ServiceRegistry);
+  registerStoreService(ServiceRegistry);
+  registerValidationService(ServiceRegistry);
+  registerPWAService(ServiceRegistry);
+  registerRouterService(ServiceRegistry);
+  registerErrorService(ServiceRegistry);
+  registerLoggerService(ServiceRegistry);
+  registerConnectivityService(ServiceRegistry);
+  registerPersistenceService(ServiceRegistry);
+  registerConfigService(ServiceRegistry);
+  registerNotificationService(ServiceRegistry);
+  // Domain services (L2) - register directly as they don't have registration functions yet
   ServiceRegistry.register('feed', feedService);
   ServiceRegistry.register('post', postService);
   ServiceRegistry.register('reaction', reactionService);
@@ -143,8 +155,6 @@ export function initializeServices() {
   ServiceRegistry.register('notificationService', NotificationService.createBadgeService);
   ServiceRegistry.register('themeStore', useThemeStore);
   ServiceRegistry.register('viewStore', viewStore);
-  ServiceRegistry.register('validation', ValidationService);
-  ServiceRegistry.register('logger', LoggerService);
   ServiceRegistry.register('connectivity', ConnectivityService);
   ServiceRegistry.register('persistence', PersistenceService);
   ServiceRegistry.register('config', ConfigService);

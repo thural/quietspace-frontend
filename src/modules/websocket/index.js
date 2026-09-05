@@ -1,4 +1,5 @@
 import { StompService } from './stomp.js';
+import { WebSocketError } from './types.js';
 import { createMockWebSocketService } from './mock.js';
 
 /**
@@ -68,6 +69,8 @@ export const WebSocketService = {
 };
 
 export default WebSocketService;
+
+export { StompService } from './stomp.js';
 
 /**
  * Register WebSocketService with the ServiceRegistry.

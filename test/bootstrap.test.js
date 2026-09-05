@@ -35,6 +35,139 @@ beforeAll(async () => {
         createBadgeService: jest.fn(),
         createMock: jest.fn(),
       },
+        registerNotificationService: jest.fn(),
+    }));
+
+    jest.unstable_mockModule('@/modules/network', () => ({
+        get: jest.fn(),
+        post: jest.fn(),
+        put: jest.fn(),
+        patch: jest.fn(),
+        del: jest.fn(),
+        setAuthToken: jest.fn(),
+        NetworkService: {},
+      default: {},
+        registerNetworkService: jest.fn(),
+    }));
+
+    jest.unstable_mockModule('@/modules/websocket', () => ({
+        WebSocketService: {
+            connect: jest.fn(),
+            disconnect: jest.fn(),
+        },
+        StompService: {
+            connect: jest.fn(),
+            disconnect: jest.fn(),
+            subscribe: jest.fn(),
+            unsubscribe: jest.fn(),
+            sendMessage: jest.fn(),
+            onConnect: jest.fn(),
+            onDisconnect: jest.fn(),
+            destroy: jest.fn(),
+            isConnected: false,
+        },
+      default: {},
+        registerWebSocketService: jest.fn(),
+    }));
+
+    jest.unstable_mockModule('@/modules/cache', () => ({
+        get: jest.fn(),
+        set: jest.fn(),
+        invalidate: jest.fn(),
+        invalidatePattern: jest.fn(),
+        clear: jest.fn(),
+        subscribe: jest.fn(),
+        CacheService: {},
+      default: {},
+        registerCacheService: jest.fn(),
+    }));
+
+    jest.unstable_mockModule('@/modules/store', () => ({
+        createStore: jest.fn(),
+        signal: jest.fn(),
+        computed: jest.fn(),
+        persist: jest.fn(),
+        StoreService: {},
+      default: {},
+        registerStoreService: jest.fn(),
+    }));
+
+    jest.unstable_mockModule('@/modules/validation', () => {
+        const fn = () => jest.fn(() => ({ valid: true, errors: [], value: undefined }));
+        const ValidationService = {};
+      return {
+        validateIsArray: jest.fn((o) => o),
+        validateIsBoolean: jest.fn((o) => o),
+        validateIsDate: jest.fn((o) => o),
+        validateIsFunction: jest.fn((o) => o),
+        validateIsNotNull: jest.fn((o) => o),
+        validateIsNotNullish: jest.fn((o) => o),
+        validateIsNotUndefined: jest.fn((o) => o),
+        validateIsNumber: jest.fn((o) => o),
+        validateIsObject: jest.fn((o) => o),
+        validateIsString: jest.fn((o) => o),
+        validateIsSymbol: jest.fn((o) => o),
+        registerValidator: jest.fn(),
+        getValidator: jest.fn(),
+        validateRequired: fn(),
+        validateNotNullish: fn(),
+        validateString: fn(),
+        validateNumber: fn(),
+        validateObject: fn(),
+        validateArray: fn(),
+        validateMinLength: fn(),
+        validateMaxLength: fn(),
+        validatePattern: fn(),
+        validateEnum: fn(),
+        validateAll: jest.fn(),
+        validateFields: jest.fn(),
+        createSchemaValidator: jest.fn(),
+        ValidationService,
+        default: ValidationService,
+        registerValidationService: jest.fn(),
+      };
+    });
+
+    jest.unstable_mockModule('@/modules/pwa/index.js', () => ({
+        OfflineService: {},
+      default: {},
+        registerPWAService: jest.fn(),
+    }));
+
+    jest.unstable_mockModule('@/modules/router/index.js', () => ({
+        RouterService: {},
+      default: {},
+        registerRouterService: jest.fn(),
+    }));
+
+    jest.unstable_mockModule('@/modules/error/index.js', () => ({
+        ErrorService: {},
+      default: {},
+        registerErrorService: jest.fn(),
+    }));
+
+    jest.unstable_mockModule('@/modules/logging/index.js', () => ({
+        LoggerService: {},
+      default: {},
+        registerLoggerService: jest.fn(),
+    }));
+
+    jest.unstable_mockModule('@/modules/connectivity/index.js', () => ({
+        ConnectivityService: {},
+      default: {},
+        registerConnectivityService: jest.fn(),
+    }));
+
+    jest.unstable_mockModule('@/modules/persistence/index.js', () => ({
+        PersistenceService: {},
+      default: {},
+        registerPersistenceService: jest.fn(),
+    }));
+
+    jest.unstable_mockModule('@/modules/config/index.js', () => ({
+        ConfigService: {},
+      default: {},
+        registerConfigService: jest.fn(),
     }));
 
     jest.unstable_mockModule('@/services/hook/chat/userStatusSocketService.js', () => ({
@@ -71,7 +204,7 @@ describe('bootstrap', () => {
 
     describe('initializeServices', () => {
         it('calls init on each registered service', async () => {
-            const { StompService } = await import('@/services/socket/StompService.js');
+            const { WebSocketService } = await import('@/modules/websocket');
             const { useChatSocket } = await import('@/services/socket/useChatSocket.js');
             const { NotificationService } = await import('@/modules/notification/index.js');
             const { userStatusSocketService } = await import('@/services/hook/chat/userStatusSocketService.js');
@@ -81,7 +214,7 @@ describe('bootstrap', () => {
 
             initializeServices();
 
-            expect(StompService.connect).toHaveBeenCalled();
+            expect(WebSocketService.connect).toHaveBeenCalled();
             expect(useChatSocket).toHaveBeenCalled();
             expect(NotificationService.createSocketService).toHaveBeenCalled();
             expect(userStatusSocketService).toHaveBeenCalled();
@@ -91,11 +224,11 @@ describe('bootstrap', () => {
         });
 
         it('continues initializing remaining services when one throws', async () => {
-            const { StompService } = await import('@/services/socket/StompService.js');
+            const { WebSocketService } = await import('@/modules/websocket');
             const { useChatSocket } = await import('@/services/socket/useChatSocket.js');
             const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
-            StompService.connect.mockImplementationOnce(() => {
+            WebSocketService.connect.mockImplementationOnce(() => {
                 throw new Error('connect failed');
             });
 
@@ -103,7 +236,7 @@ describe('bootstrap', () => {
 
             expect(useChatSocket).toHaveBeenCalled();
             expect(consoleSpy).toHaveBeenCalledWith(
-                'Service init error (stomp):',
+                'Service init error (websocket):',
                 expect.any(Error)
             );
             consoleSpy.mockRestore();
@@ -112,11 +245,11 @@ describe('bootstrap', () => {
 
     describe('destroyServices', () => {
         it('calls destroy on services that define it', async () => {
-            const { StompService } = await import('@/services/socket/StompService.js');
+            const { WebSocketService } = await import('@/modules/websocket');
 
             destroyServices();
 
-            expect(StompService.destroy).toHaveBeenCalled();
+            expect(WebSocketService.disconnect).toHaveBeenCalled();
         });
     });
 
