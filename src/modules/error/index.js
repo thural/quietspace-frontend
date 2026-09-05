@@ -4,8 +4,15 @@ import {
   tryCatch,
   destroyComponentPair,
   mountFallbackUI,
-} from '@/core/ErrorBoundary.js';
-import { initErrorHandling } from '@/services/errorService.js';
+} from './boundary.js';
+import { initErrorHandling, errorReporter } from './reporter.js';
+import { 
+  registerErrorHandler, 
+  getErrorHandler, 
+  removeErrorHandler, 
+  handleError 
+} from './handlers.js';
+import { classifyError, getUserMessage, getSeverity } from './classifiers.js';
 import { createMockErrorService } from './mock.js';
 
 /**
@@ -20,6 +27,15 @@ export const ErrorService = {
   destroyComponentPair,
   mountFallbackUI,
   initErrorHandling,
+  // Additional error handling utilities
+  errorReporter,
+  registerErrorHandler,
+  getErrorHandler,
+  removeErrorHandler,
+  handleError,
+  classifyError,
+  getUserMessage,
+  getSeverity,
   createMock: createMockErrorService,
 };
 
