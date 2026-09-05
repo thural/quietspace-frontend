@@ -1,4 +1,5 @@
 import { emit, on as eventOn, EVENT } from './EventBus';
+import { destroyComponentPair, mountFallbackUI } from './ErrorBoundary';
 
 /**
  * Standalone History API router.
@@ -139,15 +140,38 @@ export function createRouter({ routes, outlet, middleware: initialMiddleware = [
         return;
       }
 
-      // Mount component — detect BaseView class vs factory function
-      if (typeof Component === 'function' && Component.prototype?.render) {
-        // BaseView class: instantiate, render, append
-        currentInstance = new Component();
-        outlet.appendChild(currentInstance.render());
-      } else {
-        // Factory function: call to get { mount, destroy }
-        currentInstance = Component();
-        currentInstance.mount(outlet);
+      // Mount component with error boundary protection
+      try {
+        // Mount component — detect BaseView class vs factory function
+        if (typeof Component === 'function' && Component.prototype?.render) {
+          // BaseView class: instantiate, render, append
+          currentInstance = new Component();
+          outlet.appendChild(currentInstance.render());
+        } else {
+          // Factory function: call to get { mount, destroy }
+          currentInstance = Component();
+          currentInstance.mount(outlet);
+        }
+      } catch (error) {
+        console.error(`[Router] Failed to mount component:`, error);
+
+        // Clean up failed instance
+        destroyComponentPair(currentInstance);
+        currentInstance = null;
+
+        // Mount fallback UI
+        mountFallbackUI({
+          container: outlet,
+          message: `Failed to load ${route.path}`,
+          onRetry: () => render(pathname),
+        });
+
+        // Emit error event
+        emit(EVENT.APP_ERROR, {
+          route: route.path,
+          error: error.message,
+          stack: error.stack,
+        });
       }
 
       // After navigation hook
