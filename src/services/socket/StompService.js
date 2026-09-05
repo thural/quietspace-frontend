@@ -2,6 +2,7 @@ import SockJS from 'sockjs-client';
 import { over } from 'stompjs';
 import { emit, EVENT } from '@/core/EventBus';
 import { useAuthStore } from '@/services/store/zustand';
+import { OfflineQueue, MUTATION_TYPE } from './OfflineQueue';
 
 /**
  * Connection state machine:
@@ -204,13 +205,35 @@ class StompServiceImpl {
 
   /**
    * Send a message to a destination.
+   * If offline, queues the message for later delivery.
    * @param {string} destination
    * @param {*} body
    * @param {object} [headers={}]
+   * @param {Object} [options] - Additional options
+   * @param {string} [options.mutationType] - Type of mutation for conflict resolution
+   * @param {string} [options.key] - Unique key for idempotent deduplication
    */
-  sendMessage(destination, body, headers = {}) {
+  async sendMessage(destination, body, headers = {}, options = {}) {
     if (!this._client || this._state !== STATE.CONNECTED) {
-      console.error('[StompService] Cannot send message, not connected');
+      // Queue for offline delivery
+      console.warn('[StompService] Not connected, queuing message for offline delivery');
+      try {
+        const mutationType = options.mutationType || MUTATION_TYPE.UPDATE;
+        const key = options.key || `${destination}:${Date.now()}`;
+
+        await OfflineQueue.enqueue({
+          type: 'stomp',
+          key,
+          destination,
+          body,
+          headers,
+          mutationType,
+        });
+
+        emit(EVENT.STOMP_MESSAGE_QUEUED, { destination, key });
+      } catch (error) {
+        console.error('[StompService] Failed to queue offline message:', error);
+      }
       return;
     }
     this._client.send(destination, headers, JSON.stringify(body));

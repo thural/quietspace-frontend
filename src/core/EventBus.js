@@ -64,6 +64,9 @@ const _builtinEvents = Object.freeze({
 
   // Error handling
   APP_ERROR: 'app:error',
+
+  // Offline queue
+  STOMP_MESSAGE_QUEUED: 'app:stomp:messageQueued',
 });
 
 const _customEvents = {};
