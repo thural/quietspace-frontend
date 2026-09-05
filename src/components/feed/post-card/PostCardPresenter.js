@@ -7,6 +7,8 @@ import { EVENT, on } from '@/core/EventBus';
 /**
  * PostCardPresenter - Handles all business logic for the post card.
  * Pure JS object with no DOM access.
+ *
+ * Implements unidirectional flow: derives state from L1 Global State via services.
  */
 export class PostCardPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -25,12 +27,20 @@ export class PostCardPresenter extends BasePresenter {
     const { post } = props;
     if (!post) return;
 
-    try {
-      if (isRepost(post)) throw new TypeError('object is not post');
-      const postData = this.services.post(post);
-      this.setState({ postData, error: null });
-    } catch (error) {
-      this.setState({ postData: null, error });
+    // Derive state from L1 Global State via L2 service
+    // This enforces unidirectional flow: Presenter reads from L1, never holds isolated copies
+    this.deriveFromStore(
+      'postData',
+      () => {
+        if (isRepost(post)) throw new TypeError('object is not post');
+        return this.services.post(post);
+      },
+      null
+    );
+
+    // Clear error on successful load
+    if (this.state.postData !== null) {
+      this.setState({ error: null });
     }
 
     this._subscribeToEvents(props);

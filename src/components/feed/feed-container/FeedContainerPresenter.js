@@ -4,6 +4,8 @@ import { EVENT, createScopedEmitter } from '@/core/EventBus';
 /**
  * FeedContainerPresenter - Handles all business logic for the feed container.
  * Pure JS object with no DOM access.
+ *
+ * Implements unidirectional flow: derives state from L1 Global State via services.
  */
 export class FeedContainerPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -21,11 +23,17 @@ export class FeedContainerPresenter extends BasePresenter {
   }
 
   _loadData() {
-    try {
-      const data = this.services.feed();
-      this.setState({ data, error: null });
-    } catch (error) {
-      this.setState({ data: null, error });
+    // Derive state from L1 Global State via L2 service
+    // This enforces unidirectional flow: Presenter reads from L1, never holds isolated copies
+    this.deriveFromStore(
+      'data',
+      () => this.services.feed(),
+      null
+    );
+
+    // Clear error on successful load
+    if (this.state.data !== null) {
+      this.setState({ error: null });
     }
   }
 

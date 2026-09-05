@@ -4,6 +4,8 @@ import { EVENT, createScopedEmitter } from '@/core/EventBus';
 /**
  * CommentPanelPresenter - Handles all business logic for the comment panel.
  * Pure JS object with no DOM access.
+ *
+ * Implements unidirectional flow: derives state from L1 Global State via services.
  */
 export class CommentPanelPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -27,10 +29,15 @@ export class CommentPanelPresenter extends BasePresenter {
   async _loadComments(postId) {
     if (postId === undefined) return;
 
+    // Derive state from L1 Global State via L2 service
+    // This enforces unidirectional flow: Presenter reads from L1, never holds isolated copies
     try {
       const comments = await this.services.comments(postId);
+      this._stateSources['comments'] = 'store';
       this.setState({ comments, error: null });
     } catch (error) {
+      console.warn(`[CommentPanelPresenter] Failed to derive comments from store:`, error);
+      this._stateSources['comments'] = 'store-fallback';
       this.setState({ comments: null, error });
     }
   }

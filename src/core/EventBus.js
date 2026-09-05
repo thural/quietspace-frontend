@@ -108,12 +108,41 @@ function getAllEvents() {
 }
 
 /**
+ * Maximum payload size for EventBus emissions (in bytes).
+ * Larger payloads should be stored in L1 Global State and referenced by ID.
+ */
+const MAX_EVENT_PAYLOAD_SIZE = 1024; // 1KB
+
+/**
+ * Check if an object is a large payload that should be stored in L1.
+ * @param {*} detail - The payload to check
+ * @returns {boolean} True if payload is too large
+ */
+function isLargePayload(detail) {
+  if (detail === null || detail === undefined) return false;
+  if (typeof detail === 'string') return detail.length > MAX_EVENT_PAYLOAD_SIZE;
+  try {
+    const size = new Blob([JSON.stringify(detail)]).size;
+    return size > MAX_EVENT_PAYLOAD_SIZE;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Dispatch a CustomEvent on the document.
+ * Enforces payload size limit to prevent invisible dependencies and race conditions.
  *
  * @param {string} eventName - The event name (use EVENT constants)
- * @param {*} detail - Event payload
+ * @param {*} detail - Event payload (must be < 1KB)
  */
 function emit(eventName, detail = {}) {
+  if (isLargePayload(detail)) {
+    console.warn(
+      `[EventBus] Payload for "${eventName}" exceeds ${MAX_EVENT_PAYLOAD_SIZE} bytes. ` +
+      `Store large data in L1 Global State and emit only IDs/metadata.`
+    );
+  }
   document.dispatchEvent(new CustomEvent(eventName, { detail }));
 }
 

@@ -28,6 +28,7 @@ jest.unstable_mockModule('@/core/BasePresenter', () => ({
       this.services = {};
       this.state = {};
       this.disposers = [];
+      this._stateSources = {};
     }
     injectServices(services) { this.services = { ...this.services, ...services }; }
     setState(partialState) {
@@ -35,6 +36,21 @@ jest.unstable_mockModule('@/core/BasePresenter', () => ({
       Object.assign(this.state, partialState);
       this.onStateChange(prevState, this.state);
     }
+    deriveFromStore(key, deriveFn, defaultValue = undefined) {
+      try {
+        const value = deriveFn();
+        this._stateSources[key] = 'store';
+        this.setState({ [key]: value });
+        return value;
+      } catch (error) {
+        console.warn(`[BasePresenter] Failed to derive state for "${key}" from store:`, error);
+        this._stateSources[key] = 'store-fallback';
+        this.setState({ [key]: defaultValue });
+        return defaultValue;
+      }
+    }
+    isStateDerivedFromStore(key) { return this._stateSources[key] === 'store'; }
+    getStateSource(key) { return this._stateSources[key] || 'local'; }
     onStateChange(_prevState, _nextState) {}
     autoDispose(cleanupFn) { this.disposers.push(cleanupFn); }
     destroy() { this.disposers.forEach(fn => fn()); this.disposers = []; }
