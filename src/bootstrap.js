@@ -3,8 +3,12 @@ import { getChats } from './services/data/useChatData.js';
 import { getNotifications } from './services/data/useNotificationData.js';
 import useNotification from './services/hook/notification/notificationSocketService.js';
 import { userStatusSocketService } from './services/hook/chat/userStatusSocketService.js';
-import { useChatSocket } from './services/socket/useChatSocket.js';
+import useChatSocket from './services/socket/useChatSocket.js';
 import { StompService } from './services/socket/StompService.js';
+import { NetworkService } from '@/modules/network';
+import { WebSocketService } from '@/modules/websocket';
+import { CacheService } from '@/modules/cache';
+import { StoreService } from '@/modules/store';
 import { ServiceRegistry } from './core/ServiceRegistry.js';
 import { feedService } from './services/hook/feed/feedService.js';
 import { postService } from './services/hook/feed/postService.js';
@@ -97,6 +101,10 @@ export function initializeServices() {
 
   // Register core services for dependency injection
   ServiceRegistry.register('stomp', StompService);
+  ServiceRegistry.register('network', NetworkService);
+  ServiceRegistry.register('websocket', WebSocketService);
+  ServiceRegistry.register('cache', CacheService);
+  ServiceRegistry.register('store', StoreService);
   ServiceRegistry.register('feed', feedService);
   ServiceRegistry.register('post', postService);
   ServiceRegistry.register('reaction', reactionService);
