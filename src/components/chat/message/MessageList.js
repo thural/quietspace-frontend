@@ -1,7 +1,7 @@
 import { BaseView } from '@/core/BaseView';
 import { InfinateScrollContainerView } from '@/components/shared/InfinateScrollContainer.js';
 import { MessageBoxView } from '../message-box/MessageBox.js';
-import { extractId } from '@/utils/stringUtils.js';
+import { StringUtils } from '@/modules/utils/string';
 
 const messageListStyles = { display: 'flex', padding: '0 4%', gridRow: '1/2', overflow: 'auto', flexDirection: 'column-reverse' };
 
@@ -16,7 +16,7 @@ function isMediaPost(message) {
 }
 
 function renderMediaPost(message, appliedStyle) {
-  const postId = extractId(message.text);
+  const postId = StringUtils.extractId(message.text);
   const postCard = document.createElement('div');
   postCard.style.cssText = 'max-width:200px;position:relative;border:#a1a1a1 solid 1px;margin:.3rem 0;display:flex;padding:0.8rem;cursor:pointer;flex-flow:column nowrap;border-radius:1rem;justify-items:center;background-color:#333333;box-shadow:0px 0px 16px -16px;';
   Object.assign(postCard.style, appliedStyle);

@@ -1,4 +1,4 @@
-import {isComment, isRepost, isUserProfile} from '@/utils/typeUtils';
+import {isComment, isRepost, isUserProfile} from '@/modules/utils/type';
 
 const sampleReaction = {
     userId: 1,

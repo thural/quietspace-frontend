@@ -1,7 +1,7 @@
 import { BaseView } from '@/core/BaseView';
 import { CommentPanelView } from './comment-panel/CommentPanel';
 import { PostLoaderView } from './post-loader/PostLoader';
-import { validateIsNotUndefined } from '@/utils/validations';
+import { validateIsNotUndefined } from '@/modules/validation';
 
 /**
  * Extract params from URL pathname against a route pattern.

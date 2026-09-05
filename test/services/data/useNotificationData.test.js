@@ -15,7 +15,7 @@ beforeAll(async () => {
     jest.unstable_mockModule('@/core/queryCache', () => ({
         setQueryData: jest.fn(),
     }));
-    jest.unstable_mockModule('@/utils/fetchUtils', () => ({
+    jest.unstable_mockModule('@/modules/fetch', () => ({
         buildPageParams: jest.fn((page, size) => `?page=${page}&size=${size}`),
     }));
 
@@ -41,7 +41,7 @@ describe('useNotificationData', () => {
 
         it('fetches notifications with page params', async () => {
             const { fetchNotifications } = await import('@/api/requests/notificationRequests');
-            const { buildPageParams } = await import('@/utils/fetchUtils');
+            const { buildPageParams } = await import('@/modules/fetch');
             fetchNotifications.mockResolvedValue({ content: [] });
 
             const result = await getNotifications(1);

@@ -1,4 +1,4 @@
-import {buildPageParams, getNextPageParam, getPreviousPageParam, pageReducer} from '@/utils/fetchUtils';
+import {buildPageParams, getNextPageParam, getPreviousPageParam, pageReducer} from '@/modules/fetch';
 
 describe('fetchUtils', () => {
     describe('buildPageParams', () => {

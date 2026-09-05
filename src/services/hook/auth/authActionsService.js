@@ -1,7 +1,7 @@
-import {extractRefreshToken, validateRefreshToken} from '@/utils/jwtAuthUtils';
+import {extractRefreshToken, validateRefreshToken} from '@/modules/auth';
 import {fetchActivation, fetchLogin, fetchLogout, fetchSignup} from '@/api/requests/authRequests';
-import {clearAuthTokens, getRefreshToken, setRefreshToken} from '@/utils/authStoreUtils';
-import {toResult} from '@/utils/resultUtils';
+import {clearAuthTokens, getRefreshToken, setRefreshToken} from '@/modules/auth/store';
+import {toResult} from '@/modules/result';
 import {emit, EVENT} from '@/core/EventBus';
 
 const authenticate = async (formData) => {

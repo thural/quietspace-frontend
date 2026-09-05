@@ -1,14 +1,14 @@
 import {getSignedUserElseThrow} from "@/api/queries/useUserQueryCache";
 import {postComment} from "@/services/data/useCommentData";
-import {toUpperFirstChar} from "@/utils/stringUtils";
-import {isComment} from "@/utils/typeUtils";
+import {StringUtils} from "@/modules/utils/string";
+import {TypeUtils} from "@/modules/utils/type";
 import {emit, EVENT} from "@/core/EventBus";
 
 export const createCommentFormService = (postItem) => {
     const signedUser = getSignedUserElseThrow();
     let initState;
 
-    if (isComment(postItem)) {
+    if (TypeUtils.isComment(postItem)) {
         initState = { postId: postItem.postId, parentId: postItem.id, userId: signedUser.id, text: '' };
     } else {
         initState = { postId: postItem.id, userId: signedUser.id, text: '' };
@@ -26,8 +26,8 @@ export const createCommentFormService = (postItem) => {
         emit(EVENT.FORM_CLOSED, { formType: 'createComment' });
     };
 
-    const userAvatarPlaceholder = toUpperFirstChar(signedUser.username);
-    const authorAvatarPlaceholder = toUpperFirstChar(postItem.username);
+const userAvatarPlaceholder = StringUtils.toUpperFirstChar(signedUser.username);
+const authorAvatarPlaceholder = StringUtils.toUpperFirstChar(postItem.username);
     const inputValue = commentData.text;
 
     return {

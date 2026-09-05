@@ -1,7 +1,8 @@
 import { DEFAULT_PAGE_SIZE } from "@/constants/params";
-import { getInitInfinitePagesObject } from "@/utils/dataTemplates";
-import { filterPageContentById, isPageIncludesEntity, pushToPageContent, setEntityContentSeen, transformInfinetePages } from "@/utils/dataUtils";
+import {DataUtils} from "@/modules/utils/data";
 import { getQueryData, setQueryData } from "@/core/queryCache";
+
+const { getInitInfinitePagesObject } = DataUtils;
 
 
 export const getChatsCache = () => {
@@ -41,18 +42,18 @@ export const insertMessageCache = (messageBody) => {
     const data = getQueryData(["chats", chatId, 'messages']);
     const lastPageNumber = data.pages[0]?.page.number;
     const predicate = (page) => page.page.number === lastPageNumber;
-    if (data !== undefined) setQueryData(["chats", chatId, 'messages'], pushToPageContent(data, messageBody, predicate));
+    if (data !== undefined) setQueryData(["chats", chatId, 'messages'], DataUtils.pushToPageContent(data, messageBody, predicate));
     else setQueryData(["chats", chatId, 'messages'], getInitInfinitePagesObject(DEFAULT_PAGE_SIZE, [messageBody]));
 }
 
 export const deleteMessageCache = (chatEvent) => {
     const chatId = chatEvent.chatId;
     const oldData = getQueryData(["chats", chatId, 'messages']);
-    setQueryData(["chats", chatId, 'messages'], transformInfinetePages(oldData, chatEvent.messageId, isPageIncludesEntity, filterPageContentById));
+    setQueryData(["chats", chatId, 'messages'], DataUtils.transformInfinetePages(oldData, chatEvent.messageId, DataUtils.isPageIncludesEntity, DataUtils.filterPageContentById));
 }
 
 export const setMessageSeenCache = (chatEvent) => {
     const { messageId, chatId } = chatEvent;
     const data = getQueryData(["chats", chatId, 'messages']);
-    setQueryData(["chats", chatId, 'messages'], transformInfinetePages(data, messageId, isPageIncludesEntity, setEntityContentSeen));
+    setQueryData(["chats", chatId, 'messages'], DataUtils.transformInfinetePages(data, messageId, DataUtils.isPageIncludesEntity, DataUtils.setEntityContentSeen));
 }

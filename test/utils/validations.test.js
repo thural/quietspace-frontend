@@ -10,7 +10,7 @@ import {
     validateIsObject,
     validateIsString,
     validateIsSymbol,
-} from '@/utils/validations';
+} from '@/modules/validation';
 
 describe('Validation', () => {
     test('validateIsNotUndefined should return variables without undefined values', () => {

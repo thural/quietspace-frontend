@@ -43,7 +43,7 @@ jest.unstable_mockModule('@/services/store/zustand', () => ({
   useAuthStore: { getState: jest.fn(() => ({ isAuthenticated: true })) },
 }));
 
-jest.unstable_mockModule('@/utils/fetchUtils', () => ({
+jest.unstable_mockModule('@/modules/fetch', () => ({
   buildPageParams: jest.fn((pageNumber, pageSize) => `?page-number=${pageNumber}&page-size=${pageSize}`),
   getNextPageParam: jest.fn(() => null),
 }));

@@ -1,5 +1,7 @@
 import { jest } from '@jest/globals';
-import { getInitPageObject, getInitInfinitePagesObject, PRIVACY_DESCRIPTION } from '@/utils/dataTemplates.js';
+import { DataUtils } from '@/modules/utils/data';
+
+const { getInitPageObject, getInitInfinitePagesObject, PRIVACY_DESCRIPTION } = DataUtils;
 
 describe('dataTemplates', () => {
     afterEach(() => {

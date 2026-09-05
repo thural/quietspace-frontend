@@ -1,6 +1,6 @@
 import {getSignedUserElseThrow} from "@/api/queries/useUserQueryCache";
 import {editPost, getPostByIdFn} from "@/services/data/usePostData";
-import {toUpperFirstChar} from "@/utils/stringUtils";
+import {StringUtils} from "@/modules/utils/string";
 import {emit, EVENT} from "@/core/EventBus";
 
 export const editPostFormService = (postId) => {
@@ -32,8 +32,8 @@ export const editPostFormService = (postId) => {
         postData = { ...postData, [name]: value };
     };
 
-    const signedUser = getSignedUserElseThrow();
-    const avatarPlaceholder = toUpperFirstChar(signedUser.username);
+const signedUser = getSignedUserElseThrow();
+const avatarPlaceholder = StringUtils.toUpperFirstChar(signedUser.username);
 
     return {
         postData,

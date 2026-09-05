@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { pollData } from '@/utils/mockData.js';
+import { pollData } from '@/modules/utils/random';
 
 describe('mockData', () => {
     describe('pollData', () => {
@@ -33,8 +33,8 @@ describe('mockData', () => {
         });
 
         it('is a stable reference (same object on every import)', async () => {
-            const mod1 = await import('@/utils/mockData.js');
-            const mod2 = await import('@/utils/mockData.js');
+            const mod1 = await import('@/modules/utils/random');
+            const mod2 = await import('@/modules/utils/random');
             expect(mod1.pollData).toBe(mod2.pollData);
         });
     });

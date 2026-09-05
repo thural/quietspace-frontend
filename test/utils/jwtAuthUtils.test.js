@@ -4,7 +4,7 @@ import {
     createSuccessResult,
     createErrorResult,
     extractRefreshToken
-} from '@/utils/jwtAuthUtils';
+} from '@/modules/auth';
 
 describe('jwtAuthUtils', () => {
     describe('normalizeError', () => {

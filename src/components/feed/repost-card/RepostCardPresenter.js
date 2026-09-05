@@ -1,5 +1,5 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { isRepost } from '@/utils/typeUtils';
+import { isRepost } from '@/modules/utils/type';
 
 export class RepostCardPresenter extends BasePresenter {
   constructor(view, options = {}) {

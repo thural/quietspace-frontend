@@ -1,5 +1,7 @@
 import { jest } from '@jest/globals';
-import { getLocalThemeMode, setLocalThemeMode } from '@/utils/localStorageUtils.js';
+import { StorageUtils } from '@/modules/utils/storage';
+
+const { getLocalThemeMode, setLocalThemeMode } = StorageUtils;
 
 describe('localStorageUtils', () => {
     afterEach(() => {

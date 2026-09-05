@@ -1,7 +1,7 @@
 import {getSignedUserElseThrow} from "@/api/queries/useUserQueryCache";
 import {createPost} from "@/services/data/usePostData";
-import {getOffsetDateTime} from "@/utils/dateUtils";
-import {toUpperFirstChar} from "@/utils/stringUtils";
+import {DateUtils} from "@/modules/utils/date";
+import {StringUtils} from "@/modules/utils/string";
 import {emit, EVENT} from "@/core/EventBus";
 
 
@@ -37,7 +37,7 @@ export const createPostFormService = () => {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
-        const formattedDate = getOffsetDateTime(810000);
+        const formattedDate = DateUtils.getOffsetDateTime(810000);
         const poll = { dueDate: formattedDate, options: [] };
 
         Object.entries(postData).forEach(([key, value]) => {
@@ -60,7 +60,7 @@ export const createPostFormService = () => {
         emit(EVENT.FORM_CLOSED, { formType: 'createPost' });
     };
 
-    const avatarPlaceholder = toUpperFirstChar(user.username);
+    const avatarPlaceholder = StringUtils.toUpperFirstChar(user.username);
 
     return {
         postData: { ...postData, viewAccess, photoData: photoFile },

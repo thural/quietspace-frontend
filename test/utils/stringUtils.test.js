@@ -5,7 +5,7 @@ import {
     processRecentText,
     extractId,
     formatFileSize
-} from '@/utils/stringUtils';
+} from '@/modules/utils/string';
 
 describe('stringUtils', () => {
     describe('getFirstThreeWords', () => {

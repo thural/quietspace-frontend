@@ -11,7 +11,7 @@ import {
     assertIsString,
     assertIsSymbol,
     assertTypeOfObjectWithSchema,
-} from '@/utils/assertions';
+} from '@/modules/assertion';
 
 describe('Assertions', () => {
     test('assertIsNotUndefined should throw error for undefined values', () => {

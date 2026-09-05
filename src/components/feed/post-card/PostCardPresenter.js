@@ -1,7 +1,7 @@
 import { BasePresenter } from '@/core/BasePresenter';
 import { ContentType } from '@/api/schemas/common';
 import { ReactionType } from '@/api/schemas/reaction';
-import { isRepost } from '@/utils/typeUtils';
+import { isRepost } from '@/modules/utils/type';
 import { EVENT, on } from '@/core/EventBus';
 
 /**

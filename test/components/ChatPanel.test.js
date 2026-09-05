@@ -21,7 +21,7 @@ jest.unstable_mockModule('@/services/hook/chat/chatService', () => ({
   })),
 }));
 
-jest.unstable_mockModule('@/utils/validations', () => ({
+jest.unstable_mockModule('@/modules/validation', () => ({
   validateIsNotUndefined: jest.fn((obj) => obj),
 }));
 

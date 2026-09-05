@@ -41,17 +41,66 @@ jest.unstable_mockModule('@/services/hook/feed/reactionService', () => ({
   reactionService: jest.fn(() => jest.fn()),
 }));
 
-jest.unstable_mockModule('@/utils/stringUtils', () => ({
+jest.unstable_mockModule('@/modules/utils/string', () => ({
+  StringUtils: {
+    parseCount: jest.fn((v) => v || '0'),
+    toUpperFirstChar: jest.fn((s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : ''),
+    truncate: jest.fn(),
+    truncateWords: jest.fn(),
+    formatFileSize: jest.fn(),
+    slugify: jest.fn(),
+    generateId: jest.fn(),
+    processRecentText: jest.fn(),
+    extractId: jest.fn(),
+    escapeHtml: jest.fn(),
+    unescapeHtml: jest.fn(),
+    FileSizeUnit: { B: "B", KB: "KB", MB: "MB", GB: "GB", TB: "TB" },
+    createMock: jest.fn(),
+  },
   parseCount: jest.fn((v) => v || '0'),
   toUpperFirstChar: jest.fn((s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : ''),
 }));
 
-jest.unstable_mockModule('@/utils/dateUtils', () => ({
+jest.unstable_mockModule('@/modules/utils/date', () => ({
+  DateUtils: {
+    getOffsetDateTime: jest.fn(() => '2026-01-01T00:00:00Z'),
+    isDateExpired: jest.fn(() => false),
+    format: jest.fn((d) => String(d)),
+    formatRelative: jest.fn(),
+    formatTimeAgo: jest.fn(),
+    parseISO: jest.fn((s) => new Date(s)),
+    parseTimestamp: jest.fn((ts) => new Date(ts)),
+    diffInDays: jest.fn(() => 1),
+    addDays: jest.fn((d, days) => new Date(new Date(d).getTime() + days * 86400000)),
+    isToday: jest.fn(() => true),
+    isYesterday: jest.fn(() => false),
+    createMock: jest.fn(),
+  },
   getOffsetDateTime: jest.fn(() => '2026-01-01T00:00:00Z'),
 }));
 
-jest.unstable_mockModule('@/utils/typeUtils', () => ({
+jest.unstable_mockModule('@/modules/utils/type', () => ({
+  TypeUtils: {
+    isComment: jest.fn((item) => !!item?.parentId),
+    isUserProfile: jest.fn(),
+    isRepost: jest.fn(),
+    toString: jest.fn((v) => String(v)),
+    toNumber: jest.fn((v) => Number(v)),
+    toBoolean: jest.fn((v) => Boolean(v)),
+    isPlainObject: jest.fn(),
+    hasKeys: jest.fn(),
+    isEmpty: jest.fn(),
+    createMock: jest.fn(),
+  },
   isComment: jest.fn((item) => !!item?.parentId),
+  isUserProfile: jest.fn(),
+  isRepost: jest.fn(),
+  toString: jest.fn((v) => String(v)),
+  toNumber: jest.fn((v) => Number(v)),
+  toBoolean: jest.fn((v) => Boolean(v)),
+  isPlainObject: jest.fn(),
+  hasKeys: jest.fn(),
+  isEmpty: jest.fn(),
 }));
 
 jest.unstable_mockModule('@/api/schemas/common', () => ({
@@ -71,14 +120,15 @@ jest.unstable_mockModule('@/api/queries/usePostQueryCache', () => ({
   deletePostCache: jest.fn(),
 }));
 
-jest.unstable_mockModule('@/utils/assertions', () => ({
+jest.unstable_mockModule('@/modules/assertion', () => ({
   assertIsNotUndefined: jest.fn(),
 }));
 
 const navMock = await import('@/services/hook/shared/navigationService.js');
 const postDataMock = await import('@/services/data/usePostData');
 const commentDataMock = await import('@/services/data/useCommentData');
-const typeUtilsMock = await import('@/utils/typeUtils');
+const typeUtilsMock = await import('@/modules/utils/type');
+const { TypeUtils } = typeUtilsMock;
 
 const { feedService } = await import('@/services/hook/feed/feedService.js');
 const { postService } = await import('@/services/hook/feed/postService.js');
@@ -276,7 +326,7 @@ describe('createCommentFormService', () => {
   });
 
   it('should set parentId when postItem is a comment', () => {
-    typeUtilsMock.isComment.mockReturnValue(true);
+    TypeUtils.isComment.mockReturnValue(true);
     const result = createCommentFormService({ id: 'c1', postId: 'p1', userId: 'u2', username: 'bob', parentId: null }, jest.fn());
     expect(result.commentData.parentId).toBe('c1');
     expect(result.commentData.postId).toBe('p1');

@@ -1,10 +1,10 @@
 import {getPostById, getPosts} from "@/api/queries/usePostQueryCache";
 import {editPost} from "@/services/data/usePostData";
-import {assertIsNotUndefined} from "@/utils/assertions";
+import {AssertionUtils} from "@/modules/utils/assertion";
 
 export const editCommentFormService = (postId) => {
     const posts = getPosts();
-    assertIsNotUndefined({ posts });
+    AssertionUtils.assertIsNotUndefined({ posts });
 
     const editedPost = getPostById(postId);
     if (editedPost === undefined) throw new Error("editedPost is undefined");

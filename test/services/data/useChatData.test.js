@@ -19,7 +19,7 @@ beforeAll(async () => {
     jest.unstable_mockModule('@/core/queryCache', () => ({
         setQueryData: jest.fn(),
     }));
-    jest.unstable_mockModule('@/utils/fetchUtils', () => ({
+    jest.unstable_mockModule('@/modules/fetch', () => ({
         buildPageParams: jest.fn((page, size) => `?page=${page}&size=${size}`),
         getNextPageParam: jest.fn(),
     }));
@@ -99,7 +99,7 @@ describe('useChatData', () => {
 
         it('fetches messages with built page params', async () => {
             const { fetchMessages } = await import('@/api/requests/messageRequests');
-            const { buildPageParams } = await import('@/utils/fetchUtils');
+            const { buildPageParams } = await import('@/modules/fetch');
             fetchMessages.mockResolvedValue({ content: [] });
 
             const result = await getMessagesByChatId('c1', 1);

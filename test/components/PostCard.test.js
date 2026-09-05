@@ -45,7 +45,7 @@ jest.unstable_mockModule('@/api/schemas/reaction', () => ({
   ReactionType: { LIKE: 'LIKE', DISLIKE: 'DISLIKE' },
 }));
 
-jest.unstable_mockModule('@/utils/typeUtils', () => ({
+jest.unstable_mockModule('@/modules/utils/type', () => ({
   isRepost: jest.fn(() => false),
 }));
 

@@ -1,5 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { parseCount } from '@/utils/stringUtils';
+import { StringUtils } from '@/modules/utils/string';
 
 /**
  * PostStatsView - Displays post statistics
@@ -23,19 +23,19 @@ export class PostStatsView extends BaseView {
 
     if (likeCount > 0) {
       const el = document.createElement('span');
-      el.textContent = `${parseCount(likeCount)} likes`;
+      el.textContent = `${StringUtils.parseCount(likeCount)} likes`;
       this.element.appendChild(el);
       this._likeEl = el;
     }
     if (dislikeCount > 0) {
       const el = document.createElement('span');
-      el.textContent = `${parseCount(dislikeCount)} dislikes`;
+      el.textContent = `${StringUtils.parseCount(dislikeCount)} dislikes`;
       this.element.appendChild(el);
       this._dislikeEl = el;
     }
     if (this.props.commentCount > 0) {
       const el = document.createElement('span');
-      el.textContent = `${parseCount(this.props.commentCount)} comments`;
+      el.textContent = `${StringUtils.parseCount(this.props.commentCount)} comments`;
       this.element.appendChild(el);
       this._commentEl = el;
     }
@@ -45,13 +45,13 @@ export class PostStatsView extends BaseView {
     const prevPost = prev.post || {};
     const nextPost = next.post || {};
     if (nextPost.likeCount !== prevPost.likeCount && this._likeEl) {
-      this._likeEl.textContent = `${parseCount(nextPost.likeCount)} likes`;
+      this._likeEl.textContent = `${StringUtils.parseCount(nextPost.likeCount)} likes`;
     }
     if (nextPost.dislikeCount !== prevPost.dislikeCount && this._dislikeEl) {
-      this._dislikeEl.textContent = `${parseCount(nextPost.dislikeCount)} dislikes`;
+      this._dislikeEl.textContent = `${StringUtils.parseCount(nextPost.dislikeCount)} dislikes`;
     }
     if (next.commentCount !== prev.commentCount && this._commentEl) {
-      this._commentEl.textContent = `${parseCount(next.commentCount)} comments`;
+      this._commentEl.textContent = `${StringUtils.parseCount(next.commentCount)} comments`;
     }
   }
 }

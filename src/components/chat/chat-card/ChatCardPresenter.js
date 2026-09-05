@@ -1,6 +1,6 @@
 import { BasePresenter } from '@/core/BasePresenter';
 import { emit, EVENT } from '@/core/EventBus';
-import { processRecentText } from '@/utils/stringUtils.js';
+import { StringUtils } from '@/modules/utils/string';
 
 export class ChatCardPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -21,7 +21,7 @@ export class ChatCardPresenter extends BasePresenter {
       const user = this.services.getUserElseThrow();
       const contactId = props.chat.userIds.find(userId => userId !== user.id);
       const username = props.chat.members.find(member => member.id !== user.id)?.username || '';
-      const recentText = processRecentText(props.chat.recentMessage ? props.chat.recentMessage.text : 'chat is empty');
+      const recentText = StringUtils.processRecentText(props.chat.recentMessage ? props.chat.recentMessage.text : 'chat is empty');
       const isNotseen = !props.chat?.recentMessage?.isSeen && props.chat?.recentMessage?.senderId !== user.id;
       const isSelected = window.location.pathname.endsWith(`/${props.chat.id}`);
 

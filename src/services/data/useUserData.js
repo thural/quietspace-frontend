@@ -12,7 +12,7 @@ import {
 import { getSignedUser } from "@/api/queries/useUserQueryCache";
 import { setQueryData, invalidateQueries } from "@/core/queryCache";
 import { useAuthStore } from "../store/zustand";
-import { buildPageParams, getNextPageParam } from "@/utils/fetchUtils";
+import { buildPageParams, getNextPageParam } from "@/modules/fetch";
 import { emit, EVENT } from "@/core/EventBus";
 
 

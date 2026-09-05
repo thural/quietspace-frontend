@@ -21,7 +21,7 @@ import {
 } from "@/api/queries/usePostQueryCache";
 import { setQueryData } from "@/core/queryCache";
 import { useAuthStore } from "../store/zustand";
-import { buildPageParams } from "@/utils/fetchUtils";
+import { buildPageParams } from "@/modules/fetch";
 import { emit, EVENT } from "@/core/EventBus";
 
 

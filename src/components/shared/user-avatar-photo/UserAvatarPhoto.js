@@ -1,6 +1,6 @@
 import { BaseView } from '@/core/BaseView';
-import { formatPhotoData } from '@/utils/dataUtils.js';
-import { toUpperFirstChar } from '@/utils/stringUtils.js';
+import { DataUtils } from '@/modules/utils/data';
+import { StringUtils } from '@/modules/utils/string';
 import { UserAvatarView } from '../UserAvatar.js';
 
 /**
@@ -29,8 +29,8 @@ export class UserAvatarPhotoView extends BaseView {
   }
 
   _renderAvatar() {
-    const photoData = this._user?.photo ? formatPhotoData(this._user.photo.type, this._user.photo.data) : '';
-    const username = this._user ? toUpperFirstChar(this._user.username) : 'U';
+const photoData = this._user?.photo ? DataUtils.formatPhotoData(this._user.photo.type, this._user.photo.data) : '';
+const username = this._user ? StringUtils.toUpperFirstChar(this._user.username) : 'U';
 
     const avatar = new UserAvatarView({ size: this.props.size, src: photoData, chars: username });
     this.element.appendChild(avatar.render());

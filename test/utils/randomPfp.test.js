@@ -4,7 +4,7 @@ import {
     pfpSourceLinkBeam,
     pfpSourceLinkBeamMarble,
     pfpSourceLinkEmoji
-} from '@/utils/randomPfp';
+} from '@/modules/utils/random';
 
 describe('randomPfp', () => {
     describe('generatePfp', () => {

@@ -24,8 +24,21 @@ jest.unstable_mockModule('@/services/hook/feed/pollService', () => ({
   pollService: jest.fn(),
 }));
 
-jest.unstable_mockModule('@/utils/dateUtils', () => ({
-  isDateExpired: jest.fn(() => false),
+jest.unstable_mockModule('@/modules/utils/date', () => ({
+  DateUtils: {
+    isDateExpired: jest.fn(() => false),
+    getOffsetDateTime: jest.fn(() => '2026-01-01T00:00:00Z'),
+    format: jest.fn((d) => String(d)),
+    formatRelative: jest.fn(),
+    formatTimeAgo: jest.fn(),
+    parseISO: jest.fn((s) => new Date(s)),
+    parseTimestamp: jest.fn((ts) => new Date(ts)),
+    diffInDays: jest.fn(() => 1),
+    addDays: jest.fn((d, days) => new Date(new Date(d).getTime() + days * 86400000)),
+    isToday: jest.fn(() => true),
+    isYesterday: jest.fn(() => false),
+    createMock: jest.fn(),
+  },
 }));
 
 jest.unstable_mockModule('@/components/shared/errors/ErrorComponent', () => ({

@@ -1,5 +1,5 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { assertIsNotNullish } from '@/utils/assertions.js';
+import { AssertionUtils } from '@/modules/utils/assertion';
 
 export class ChatQueryPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -15,7 +15,7 @@ export class ChatQueryPresenter extends BasePresenter {
 
   onInit(props) {
     try {
-      assertIsNotNullish({ postId: props.postId });
+      AssertionUtils.assertIsNotNullish({ postId: props.postId });
       const searchData = this.services.createSearch();
       const formData = this.services.chatQuery();
       this.setState({ formData, searchData, isLoading: false, error: null });

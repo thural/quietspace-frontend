@@ -1,5 +1,5 @@
 import {jest} from '@jest/globals';
-import {toResult} from '@/utils/resultUtils';
+import {toResult} from '@/modules/result';
 
 describe('resultUtils', () => {
     describe('toResult', () => {

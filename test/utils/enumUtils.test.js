@@ -1,4 +1,4 @@
-import {getEnumValueFromString} from '@/utils/enumUtils';
+import {getEnumValueFromString} from '@/modules/utils/enum';
 
 const SampleEnum = Object.freeze({
     First: 'FIRST',

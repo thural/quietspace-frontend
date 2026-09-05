@@ -1,4 +1,4 @@
-import {genNotificationText, pickNotificationFilter} from '@/utils/notificationUtils';
+import {genNotificationText, pickNotificationFilter} from '@/modules/utils/notification';
 
 const NotificationType = Object.freeze({
     COMMENT_REACTION: 'COMMENT_REACTION',

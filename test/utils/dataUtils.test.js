@@ -1,16 +1,18 @@
-import {
-    filterPageContentById,
-    formatPhotoData,
-    isMatchingById,
-    isMatchingEntity,
-    isNotMatchingById,
-    isPageIncludesEntity,
-    isPageMatchesByNumber,
-    pushToPageContent,
-    setEntityContentSeen,
-    transformInfinetePages,
-    updateEntityContent
-} from '@/utils/dataUtils';
+import { DataUtils } from '@/modules/utils/data';
+
+const { 
+  filterPageContentById,
+  formatPhotoData,
+  isMatchingById,
+  isMatchingEntity,
+  isNotMatchingById,
+  isPageIncludesEntity,
+  isPageMatchesByNumber,
+  pushToPageContent,
+  setEntityContentSeen,
+  transformInfinetePages,
+  updateEntityContent
+} = DataUtils;
 
 const createPage = (items) => ({
     content: items,
@@ -22,7 +24,7 @@ const createInfiniteData = (pages) => ({
     pageParams: pages.map((_, i) => i)
 });
 
-describe('dataUtils', () => {
+describe('DataUtils', () => {
     describe('isMatchingEntity', () => {
         it('should return true when entity id matches string', () => {
             const entity = { id: 'abc-123', createDate: '2024-01-01' };

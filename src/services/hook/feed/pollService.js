@@ -1,10 +1,10 @@
 import {getSignedUserElseThrow} from "@/api/queries/useUserQueryCache";
 import {votePoll} from "@/services/data/usePostData";
-import {parseCount} from "@/utils/stringUtils";
+import {StringUtils} from "@/modules/utils/string";
 
 export const pollService = (pollData, postId) => {
     const user = getSignedUserElseThrow();
-    const parsedVoteCounts = parseCount(pollData?.voteCount);
+    const parsedVoteCounts = StringUtils.parseCount(pollData?.voteCount);
 
     const getStyle = (option) => {
         if (pollData.votedOption !== "not voted") {

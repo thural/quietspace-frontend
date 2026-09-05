@@ -1,5 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { genNotificationText } from '@/utils/notificationUtils.js';
+import { NotificationUtils } from '@/modules/utils/notification';
 import { NotificationCardView } from '../base/NotificationCard.js';
 
 export class CommentNotificationView extends BaseView {
@@ -13,7 +13,7 @@ export class CommentNotificationView extends BaseView {
     const card = new NotificationCardView({
       notification: this.props.notification,
       onClick: (event) => { event.preventDefault(); },
-      text: genNotificationText(this.props.notification.type)
+      text: NotificationUtils.genNotificationText(this.props.notification.type)
     });
     this.element.appendChild(card.render());
     this.children.push(card);

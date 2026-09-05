@@ -1,5 +1,5 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { isDateExpired } from '@/utils/dateUtils';
+import { DateUtils } from '@/modules/utils/date';
 
 export class PollPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -20,7 +20,7 @@ export class PollPresenter extends BasePresenter {
       this._handleVote = data.handleVote;
       this._data = data;
 
-      const isPollDateExpired = props.pollData.dueDate === null ? true : isDateExpired(props.pollData.dueDate);
+      const isPollDateExpired = props.pollData.dueDate === null ? true : DateUtils.isDateExpired(props.pollData.dueDate);
 
       this.setState({ pollData: props.pollData, isLoading: false, isPollDateExpired, parsedVoteCounts: data.parsedVoteCounts });
     } catch (error) {

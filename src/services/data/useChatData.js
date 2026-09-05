@@ -2,7 +2,7 @@ import { fetchChatByUserId, fetchCreateChat, fetchDeleteChat } from "@/api/reque
 import { fetchMessages } from "@/api/requests/messageRequests";
 import { useAuthStore } from "../store/zustand";
 import { setQueryData } from "@/core/queryCache";
-import { buildPageParams, getNextPageParam } from "@/utils/fetchUtils";
+import { buildPageParams, getNextPageParam } from "@/modules/fetch";
 
 
 export const getChats = async () => {

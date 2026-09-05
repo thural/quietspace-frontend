@@ -4,7 +4,7 @@ import {
     clearRefreshToken,
     getRefreshToken,
     setRefreshToken
-} from '@/utils/authStoreUtils';
+} from '@/modules/auth/store';
 
 describe('authStoreUtils', () => {
     beforeEach(() => {

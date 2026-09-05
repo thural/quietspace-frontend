@@ -1,8 +1,8 @@
-import {validateRefreshToken} from '@/utils/jwtAuthUtils';
+import {validateRefreshToken} from '@/modules/auth';
 import {fetchAccessToken} from '@/api/requests/authRequests';
-import {getRefreshToken} from '@/utils/authStoreUtils';
+import {getRefreshToken} from '@/modules/auth/store';
 import {useAuthStore} from '@/services/store/zustand';
-import {toResult} from '@/utils/resultUtils';
+import {toResult} from '@/modules/result';
 
 const tokenRefreshService = (refreshInterval = 490000) => {
     let refreshIntervalId = 0;

@@ -1,14 +1,8 @@
 import { DEFAULT_PAGE_SIZE } from "@/constants/params";
-import { getInitInfinitePagesObject } from "@/utils/dataTemplates";
-import {
-    filterPageContentById,
-    isPageIncludesEntity,
-    isPageMatchesByNumber,
-    pushToPageContent,
-    transformInfinetePages,
-    updateEntityContent
-} from "@/utils/dataUtils";
+import {DataUtils} from "@/modules/utils/data";
 import { getQueryData, setQueryData } from "@/core/queryCache";
+
+const { getInitInfinitePagesObject } = DataUtils;
 
 
 export const getComments = () => {
@@ -30,17 +24,17 @@ export const getCommentsByPostId = (postId) => {
 export const insertCommentCache = (comment, queryKeys) => {
     const data = getQueryData(queryKeys ?? ['comments']);
     const lastPageNumber = data.pages[0]?.page.number;
-    const predicate = (page) => isPageMatchesByNumber(page, lastPageNumber);
-    if (data !== undefined) setQueryData(queryKeys ?? ['comments'], pushToPageContent(data, comment, predicate));
+    const predicate = (page) => DataUtils.isPageMatchesByNumber(page, lastPageNumber);
+    if (data !== undefined) setQueryData(queryKeys ?? ['comments'], DataUtils.pushToPageContent(data, comment, predicate));
     else setQueryData(queryKeys ?? ['comments'], getInitInfinitePagesObject(DEFAULT_PAGE_SIZE, [comment]));
 }
 
 export const updateCommentCache = (comment, queryKeys) => {
     const data = getQueryData(queryKeys ?? ['comments']);
-    setQueryData(queryKeys ?? ['comments'], transformInfinetePages(data, comment.id, isPageIncludesEntity, updateEntityContent, comment));
+    setQueryData(queryKeys ?? ['comments'], DataUtils.transformInfinetePages(data, comment.id, DataUtils.isPageIncludesEntity, DataUtils.updateEntityContent, comment));
 }
 
 export const deleteCommentCache = (postId, queryKeys) => {
     const oldData = getQueryData(queryKeys ?? ['comments']);
-    setQueryData(queryKeys ?? ['comments'], transformInfinetePages(oldData, postId, isPageIncludesEntity, filterPageContentById));
+    setQueryData(queryKeys ?? ['comments'], DataUtils.transformInfinetePages(oldData, postId, DataUtils.isPageIncludesEntity, DataUtils.filterPageContentById));
 }

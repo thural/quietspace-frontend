@@ -1,6 +1,6 @@
 import {getSignedUserElseThrow} from "@/api/queries/useUserQueryCache";
 import {createRepost} from "@/services/data/usePostData";
-import {toUpperFirstChar} from "@/utils/stringUtils";
+import {StringUtils} from "@/modules/utils/string";
 import {emit, EVENT} from "@/core/EventBus";
 
 export const createRepostFormService = (post) => {
@@ -19,7 +19,7 @@ export const createRepostFormService = (post) => {
         emit(EVENT.FORM_CLOSED, { formType: 'createRepost' });
     };
 
-    const avatarPlaceholder = toUpperFirstChar(signedUser?.username);
+    const avatarPlaceholder = StringUtils.toUpperFirstChar(signedUser?.username);
 
     return {
         signedUser,
