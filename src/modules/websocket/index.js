@@ -1,4 +1,4 @@
-import { WebSocketError } from './types.js';
+import { StompService } from './stomp.js';
 import { createMockWebSocketService } from './mock.js';
 
 /**
@@ -13,31 +13,55 @@ import { createMockWebSocketService } from './mock.js';
 
 /**
  * Main WebSocketService facade export.
+ * Wraps StompService with a stable interface for WebSocket operations.
  * @type {WebSocketService}
  */
 export const WebSocketService = {
-  connect: async () => {
-    // Placeholder - actual implementation would connect to STOMP server
-    return Promise.resolve();
+  /**
+   * Establish WebSocket connection.
+   * @returns {Promise<void>}
+   */
+  async connect() {
+    return StompService.connect();
   },
 
-  disconnect: () => {
-    // Placeholder - actual implementation would disconnect
+  /**
+   * Close WebSocket connection.
+   */
+  disconnect() {
+    StompService.disconnect();
   },
 
-  subscribe: (topic, callback) => {
-    // Placeholder - actual implementation would subscribe to a topic
-    return () => {}; // Return unsubscribe function
+  /**
+   * Subscribe to a topic.
+   * @param {string} topic - The topic to subscribe to
+   * @param {function} callback - Callback function to invoke on message receipt
+   * @returns {function} Unsubscribe function
+   */
+  subscribe(topic, callback) {
+    const subId = StompService.subscribe(topic, callback);
+    return () => {
+      if (subId) StompService.unsubscribe(subId);
+    };
   },
 
-  send: (topic, message) => {
-    // Placeholder - actual implementation would send a message
-    console.log(`Sending to ${topic}:`, message);
+  /**
+   * Send a message to a destination.
+   * @param {string} destination - The destination to send to
+   * @param {any} message - The message to send
+   */
+  send(destination, message) {
+    StompService.sendMessage(destination, message);
   },
 
-  onConnectionChange: (callback) => {
-    // Placeholder - actual implementation would handle connection changes
-    callback(true); // Simulate initial connection
+  /**
+   * Register a callback for connection state changes.
+   * @param {function} callback - Callback function
+   * @returns {function} Unsubscribe function
+   */
+  onConnectionChange(callback) {
+    // Use onConnect for connection established callback
+    return StompService.onConnect(callback);
   },
 
   createMock: createMockWebSocketService,
