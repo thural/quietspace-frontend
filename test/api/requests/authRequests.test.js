@@ -3,9 +3,10 @@ import { jest } from '@jest/globals';
 let fetchSignup, fetchLogin, fetchLogout, fetchAccessToken, fetchActivation, fetchResendCode, apiClient;
 
 beforeAll(async () => {
-    await jest.unstable_mockModule('@/api/client', () => ({
-        __esModule: true,
-        default: { post: jest.fn() },
+    await jest.unstable_mockModule('@/modules/network', () => ({
+        NetworkService: { post: jest.fn() },
+        default: {},
+        registerNetworkService: jest.fn(),
     }));
 
     const mod = await import('@/api/requests/authRequests');
@@ -15,7 +16,7 @@ beforeAll(async () => {
     fetchAccessToken = mod.fetchAccessToken;
     fetchActivation = mod.fetchActivation;
     fetchResendCode = mod.fetchResendCode;
-    apiClient = (await import('@/api/client')).default;
+    apiClient = (await import('@/modules/network')).NetworkService;
 });
 
 describe('authRequests', () => {

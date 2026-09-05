@@ -3,9 +3,10 @@ import { jest } from '@jest/globals';
 let fetchNotifications, fetchNotificationsByType, fetchCountOfPendingNotifications, fetchSeenNotification, fetchProcessNotification, fetchProcessReactionNotification, apiClient;
 
 beforeAll(async () => {
-    await jest.unstable_mockModule('@/api/client', () => ({
-        __esModule: true,
-        default: { get: jest.fn(), post: jest.fn() },
+    await jest.unstable_mockModule('@/modules/network', () => ({
+        NetworkService: { get: jest.fn(), post: jest.fn() },
+        default: {},
+        registerNetworkService: jest.fn(),
     }));
 
     const mod = await import('@/api/requests/notificationRequests');
@@ -15,7 +16,7 @@ beforeAll(async () => {
     fetchSeenNotification = mod.fetchSeenNotification;
     fetchProcessNotification = mod.fetchProcessNotification;
     fetchProcessReactionNotification = mod.fetchProcessReactionNotification;
-    apiClient = (await import('@/api/client')).default;
+    apiClient = (await import('@/modules/network')).NetworkService;
 });
 
 describe('notificationRequests', () => {

@@ -1,5 +1,5 @@
 import {COMMENT_PATH} from "@/constants/apiPath";
-import apiClient from "../client";
+import { NetworkService } from "@/modules/network";
 
 
 /**
@@ -8,7 +8,7 @@ import apiClient from "../client";
  * @returns {Promise<object>} The created comment response
  */
 export const fetchCreateComment = async (body) => (
-    await apiClient.post(COMMENT_PATH, body)
+    await NetworkService.post(COMMENT_PATH, body)
 );
 
 /**
@@ -17,7 +17,7 @@ export const fetchCreateComment = async (body) => (
  * @returns {Promise<any>} The delete response
  */
 export const fetchDeleteComment = async (commentId) => (
-    await apiClient.delete(COMMENT_PATH + `/${commentId}`)
+    await NetworkService.delete(COMMENT_PATH + `/${commentId}`)
 );
 
 /**
@@ -27,7 +27,7 @@ export const fetchDeleteComment = async (commentId) => (
  * @returns {Promise<object>} The paged comments
  */
 export const fetchCommentsByPostId = async (postId, pageParams) => (
-    await apiClient.get(COMMENT_PATH + `/post/${postId}` + (pageParams || ""))
+    await NetworkService.get(COMMENT_PATH + `/post/${postId}` + (pageParams || ""))
 );
 
 /**
@@ -37,7 +37,7 @@ export const fetchCommentsByPostId = async (postId, pageParams) => (
  * @returns {Promise<object>} The latest comment response
  */
 export const fetchLatestComment = async (userId, postId) => (
-    await apiClient.get(COMMENT_PATH + `/user/${userId}/post/${postId}/latest`)
+    await NetworkService.get(COMMENT_PATH + `/user/${userId}/post/${postId}/latest`)
 );
 
 /**
@@ -46,7 +46,7 @@ export const fetchLatestComment = async (userId, postId) => (
  * @returns {Promise<object>} The comment response
  */
 export const fetchCommentById = async (commentId) => (
-    await apiClient.get(COMMENT_PATH + `/${commentId}`)
+    await NetworkService.get(COMMENT_PATH + `/${commentId}`)
 );
 
 /**
@@ -56,7 +56,7 @@ export const fetchCommentById = async (commentId) => (
  * @returns {Promise<object>} The paged replies
  */
 export const fetchCommentReplies = async (commentId, pageParams) => (
-    await apiClient.get(COMMENT_PATH + `/${commentId}/replies` + (pageParams || ""))
+    await NetworkService.get(COMMENT_PATH + `/${commentId}/replies` + (pageParams || ""))
 );
 
 /**
@@ -66,7 +66,7 @@ export const fetchCommentReplies = async (commentId, pageParams) => (
  * @returns {Promise<object>} The paged comments
  */
 export const fetchCommentsByUserId = async (userId, pageParams) => (
-    await apiClient.get(COMMENT_PATH + `/user/${userId}` + (pageParams || ""))
+    await NetworkService.get(COMMENT_PATH + `/user/${userId}` + (pageParams || ""))
 );
 
 /**
@@ -76,5 +76,5 @@ export const fetchCommentsByUserId = async (userId, pageParams) => (
  * @returns {Promise<object>} The updated comment response
  */
 export const fetchUpdateComment = async (commentId, body) => (
-    await apiClient.put(COMMENT_PATH + `/${commentId}`, body)
+    await NetworkService.put(COMMENT_PATH + `/${commentId}`, body)
 );

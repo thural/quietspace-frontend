@@ -1,5 +1,5 @@
 import {PHOTO_PATH, USER_PATH, USER_PROFILE_URL} from "@/constants/apiPath";
-import apiClient from "../client";
+import { NetworkService } from "@/modules/network";
 
 
 /**
@@ -7,7 +7,7 @@ import apiClient from "../client";
  * @returns {Promise<object>} The user response
  */
 export const fetchUser = async () => (
-    await apiClient.get(USER_PROFILE_URL)
+    await NetworkService.get(USER_PROFILE_URL)
 );
 
 /**
@@ -16,7 +16,7 @@ export const fetchUser = async () => (
  * @returns {Promise<object>} The user response
  */
 export const fetchUserById = async (userId) => (
-    await apiClient.get(USER_PATH + `/${userId}`)
+    await NetworkService.get(USER_PATH + `/${userId}`)
 );
 
 /**
@@ -26,7 +26,7 @@ export const fetchUserById = async (userId) => (
  * @returns {Promise<object>} The paged users
  */
 export const fetchUsersByQuery = async (queryText, pageParams) => (
-    await apiClient.get(USER_PATH + `/search?username=${queryText}` + (pageParams || ""))
+    await NetworkService.get(USER_PATH + `/search?username=${queryText}` + (pageParams || ""))
 );
 
 /**
@@ -35,7 +35,7 @@ export const fetchUsersByQuery = async (queryText, pageParams) => (
  * @returns {Promise<any>} The toggle response
  */
 export const fetchToggleFollow = async (userId) => (
-    await apiClient.post(USER_PATH + `/follow/${userId}/toggle-follow`)
+    await NetworkService.post(USER_PATH + `/follow/${userId}/toggle-follow`)
 );
 
 /**
@@ -45,7 +45,7 @@ export const fetchToggleFollow = async (userId) => (
  * @returns {Promise<object>} The paged followers
  */
 export const fetchFollowers = async (userId, pageParams) => (
-    await apiClient.get(USER_PATH + `/${userId}/followers` + (pageParams || ""))
+    await NetworkService.get(USER_PATH + `/${userId}/followers` + (pageParams || ""))
 );
 
 /**
@@ -55,7 +55,7 @@ export const fetchFollowers = async (userId, pageParams) => (
  * @returns {Promise<object>} The paged followings
  */
 export const fetchFollowings = async (userId, pageParams) => (
-    await apiClient.get(USER_PATH + `/${userId}/followings` + (pageParams || ""))
+    await NetworkService.get(USER_PATH + `/${userId}/followings` + (pageParams || ""))
 );
 
 /**
@@ -64,7 +64,7 @@ export const fetchFollowings = async (userId, pageParams) => (
  * @returns {Promise<object>} The profile settings response
  */
 export const fetchSaveSettings = async (request) => (
-    await apiClient.patch(USER_PROFILE_URL + "/settings", request)
+    await NetworkService.patch(USER_PROFILE_URL + "/settings", request)
 );
 
 /**
@@ -73,7 +73,7 @@ export const fetchSaveSettings = async (request) => (
  * @returns {Promise<any>} The remove response
  */
 export const fetchRemoveFollower = async (userId) => (
-    await apiClient.post(USER_PATH + `/followers/remove/${userId}`)
+    await NetworkService.post(USER_PATH + `/followers/remove/${userId}`)
 );
 
 /**
@@ -82,7 +82,7 @@ export const fetchRemoveFollower = async (userId) => (
  * @returns {Promise<any>} The block response
  */
 export const fetchBlockUserById = async (userId) => (
-    await apiClient.post(USER_PROFILE_URL + `/block/${userId}`)
+    await NetworkService.post(USER_PROFILE_URL + `/block/${userId}`)
 );
 
 /**
@@ -91,7 +91,7 @@ export const fetchBlockUserById = async (userId) => (
  * @returns {Promise<string>} The photo URL
  */
 export const fetchUploadPhoto = async (body) => (
-    await apiClient.post(PHOTO_PATH + "/profile", body, { headers: { 'Content-Type': 'multipart/form-data' } })
+    await NetworkService.post(PHOTO_PATH + "/profile", body, { headers: { 'Content-Type': 'multipart/form-data' } })
 );
 
 /**
@@ -100,7 +100,7 @@ export const fetchUploadPhoto = async (body) => (
  * @returns {Promise<string>} The photo URL
  */
 export const fetchGetPhotoByUserId = async (userId) => (
-    await apiClient.get(PHOTO_PATH + `/profile/${userId}`)
+    await NetworkService.get(PHOTO_PATH + `/profile/${userId}`)
 );
 
 /**
@@ -109,5 +109,5 @@ export const fetchGetPhotoByUserId = async (userId) => (
  * @returns {Promise<any>} The delete response
  */
 export const fetchDeletePhotoByUserId = async (userId) => (
-    await apiClient.delete(PHOTO_PATH + `/profile/${userId}`)
+    await NetworkService.delete(PHOTO_PATH + `/profile/${userId}`)
 );

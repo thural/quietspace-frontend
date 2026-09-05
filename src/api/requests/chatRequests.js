@@ -1,5 +1,5 @@
 import {CHAT_PATH, CHAT_PATH_BY_MEMBER} from "@/constants/apiPath";
-import apiClient from "../client";
+import { NetworkService } from "@/modules/network";
 
 
 /**
@@ -8,7 +8,7 @@ import apiClient from "../client";
  * @returns {Promise<object>} The chat list
  */
 export const fetchChatByUserId = async (userId) => (
-    await apiClient.get(CHAT_PATH_BY_MEMBER + `/${userId}`)
+    await NetworkService.get(CHAT_PATH_BY_MEMBER + `/${userId}`)
 );
 
 /**
@@ -17,7 +17,7 @@ export const fetchChatByUserId = async (userId) => (
  * @returns {Promise<object>} The chat response
  */
 export const fetchChatById = async (chatId) => (
-    await apiClient.get(CHAT_PATH + `/${chatId}`)
+    await NetworkService.get(CHAT_PATH + `/${chatId}`)
 );
 
 /**
@@ -26,7 +26,7 @@ export const fetchChatById = async (chatId) => (
  * @returns {Promise<object>} The created chat response
  */
 export const fetchCreateChat = async (body) => (
-    await apiClient.post(CHAT_PATH, body)
+    await NetworkService.post(CHAT_PATH, body)
 );
 
 /**
@@ -36,7 +36,7 @@ export const fetchCreateChat = async (body) => (
  * @returns {Promise<object>} The user response
  */
 export const fetchAddMemberWithId = async (chatId, userId) => (
-    await apiClient.patch(CHAT_PATH + `/${chatId}/members/add/${userId}`)
+    await NetworkService.patch(CHAT_PATH + `/${chatId}/members/add/${userId}`)
 );
 
 /**
@@ -46,7 +46,7 @@ export const fetchAddMemberWithId = async (chatId, userId) => (
  * @returns {Promise<object>} The user response
  */
 export const fetchPopMemberWithId = async (chatId, userId) => (
-    await apiClient.patch(CHAT_PATH + `/${chatId}/members/remove/${userId}`)
+    await NetworkService.patch(CHAT_PATH + `/${chatId}/members/remove/${userId}`)
 );
 
 /**
@@ -55,5 +55,5 @@ export const fetchPopMemberWithId = async (chatId, userId) => (
  * @returns {Promise<any>} The delete response
  */
 export const fetchDeleteChat = async (chatId) => (
-    await apiClient.delete(CHAT_PATH + `/${chatId}`)
+    await NetworkService.delete(CHAT_PATH + `/${chatId}`)
 );

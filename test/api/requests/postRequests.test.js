@@ -3,9 +3,10 @@ import { jest } from '@jest/globals';
 let fetchPosts, fetchPostById, fetchSavedPostsByUser, fetchPostsByUserId, fetchPostQuery, fetchCreateRepost, fetchCreatePost, fetchRepliedPostsByUserId, fetchEditPost, fetchDeletePost, fetchReaction, fetchVotePoll, fetchSavePost, apiClient;
 
 beforeAll(async () => {
-    await jest.unstable_mockModule('@/api/client', () => ({
-        __esModule: true,
-        default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), patch: jest.fn(), delete: jest.fn() },
+    await jest.unstable_mockModule('@/modules/network', () => ({
+        NetworkService: { get: jest.fn(), post: jest.fn(), put: jest.fn(), patch: jest.fn(), delete: jest.fn() },
+        default: {},
+        registerNetworkService: jest.fn(),
     }));
 
     const mod = await import('@/api/requests/postRequests');
@@ -22,7 +23,7 @@ beforeAll(async () => {
     fetchReaction = mod.fetchReaction;
     fetchVotePoll = mod.fetchVotePoll;
     fetchSavePost = mod.fetchSavePost;
-    apiClient = (await import('@/api/client')).default;
+    apiClient = (await import('@/modules/network')).NetworkService;
 });
 
 describe('postRequests', () => {

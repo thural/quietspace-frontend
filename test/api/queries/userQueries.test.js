@@ -4,15 +4,6 @@ import {getQueryData, setQueryData} from '@/core/queryCache';
 let getSignedUser;
 
 beforeAll(async () => {
-    await jest.unstable_mockModule('@/api/client', () => ({
-        __esModule: true,
-        default: {
-            get: jest.fn(),
-            post: jest.fn(),
-            interceptors: { request: { use: jest.fn() }, response: { use: jest.fn() } },
-        },
-    }));
-
     const mod = await import('@/api/queries/useUserQueryCache');
     getSignedUser = mod.getSignedUser;
 });

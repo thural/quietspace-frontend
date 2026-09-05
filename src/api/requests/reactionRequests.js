@@ -1,5 +1,5 @@
 import {REACTION_PATH} from "@/constants/apiPath";
-import apiClient from "../client";
+import { NetworkService } from "@/modules/network";
 
 
 /**
@@ -10,7 +10,7 @@ import apiClient from "../client";
  * @returns {Promise<object>} The reactions and page info
  */
 export const fetchGetReactionsByContent = async (contentId, contentType, pageParams) => (
-    await apiClient.get(REACTION_PATH + `/content`, { params: { contentId, contentType, ... (pageParams ? { pageParams } : {}) } })
+    await NetworkService.get(REACTION_PATH + `/content`, { params: { contentId, contentType, ... (pageParams ? { pageParams } : {}) } })
 );
 
 /**
@@ -20,7 +20,7 @@ export const fetchGetReactionsByContent = async (contentId, contentType, pagePar
  * @returns {Promise<number>} The reaction count
  */
 export const fetchCountReactions = async (contentId, type) => (
-    await apiClient.get(REACTION_PATH + `/count`, { params: { contentId, type } })
+    await NetworkService.get(REACTION_PATH + `/count`, { params: { contentId, type } })
 );
 
 /**
@@ -31,5 +31,5 @@ export const fetchCountReactions = async (contentId, type) => (
  * @returns {Promise<object>} The reactions and page info
  */
 export const fetchGetReactionsByUser = async (userId, contentType, pageParams) => (
-    await apiClient.get(REACTION_PATH + `/user`, { params: { userId, contentType, ... (pageParams ? { pageParams } : {}) } })
+    await NetworkService.get(REACTION_PATH + `/user`, { params: { userId, contentType, ... (pageParams ? { pageParams } : {}) } })
 );

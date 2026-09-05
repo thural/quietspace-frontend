@@ -1,5 +1,5 @@
 import {MESSAGE_PATH} from "@/constants/apiPath";
-import apiClient from "../client";
+import { NetworkService } from "@/modules/network";
 
 
 /**
@@ -9,7 +9,7 @@ import apiClient from "../client";
  * @returns {Promise<object>} The paged messages
  */
 export const fetchMessages = async (chatId, pageParams) => (
-    await apiClient.get(MESSAGE_PATH + `/chat/${chatId}` + (pageParams || ""))
+    await NetworkService.get(MESSAGE_PATH + `/chat/${chatId}` + (pageParams || ""))
 );
 
 /**
@@ -18,7 +18,7 @@ export const fetchMessages = async (chatId, pageParams) => (
  * @returns {Promise<object>} The created message response
  */
 export const fetchCreateMessage = async (body) => (
-    await apiClient.post(MESSAGE_PATH, body)
+    await NetworkService.post(MESSAGE_PATH, body)
 );
 
 /**
@@ -27,7 +27,7 @@ export const fetchCreateMessage = async (body) => (
  * @returns {Promise<any>} The delete response
  */
 export const fetchDeleteMessage = async (messageId) => (
-    await apiClient.delete(MESSAGE_PATH + `/${messageId}`)
+    await NetworkService.delete(MESSAGE_PATH + `/${messageId}`)
 );
 
 /**
@@ -37,5 +37,5 @@ export const fetchDeleteMessage = async (messageId) => (
  * @returns {Promise<object>} The message response
  */
 export const fetchMessageById = async (chatId, messageId) => (
-    await apiClient.get(MESSAGE_PATH + `/chat/${chatId}/message/${messageId}`)
+    await NetworkService.get(MESSAGE_PATH + `/chat/${chatId}/message/${messageId}`)
 );

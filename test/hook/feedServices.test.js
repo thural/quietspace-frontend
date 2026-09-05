@@ -1,9 +1,5 @@
 import { describe, it, expect, jest } from '@jest/globals';
 
-jest.unstable_mockModule('@/api/client', () => ({
-  default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() }
-}));
-
 jest.unstable_mockModule('@/api/queries/useUserQueryCache', () => ({
   getSignedUser: jest.fn(() => ({ id: 'user-1', username: 'alice', role: 'USER' })),
   getSignedUserElseThrow: jest.fn(() => ({ id: 'user-1', username: 'alice', role: 'USER' })),

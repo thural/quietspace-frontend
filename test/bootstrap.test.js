@@ -1,15 +1,5 @@
 import { jest } from '@jest/globals';
 
-jest.unstable_mockModule('@/api/client.js', () => ({
-    __esModule: true,
-    default: {
-        interceptors: {
-            request: { use: jest.fn() },
-            response: { use: jest.fn() },
-        },
-    },
-}));
-
 let initializeServices, destroyServices, registerService;
 
 beforeAll(async () => {

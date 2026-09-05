@@ -1,9 +1,5 @@
 import { jest } from '@jest/globals';
 
-jest.unstable_mockModule('@/api/client.js', () => ({
-  default: { get: jest.fn(), post: jest.fn() },
-}));
-
 jest.unstable_mockModule('@/services/data/useUserData.js', () => {
   const getUserById = jest.fn().mockImplementation((id) => {
     if (id === 999 || id === null) return null;

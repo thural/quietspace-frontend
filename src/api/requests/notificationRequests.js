@@ -1,5 +1,5 @@
 import {NOTIFICATION_PATH} from "@/constants/apiPath";
-import apiClient from "../client";
+import { NetworkService } from "@/modules/network";
 
 
 /**
@@ -8,7 +8,7 @@ import apiClient from "../client";
  * @returns {Promise<object>} The paged notifications
  */
 export const fetchNotifications = async (pageParams) => (
-    await apiClient.get(NOTIFICATION_PATH + (pageParams || ""))
+    await NetworkService.get(NOTIFICATION_PATH + (pageParams || ""))
 );
 
 /**
@@ -18,7 +18,7 @@ export const fetchNotifications = async (pageParams) => (
  * @returns {Promise<object>} The paged notifications
  */
 export const fetchNotificationsByType = async (type, pageParams) => (
-    await apiClient.get(NOTIFICATION_PATH + `/type/${type}` + (pageParams || ""))
+    await NetworkService.get(NOTIFICATION_PATH + `/type/${type}` + (pageParams || ""))
 );
 
 /**
@@ -26,7 +26,7 @@ export const fetchNotificationsByType = async (type, pageParams) => (
  * @returns {Promise<number>} The count of pending notifications
  */
 export const fetchCountOfPendingNotifications = async () => (
-    await apiClient.get(NOTIFICATION_PATH + "/count-pending")
+    await NetworkService.get(NOTIFICATION_PATH + "/count-pending")
 );
 
 /**
@@ -35,7 +35,7 @@ export const fetchCountOfPendingNotifications = async () => (
  * @returns {Promise<object>} The notification response
  */
 export const fetchSeenNotification = async (contentId) => (
-    await apiClient.post(NOTIFICATION_PATH + `/seen/${contentId}`)
+    await NetworkService.post(NOTIFICATION_PATH + `/seen/${contentId}`)
 );
 
 /**
@@ -45,7 +45,7 @@ export const fetchSeenNotification = async (contentId) => (
  * @returns {Promise<any>} The process response
  */
 export const fetchProcessNotification = async (type, contentId) => (
-    await apiClient.post(NOTIFICATION_PATH + `/process`, null, { params: { type, contentId } })
+    await NetworkService.post(NOTIFICATION_PATH + `/process`, null, { params: { type, contentId } })
 );
 
 /**
@@ -55,5 +55,5 @@ export const fetchProcessNotification = async (type, contentId) => (
  * @returns {Promise<any>} The process response
  */
 export const fetchProcessReactionNotification = async (type, contentId) => (
-    await apiClient.post(NOTIFICATION_PATH + `/process-reaction`, null, { params: { type, contentId } })
+    await NetworkService.post(NOTIFICATION_PATH + `/process-reaction`, null, { params: { type, contentId } })
 );

@@ -3,9 +3,10 @@ import { jest } from '@jest/globals';
 let fetchChatByUserId, fetchChatById, fetchCreateChat, fetchAddMemberWithId, fetchPopMemberWithId, fetchDeleteChat, apiClient;
 
 beforeAll(async () => {
-    await jest.unstable_mockModule('@/api/client', () => ({
-        __esModule: true,
-        default: { get: jest.fn(), post: jest.fn(), patch: jest.fn(), delete: jest.fn() },
+    await jest.unstable_mockModule('@/modules/network', () => ({
+        NetworkService: { get: jest.fn(), post: jest.fn(), patch: jest.fn(), delete: jest.fn() },
+        default: {},
+        registerNetworkService: jest.fn(),
     }));
 
     const mod = await import('@/api/requests/chatRequests');
@@ -15,7 +16,7 @@ beforeAll(async () => {
     fetchAddMemberWithId = mod.fetchAddMemberWithId;
     fetchPopMemberWithId = mod.fetchPopMemberWithId;
     fetchDeleteChat = mod.fetchDeleteChat;
-    apiClient = (await import('@/api/client')).default;
+    apiClient = (await import('@/modules/network')).NetworkService;
 });
 
 describe('chatRequests', () => {

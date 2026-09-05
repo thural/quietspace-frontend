@@ -3,9 +3,10 @@ import { jest } from '@jest/globals';
 let fetchMessages, fetchCreateMessage, fetchDeleteMessage, fetchMessageById, apiClient;
 
 beforeAll(async () => {
-    await jest.unstable_mockModule('@/api/client', () => ({
-        __esModule: true,
-        default: { get: jest.fn(), post: jest.fn(), delete: jest.fn() },
+    await jest.unstable_mockModule('@/modules/network', () => ({
+        NetworkService: { get: jest.fn(), post: jest.fn(), delete: jest.fn() },
+        default: {},
+        registerNetworkService: jest.fn(),
     }));
 
     const mod = await import('@/api/requests/messageRequests');
@@ -13,7 +14,7 @@ beforeAll(async () => {
     fetchCreateMessage = mod.fetchCreateMessage;
     fetchDeleteMessage = mod.fetchDeleteMessage;
     fetchMessageById = mod.fetchMessageById;
-    apiClient = (await import('@/api/client')).default;
+    apiClient = (await import('@/modules/network')).NetworkService;
 });
 
 describe('messageRequests', () => {

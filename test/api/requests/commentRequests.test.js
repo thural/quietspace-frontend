@@ -3,9 +3,10 @@ import { jest } from '@jest/globals';
 let fetchCreateComment, fetchDeleteComment, fetchCommentsByPostId, fetchLatestComment, fetchCommentById, fetchCommentReplies, fetchCommentsByUserId, fetchUpdateComment, apiClient;
 
 beforeAll(async () => {
-    await jest.unstable_mockModule('@/api/client', () => ({
-        __esModule: true,
-        default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() },
+    await jest.unstable_mockModule('@/modules/network', () => ({
+        NetworkService: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() },
+        default: {},
+        registerNetworkService: jest.fn(),
     }));
 
     const mod = await import('@/api/requests/commentRequests');
@@ -17,7 +18,7 @@ beforeAll(async () => {
     fetchCommentReplies = mod.fetchCommentReplies;
     fetchCommentsByUserId = mod.fetchCommentsByUserId;
     fetchUpdateComment = mod.fetchUpdateComment;
-    apiClient = (await import('@/api/client')).default;
+    apiClient = (await import('@/modules/network')).NetworkService;
 });
 
 describe('commentRequests', () => {

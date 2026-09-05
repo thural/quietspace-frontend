@@ -1,9 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, jest } from '@jest/globals';
 
-jest.unstable_mockModule('@/api/client.js', () => ({
-  default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() }
-}));
-
 jest.unstable_mockModule('@/services/data/useUserData.js', () => ({
   queryUsers: jest.fn()
 }));

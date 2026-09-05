@@ -3,9 +3,10 @@ import { jest } from '@jest/globals';
 let fetchUser, fetchUserById, fetchUsersByQuery, fetchToggleFollow, fetchFollowers, fetchFollowings, fetchSaveSettings, fetchRemoveFollower, fetchBlockUserById, fetchUploadPhoto, fetchGetPhotoByUserId, fetchDeletePhotoByUserId, apiClient;
 
 beforeAll(async () => {
-    await jest.unstable_mockModule('@/api/client', () => ({
-        __esModule: true,
-        default: { get: jest.fn(), post: jest.fn(), patch: jest.fn(), delete: jest.fn() },
+    await jest.unstable_mockModule('@/modules/network', () => ({
+        NetworkService: { get: jest.fn(), post: jest.fn(), patch: jest.fn(), delete: jest.fn() },
+        default: {},
+        registerNetworkService: jest.fn(),
     }));
 
     const mod = await import('@/api/requests/userRequests');
@@ -21,7 +22,7 @@ beforeAll(async () => {
     fetchUploadPhoto = mod.fetchUploadPhoto;
     fetchGetPhotoByUserId = mod.fetchGetPhotoByUserId;
     fetchDeletePhotoByUserId = mod.fetchDeletePhotoByUserId;
-    apiClient = (await import('@/api/client')).default;
+    apiClient = (await import('@/modules/network')).NetworkService;
 });
 
 describe('userRequests', () => {

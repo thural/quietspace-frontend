@@ -1,5 +1,5 @@
 import {POST_URL, REACTION_PATH} from "@/constants/apiPath";
-import apiClient from "../client";
+import { NetworkService } from "@/modules/network";
 
 
 /**
@@ -8,7 +8,7 @@ import apiClient from "../client";
  * @returns {Promise<object>} The paged posts
  */
 export const fetchPosts = async (pageParams) => (
-    await apiClient.get(POST_URL + (pageParams || ""))
+    await NetworkService.get(POST_URL + (pageParams || ""))
 );
 
 /**
@@ -17,7 +17,7 @@ export const fetchPosts = async (pageParams) => (
  * @returns {Promise<object>} The post response
  */
 export const fetchPostById = async (postId) => (
-    await apiClient.get(POST_URL + `/${postId}`)
+    await NetworkService.get(POST_URL + `/${postId}`)
 );
 
 /**
@@ -26,7 +26,7 @@ export const fetchPostById = async (postId) => (
  * @returns {Promise<object>} The paged saved posts
  */
 export const fetchSavedPostsByUser = async (pageParams) => (
-    await apiClient.get(POST_URL + "/saved" + (pageParams || ""))
+    await NetworkService.get(POST_URL + "/saved" + (pageParams || ""))
 );
 
 /**
@@ -36,7 +36,7 @@ export const fetchSavedPostsByUser = async (pageParams) => (
  * @returns {Promise<object>} The paged posts
  */
 export const fetchPostsByUserId = async (userId, pageParams) => (
-    await apiClient.get(POST_URL + `/user/${userId}` + (pageParams || ""))
+    await NetworkService.get(POST_URL + `/user/${userId}` + (pageParams || ""))
 );
 
 /**
@@ -46,7 +46,7 @@ export const fetchPostsByUserId = async (userId, pageParams) => (
  * @returns {Promise<object>} The paged posts
  */
 export const fetchPostQuery = async (queryText, pageParams) => (
-    await apiClient.get(POST_URL + `/search?query=${queryText}` + (pageParams || ""))
+    await NetworkService.get(POST_URL + `/search?query=${queryText}` + (pageParams || ""))
 );
 
 /**
@@ -55,7 +55,7 @@ export const fetchPostQuery = async (queryText, pageParams) => (
  * @returns {Promise<object>} The repost response
  */
 export const fetchCreateRepost = async (body) => (
-    await apiClient.post(POST_URL + "/repost", body)
+    await NetworkService.post(POST_URL + "/repost", body)
 );
 
 /**
@@ -70,7 +70,7 @@ export const fetchCreatePost = async (body) => {
         formData.append('post', new Blob([JSON.stringify(body)], { type: 'application/json' }));
         requestBody = formData;
     }
-    return await apiClient.post(POST_URL, requestBody);
+    return await NetworkService.post(POST_URL, requestBody);
 };
 
 /**
@@ -80,7 +80,7 @@ export const fetchCreatePost = async (body) => {
  * @returns {Promise<object>} The paged posts
  */
 export const fetchRepliedPostsByUserId = async (userId, pageParams) => (
-    await apiClient.get(POST_URL + `/user/${userId}/commented` + (pageParams || ""))
+    await NetworkService.get(POST_URL + `/user/${userId}/commented` + (pageParams || ""))
 );
 
 /**
@@ -90,7 +90,7 @@ export const fetchRepliedPostsByUserId = async (userId, pageParams) => (
  * @returns {Promise<object>} The updated post response
  */
 export const fetchEditPost = async (body, postId) => (
-    await apiClient.put(POST_URL + `/${postId}`, body)
+    await NetworkService.put(POST_URL + `/${postId}`, body)
 );
 
 /**
@@ -99,7 +99,7 @@ export const fetchEditPost = async (body, postId) => (
  * @returns {Promise<any>} The delete response
  */
 export const fetchDeletePost = async (postId) => (
-    await apiClient.delete(POST_URL + `/${postId}`)
+    await NetworkService.delete(POST_URL + `/${postId}`)
 );
 
 /**
@@ -108,7 +108,7 @@ export const fetchDeletePost = async (postId) => (
  * @returns {Promise<any>} The reaction response
  */
 export const fetchReaction = async (reaction) => (
-    await apiClient.post(REACTION_PATH + "/toggle-reaction", reaction)
+    await NetworkService.post(REACTION_PATH + "/toggle-reaction", reaction)
 );
 
 /**
@@ -117,7 +117,7 @@ export const fetchReaction = async (reaction) => (
  * @returns {Promise<any>} The vote response
  */
 export const fetchVotePoll = async (vote) => (
-    await apiClient.post(POST_URL + "/vote-poll", vote)
+    await NetworkService.post(POST_URL + "/vote-poll", vote)
 );
 
 /**
@@ -126,5 +126,5 @@ export const fetchVotePoll = async (vote) => (
  * @returns {Promise<any>} The save response
  */
 export const fetchSavePost = async (postId) => (
-    await apiClient.patch(POST_URL + `/saved/${postId}`)
+    await NetworkService.patch(POST_URL + `/saved/${postId}`)
 );

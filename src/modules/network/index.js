@@ -8,6 +8,7 @@ import { createMockNetworkService } from './mock.js';
  * @property {string} [method='GET'] - HTTP method
  * @property {*} [body] - Request body
  * @property {object} [headers] - Request headers
+ * @property {object} [params] - URL query params
  */
 
 /**
@@ -32,12 +33,13 @@ import { createMockNetworkService } from './mock.js';
  * @returns {Promise<any>} Response data
  */
 async function request(endpoint, options = {}) {
-  const { method = 'GET', body, headers } = options;
+  const { method = 'GET', body, headers, params } = options;
 
   return apiClient.request({
     url: endpoint,
     method,
     headers,
+    params,
     ...(body !== undefined ? { data: body } : {}),
   });
 }
