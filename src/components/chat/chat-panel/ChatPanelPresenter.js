@@ -1,5 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { validateIsNotUndefined } from '@/utils/validations.js';
 import { EVENT, createScopedEmitter } from '@/core/EventBus';
 
 function getChatIdFromUrl() {
@@ -30,8 +29,12 @@ export class ChatPanelPresenter extends BasePresenter {
     this.state.chatId = chatId;
 
     try {
-      const { chatId: validatedChatId } = validateIsNotUndefined({ chatId });
-      const data = this.services.chat(validatedChatId);
+      // Delegate validation to L2 Validation Service
+      const validation = this.services.validation?.validateRequired(chatId, 'chatId');
+      if (validation && !validation.valid) {
+        throw new Error(validation.errors[0]);
+      }
+      const data = this.services.chat(chatId);
       this.setState({ data, error: null });
     } catch (error) {
       this.setState({ data: null, error });

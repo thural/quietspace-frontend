@@ -27,7 +27,12 @@ export class CommentPanelPresenter extends BasePresenter {
   }
 
   async _loadComments(postId) {
-    if (postId === undefined) return;
+    // Delegate validation to L2 Validation Service
+    const validation = this.services.validation?.validateRequired(postId, 'postId');
+    if (validation && !validation.valid) {
+      console.warn(`[CommentPanelPresenter] Validation failed:`, validation.errors[0]);
+      return;
+    }
 
     // Derive state from L1 Global State via L2 service
     // This enforces unidirectional flow: Presenter reads from L1, never holds isolated copies

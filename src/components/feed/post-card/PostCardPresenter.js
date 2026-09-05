@@ -32,7 +32,13 @@ export class PostCardPresenter extends BasePresenter {
     this.deriveFromStore(
       'postData',
       () => {
-        if (isRepost(post)) throw new TypeError('object is not post');
+        // Delegate validation to L2 Validation Service
+        if (isRepost(post)) {
+          const validation = this.services.validation?.validateObject(post, 'post');
+          if (validation && !validation.valid) {
+            throw new TypeError(validation.errors[0]);
+          }
+        }
         return this.services.post(post);
       },
       null
