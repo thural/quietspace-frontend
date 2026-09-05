@@ -24,8 +24,17 @@ beforeAll(async () => {
         useChatSocket: jest.fn(),
     }));
 
-    jest.unstable_mockModule('@/services/hook/notification/notificationSocketService.js', () => ({
-        default: jest.fn(),
+    jest.unstable_mockModule('@/modules/notification/index.js', () => ({
+        NotificationService: {
+          createSocketService: jest.fn(),
+          createBadgeService: jest.fn(),
+          createMock: jest.fn(),
+        },
+      default: {
+        createSocketService: jest.fn(),
+        createBadgeService: jest.fn(),
+        createMock: jest.fn(),
+      },
     }));
 
     jest.unstable_mockModule('@/services/hook/chat/userStatusSocketService.js', () => ({
@@ -64,7 +73,7 @@ describe('bootstrap', () => {
         it('calls init on each registered service', async () => {
             const { StompService } = await import('@/services/socket/StompService.js');
             const { useChatSocket } = await import('@/services/socket/useChatSocket.js');
-            const { default: useNotification } = await import('@/services/hook/notification/notificationSocketService.js');
+            const { NotificationService } = await import('@/modules/notification/index.js');
             const { userStatusSocketService } = await import('@/services/hook/chat/userStatusSocketService.js');
             const { getNotifications } = await import('@/services/data/useNotificationData.js');
             const { getChats } = await import('@/services/data/useChatData.js');
@@ -74,7 +83,7 @@ describe('bootstrap', () => {
 
             expect(StompService.connect).toHaveBeenCalled();
             expect(useChatSocket).toHaveBeenCalled();
-            expect(useNotification).toHaveBeenCalled();
+            expect(NotificationService.createSocketService).toHaveBeenCalled();
             expect(userStatusSocketService).toHaveBeenCalled();
             expect(getNotifications).toHaveBeenCalled();
             expect(getChats).toHaveBeenCalled();

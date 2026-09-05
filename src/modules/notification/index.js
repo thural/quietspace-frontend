@@ -1,15 +1,15 @@
-import notificationSocketService from '@/services/hook/notification/notificationSocketService.js';
-import notificationService from '@/services/hook/navbar/notificationService.js';
+import notificationManager from './manager.js';
+import notificationDisplay from './display.js';
 import { createMockNotificationService } from './mock.js';
 
 /**
  * NotificationService facade.
- * Wraps notificationSocketService.js and notificationService.js with a stable interface.
+ * Wraps notification socket service and badge display service.
  * @type {import('./types.js').NotificationService}
  */
 export const NotificationService = {
-  createSocketService: notificationSocketService,
-  createBadgeService: notificationService,
+  createSocketService: notificationManager,
+  createBadgeService: notificationDisplay,
   createMock: createMockNotificationService,
 };
 
