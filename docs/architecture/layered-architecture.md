@@ -1,8 +1,5 @@
-# Layered Project Architecture (Post MVP-Decoupling Refactor)
+# Layered Project Architecture
 
-Projected final architecture after `docs/plans/modularization-plan.md` is complete.
-
-Source of truth for implementation order: the refactoring plan.
 This document describes the target layering, per-layer responsibilities,
 and allowed communication / dependency directions.
 
@@ -101,7 +98,19 @@ export function createMockModuleNameService(overrides = {}) { ... }
 // 4. Types in types.js (JSDoc typedefs)
 ```
 
-### Implemented Modules (Phases 0-3)
+- **Adapter Pattern**: Validation module ready for Zod swap via schema adapters
+
+### Design Principles
+
+- **Facade Pattern**: One export per module (`ModuleNameService`)
+- **Dependency Inversion**: Consumers depend on facade, not implementation
+- **Swappable**: Implementation hidden; can swap `fetch` → `axios` → `ky` without consumer changes
+- **Testable**: `createMockModuleNameService()` in every module
+- **JSDoc Types**: IDE support without TypeScript
+- **Zero Legacy**: Delete old code after migration, no shims
+- **Adapter Pattern**: Validation module ready for Zod swap via schema adapters
+
+### Module Implementations
 
 | Module | Facade | Key Features | Source Migration |
 |--------|--------|--------------|------------------|
@@ -127,16 +136,6 @@ export function createMockModuleNameService(overrides = {}) { ... }
 | `config` | `ConfigService` | env vars, feature flags, defaults | (new) wraps `import.meta.env` |
 | `notification` | `NotificationService` | socket + badge services | `src/services/hook/notification/` + `src/services/hook/navbar/notificationService.js` |
 
-### Design Principles
-
-- **Facade Pattern**: One export per module (`ModuleNameService`)
-- **Dependency Inversion**: Consumers depend on facade, not implementation
-- **Swappable**: Implementation hidden; can swap `fetch` → `axios` → `ky` without consumer changes
-- **Testable**: `createMockModuleNameService()` in every module
-- **JSDoc Types**: IDE support without TypeScript
-- **Zero Legacy**: Delete old code after migration, no shims
-- **Adapter Pattern**: Validation module ready for Zod swap via schema adapters
-
 ### Dependency Rules
 
 ```text
@@ -154,17 +153,6 @@ Module Facades (cross-cutting)
 ```
 
 Forbidden: Module facades importing from L1-L5. They are the foundation for upper layers.
-
-### Migration Status
-
-| Phase | Modules Created | Legacy Deleted |
-|-------|-----------------|----------------|
-| 0 | 9 utils sub-modules + barrel | `src/utils/` |
-| 1 | network, websocket, cache, store | (kept for Phase 4) |
-| 2 | validation | (kept for Phase 4) |
-| 3 | pwa, router, logging, connectivity, persistence, config, notification | (kept for Phase 4) |
-
-**Phase 4**: Delete `src/api/`, `src/services/validation/`, `src/services/pwaService.js`, `src/core/Router.js`, `src/core/ErrorBoundary.js`, `src/core/createStore.js`, `src/core/Signal.js`, `src/core/queryCache.js`, `src/services/socket/`, `src/services/store/`.
 
 ---
 
@@ -224,7 +212,7 @@ Factories. Views never import Services directly.
 
 ## L3 — MVP Components (`src/components/{domain}/{component-name}/`)
 
-Split into three sub-roles. This is the main output of plan Phases 2-3.
+Split into three sub-roles.
 
 ### State Management Discipline (L3b)
 
@@ -288,8 +276,7 @@ Examples: `*Factory.js` next to each pair
 Responsibilities:
 
 - Sole constructor of View+Presenter pairs.
-- Pull services from `ServiceRegistry.getAll()` (Phase 4 pattern),
-  call `presenter.injectServices(services)`, call `presenter.onInit(props)`.
+- Pull services from `ServiceRegistry.getAll()`, call `presenter.injectServices(services)`, call `presenter.onInit(props)`.
 - Return `{ mount(container), destroy() }` with
   `presenter.destroy(); view.destroy();` ordering.
 - No business logic, no DOM building.
@@ -375,20 +362,6 @@ L4 <-> L2 (platform API boundary only)
 - Animations: `transform` / `opacity` (+ `will-change`), never `top/left/height`
   loops; heavy work (large STOMP JSON, image compression, search index)
   goes to Web Workers, never the UI thread.
-
-## Mapping to modularization plan phases (why this order is efficient)
-
-- **Phase 0** builds Utilities (`src/modules/utils/`) — 9 sub-modules, barrel export. Pure functions, no side effects, no dependencies. Can land first with no rework risk.
-- **Phase 1** builds Infrastructure modules (`network`, `websocket`, `cache`, `store`). Depend only on L0. Replace `src/api/client.js`, `fetchUtils`, `queryCache`, `Signal`, `zustand` with unified facades.
-- **Phase 2** builds Cross-Cutting modules (`validation`). Depend on L0 + L1. Adapter pattern for Zod-ready swapping.
-- **Phase 3** builds Platform + Additional Cross-Cutting modules (`pwa`, `router`, `logging`, `connectivity`, `persistence`, `config`, `notification`). Depend on L0 + L1.
-- **Phase 4** wires L2 -> L3 via DI (factories pull from `ServiceRegistry`), deletes legacy code (`src/api/`, `src/services/validation/`, `src/core/Router.js`, `src/core/ErrorBoundary.js`, `src/services/socket/`, etc.), runs lint.
-
-This order ensures:
-1. Foundation layers (L0 + Module Facades) land first with zero app dependencies
-2. Each module is independently testable and replaceable
-3. Legacy deletion only happens after all consumers migrated to new facades
-4. No backward compatibility shims — direct refactor of all consumers
 
 ## Success criteria traceability
 
