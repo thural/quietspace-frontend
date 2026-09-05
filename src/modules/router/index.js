@@ -1,5 +1,5 @@
-import { createRouter } from '@/core/Router.js';
-import { navigatePath } from '@/services/hook/shared/navigationService.js';
+import { createRouter } from './router.js';
+import { navigatePath, goBack, goForward, go, replacePath } from './history.js';
 import { createMockRouterService } from './mock.js';
 
 /**
@@ -10,6 +10,10 @@ import { createMockRouterService } from './mock.js';
 export const RouterService = {
   createRouter,
   navigatePath,
+  goBack,
+  goForward,
+  go,
+  replacePath,
   createMock: createMockRouterService,
 };
 

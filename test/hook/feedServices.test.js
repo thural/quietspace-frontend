@@ -33,7 +33,16 @@ jest.unstable_mockModule('@/services/data/useReactionData', () => ({
   toggleReaction: jest.fn(),
 }));
 
-jest.unstable_mockModule('@/services/hook/shared/navigationService.js', () => ({
+jest.unstable_mockModule('@/modules/router/index.js', () => ({
+  RouterService: {
+    createRouter: jest.fn(),
+    navigatePath: jest.fn(),
+    goBack: jest.fn(),
+    goForward: jest.fn(),
+    go: jest.fn(),
+    replacePath: jest.fn(),
+    createMock: jest.fn(),
+  },
   navigatePath: jest.fn(),
 }));
 
@@ -127,7 +136,8 @@ jest.unstable_mockModule('@/modules/utils/assertion', () => ({
   assertIsNotUndefined: jest.fn(),
 }));
 
-const navMock = await import('@/services/hook/shared/navigationService.js');
+const routerMock = await import('@/modules/router/index.js');
+const navMock = routerMock.RouterService;
 const postDataMock = await import('@/services/data/usePostData');
 const commentDataMock = await import('@/services/data/useCommentData');
 const typeUtilsMock = await import('@/modules/utils/type');
