@@ -2,6 +2,7 @@ import { tokenRefreshService } from './services/hook/auth/tokenRefreshService.js
 import { getChats } from './services/data/useChatData.js';
 import { getNotifications } from './services/data/useNotificationData.js';
 import { NotificationService } from './modules/notification/index.js';
+import { LoggerService } from './modules/logging/index.js';
 import { userStatusSocketService } from './services/hook/chat/userStatusSocketService.js';
 import { useChatSocket } from './services/socket/useChatSocket.js';
 import { StompService } from './services/socket/StompService.js';
@@ -140,6 +141,7 @@ export function initializeServices() {
   ServiceRegistry.register('themeStore', useThemeStore);
   ServiceRegistry.register('viewStore', viewStore);
   ServiceRegistry.register('validation', ValidationService);
+  ServiceRegistry.register('logger', LoggerService);
 }
 
 /**
