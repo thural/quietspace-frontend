@@ -1,6 +1,6 @@
 # Layered Project Architecture (Post MVP-Decoupling Refactor)
 
-Projected final architecture after `docs/plans/mvp-decoupling-refactoring-plan.md` is complete.
+Projected final architecture after `docs/plans/modularization-plan.md` is complete.
 
 Source of truth for implementation order: the refactoring plan.
 This document describes the target layering, per-layer responsibilities,
@@ -29,8 +29,12 @@ L0  Core Foundations (BaseView, BasePresenter, ViewPresenterFactory, ServiceRegi
          | zero app dependencies, pure JS + scoped DOM utils
 ```
 
-Cross-cutting: Testing / lint (`test/`, `npm run lint`, `NODE_OPTIONS=--experimental-vm-modules jest`).
-Baseline: 112 suites / 1020 tests green; keep green after each phase.
+Cross-cutting: **Module Facades** (`src/modules/`) — 13 infrastructure + cross-cutting modules
+with stable facade interfaces, DI registration, and test mocks. Replace scattered primitives
+in L0/L1/L2 with unified, swappable abstractions.
+
+Testing / lint (`test/`, `npm run lint`, `NODE_OPTIONS=--experimental-vm-modules jest`).
+Baseline: 139 suites / 1171 tests green; keep green after each phase.
 
 ## L0 — Core Foundations (`src/core/`)
 
@@ -62,6 +66,107 @@ Used by: all upper layers.
 
 Forbidden: importing `src/services/*`, `src/components/*/`, `src/api/*`,
 `src/pages/*`; any `document.querySelector` (use `this.$`).
+
+---
+
+## Module Facades (`src/modules/`) — Cross-Cutting Layer
+
+These modules extract cross-cutting concerns from `src/utils/`, `src/api/`, `src/core/`, and `src/services/`
+into isolated, facade-pattern modules. Each module exports a single stable API object, registers with
+`ServiceRegistry` for DI, provides test mocks, and uses JSDoc for types (no TypeScript).
+
+### Module Categories
+
+| Category | Modules | Purpose |
+|----------|---------|---------|
+| **Infrastructure** | `network`, `websocket`, `cache`, `store` | HTTP, real-time, caching, state primitives |
+| **Cross-Cutting** | `validation`, `error`, `auth`, `logging`, `connectivity`, `persistence`, `config`, `notification` | App-wide concerns with swappable implementations |
+| **Platform** | `pwa`, `router` | PWA/offline, navigation |
+| **Utilities** | `utils/` (date, string, storage, type, data, enum, assertion, notification, random) | Pure helper functions, no side effects |
+
+### Module Facade Contract (Enforced)
+
+Every module **MUST** provide:
+
+```javascript
+// 1. Main facade (stable API)
+export const ModuleNameService = { ... };
+
+// 2. Registration function
+export function registerModuleNameService(registry) { ... }
+
+// 3. Mock factory
+export function createMockModuleNameService(overrides = {}) { ... }
+
+// 4. Types in types.js (JSDoc typedefs)
+```
+
+### Implemented Modules (Phases 0-3)
+
+| Module | Facade | Key Features | Source Migration |
+|--------|--------|--------------|------------------|
+| `utils/date` | `DateUtils` | format, parse, relative time | `src/utils/dateUtils.js` |
+| `utils/string` | `StringUtils` | truncate, slugify, escape | `src/utils/stringUtils.js` |
+| `utils/storage` | `StorageUtils` | local/sessionStorage JSON wrappers | `src/utils/storageUtils.js` |
+| `utils/type` | `TypeUtils` | guards, coercion, shapes | `src/utils/typeUtils.js` |
+| `utils/data` | `DataUtils` | transform, compare, merge | `src/utils/dataUtils.js` + `src/core/mergeDeep.js` |
+| `utils/enum` | `EnumUtils` | values, flags | `src/utils/enumUtils.js` |
+| `utils/assertion` | `AssertionUtils` | assert, invariant, unreachable | `src/utils/assertions.js` |
+| `utils/notification` | `NotificationUtils` | format, group | `src/utils/notificationUtils.js` |
+| `utils/random` | `RandomUtils` | pfp, id generation | `src/utils/randomPfp.js` |
+| `network` | `NetworkService` | get/post/put/patch/delete, interceptors, auth token | `src/api/client.js` + `src/utils/fetchUtils.js` + `src/api/errors.js` |
+| `websocket` | `WebSocketService` | connect/disconnect/subscribe/send, STOMP, offline queue | `src/services/socket/` |
+| `cache` | `CacheService` | get/set/invalidate/clear/subscribe | `src/core/queryCache.js` |
+| `store` | `StoreService` | createStore, signal, computed, persist | `src/services/store/zustand.js` + `src/core/Signal.js` + `src/core/createStore.js` |
+| `validation` | `ValidationService` | validate*, registerValidator, schemas, adapter pattern | `src/services/validation/` + `src/utils/validations.js` + `src/api/schemas/` |
+| `pwa` | `OfflineService` | register, requestSync, onOnline, isOnline | `src/services/pwaService.js` |
+| `router` | `RouterService` | navigate, goBack, registerRoute, guards | `src/core/Router.js` + `src/services/hook/shared/navigationService.js` |
+| `logging` | `LoggerService` | debug/info/warn/error, levels, transports | (new) replaces `console.*` |
+| `connectivity` | `ConnectivityService` | isOnline, onChange, check | (new) wraps `navigator.onLine` |
+| `persistence` | `PersistenceService` | localStorage/sessionStorage unified | (new) |
+| `config` | `ConfigService` | env vars, feature flags, defaults | (new) wraps `import.meta.env` |
+| `notification` | `NotificationService` | socket + badge services | `src/services/hook/notification/` + `src/services/hook/navbar/notificationService.js` |
+
+### Design Principles
+
+- **Facade Pattern**: One export per module (`ModuleNameService`)
+- **Dependency Inversion**: Consumers depend on facade, not implementation
+- **Swappable**: Implementation hidden; can swap `fetch` → `axios` → `ky` without consumer changes
+- **Testable**: `createMockModuleNameService()` in every module
+- **JSDoc Types**: IDE support without TypeScript
+- **Zero Legacy**: Delete old code after migration, no shims
+- **Adapter Pattern**: Validation module ready for Zod swap via schema adapters
+
+### Dependency Rules
+
+```text
+Module Facades (cross-cutting)
+    |
+    +-- Can depend on: L0 Core Foundations only (ServiceRegistry, EventBus, BaseView, etc.)
+    |
+    +-- L1 (Global State) can depend on: Module Facades + L0
+    |
+    +-- L2 (Services) can depend on: Module Facades + L1 + L0
+    |
+    +-- L3 (MVP) can depend on: Module Facades (via DI) + L2 + L1 + L0
+    |
+    +-- L5 (App) registers: Module Facades + L2 in bootstrap.js
+```
+
+Forbidden: Module facades importing from L1-L5. They are the foundation for upper layers.
+
+### Migration Status
+
+| Phase | Modules Created | Legacy Deleted |
+|-------|-----------------|----------------|
+| 0 | 9 utils sub-modules + barrel | `src/utils/` |
+| 1 | network, websocket, cache, store | (kept for Phase 4) |
+| 2 | validation | (kept for Phase 4) |
+| 3 | pwa, router, logging, connectivity, persistence, config, notification | (kept for Phase 4) |
+
+**Phase 4**: Delete `src/api/`, `src/services/validation/`, `src/services/pwaService.js`, `src/core/Router.js`, `src/core/ErrorBoundary.js`, `src/core/createStore.js`, `src/core/Signal.js`, `src/core/queryCache.js`, `src/services/socket/`, `src/services/store/`.
+
+---
 
 ## L1 — Global State / Data Access
 
@@ -248,10 +353,12 @@ Allowed direction is strictly downward (higher number may depend on lower
 number; never upward):
 
 ```text
-L5 -> L3c -> { L3a, L3b } -> L2 -> L1 -> L0
+L5 -> L3c -> { L3a, L3b } -> L2 -> L1 -> Module Facades -> L0
 L4 <-> L2 (platform API boundary only)
 ```
 
+- **Module Facades** sit between L1 and L0. L1, L2, L3, L5 may depend on them.
+- Module Facades depend **only** on L0 (ServiceRegistry, EventBus, BaseView, etc.).
 - Views (L3a) must not import Services (L2), Stores (L1 beyond props),
   sibling Views, or `document`.
 - Presenters (L3b) must not touch DOM or import Views/Factories/Router.
@@ -269,23 +376,19 @@ L4 <-> L2 (platform API boundary only)
   loops; heavy work (large STOMP JSON, image compression, search index)
   goes to Web Workers, never the UI thread.
 
-## Mapping to refactoring plan phases (why this order is efficient)
+## Mapping to modularization plan phases (why this order is efficient)
 
-- Phase 1 builds L0 (`BasePresenter`, `ViewPresenterFactory`,
-  `ServiceRegistry`, bootstrap registration). Zero app dependencies,
-  so it can land first with no rework risk.
-- Phases 2-3 build L3a+L3b+L3c per component batch (feed, chat,
-  notification). Each batch depends only on L0; batches are independent
-  and parallelizable.
-- Phase 4 wires L2 -> L3 via DI (factories pull from `ServiceRegistry`).
-  Placed after the pair structure exists, so DI is additive, not restructuring.
-- Real-time/PWA steps build L4 + harden L2 singleton (`StompService`
-  reconnect/backoff/heartbeat, `OfflineQueue.enqueueAndSync`).
-  Presenters consume them via injection, so L4 can land without View churn.
-- Phase 5 wires L5 (routes use factories). Last app wiring step, so
-  navigation never breaks mid-refactor.
-- Phase 6 verifies cross-cutting (presenter unit tests with mocked View +
-  mocked services; View+Presenter integration; lint + full jest suite).
+- **Phase 0** builds Utilities (`src/modules/utils/`) — 9 sub-modules, barrel export. Pure functions, no side effects, no dependencies. Can land first with no rework risk.
+- **Phase 1** builds Infrastructure modules (`network`, `websocket`, `cache`, `store`). Depend only on L0. Replace `src/api/client.js`, `fetchUtils`, `queryCache`, `Signal`, `zustand` with unified facades.
+- **Phase 2** builds Cross-Cutting modules (`validation`). Depend on L0 + L1. Adapter pattern for Zod-ready swapping.
+- **Phase 3** builds Platform + Additional Cross-Cutting modules (`pwa`, `router`, `logging`, `connectivity`, `persistence`, `config`, `notification`). Depend on L0 + L1.
+- **Phase 4** wires L2 -> L3 via DI (factories pull from `ServiceRegistry`), deletes legacy code (`src/api/`, `src/services/validation/`, `src/core/Router.js`, `src/core/ErrorBoundary.js`, `src/services/socket/`, etc.), runs lint.
+
+This order ensures:
+1. Foundation layers (L0 + Module Facades) land first with zero app dependencies
+2. Each module is independently testable and replaceable
+3. Legacy deletion only happens after all consumers migrated to new facades
+4. No backward compatibility shims — direct refactor of all consumers
 
 ## Success criteria traceability
 
