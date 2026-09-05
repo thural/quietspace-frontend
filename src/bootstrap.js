@@ -1,7 +1,7 @@
 import { tokenRefreshService } from './services/hook/auth/tokenRefreshService.js';
 import { getChats } from './services/data/useChatData.js';
 import { getNotifications } from './services/data/useNotificationData.js';
-import useNotification from './services/hook/notification/notificationSocketService.js';
+import { NotificationService } from './modules/notification/index.js';
 import { userStatusSocketService } from './services/hook/chat/userStatusSocketService.js';
 import { useChatSocket } from './services/socket/useChatSocket.js';
 import { StompService } from './services/socket/StompService.js';
@@ -39,7 +39,6 @@ import { getSignedUser } from './api/queries/useUserQueryCache.js';
 import { createProfileSettings } from './services/hook/profile/profileSettingsService.js';
 import { uploadProfilePhoto } from './services/data/useUserData.js';
 import { toggleFollow } from './services/data/useUserData.js';
-import notificationService from './services/hook/navbar/notificationService.js';
 import { useThemeStore, viewStore } from './services/store/zustand.js';
 import { ValidationService } from '@/modules/validation';
 
@@ -55,7 +54,7 @@ const SERVICE_REGISTRY = [
   },
   {
     name: 'notificationSocket',
-    init: () => useNotification(),
+    init: () => NotificationService.createSocketService(),
   },
   {
     name: 'userStatus',
@@ -137,7 +136,7 @@ export function initializeServices() {
   ServiceRegistry.register('profileSettings', createProfileSettings);
   ServiceRegistry.register('uploadProfilePhoto', uploadProfilePhoto);
   ServiceRegistry.register('toggleFollow', toggleFollow);
-  ServiceRegistry.register('notificationService', notificationService);
+  ServiceRegistry.register('notificationService', NotificationService.createBadgeService);
   ServiceRegistry.register('themeStore', useThemeStore);
   ServiceRegistry.register('viewStore', viewStore);
   ServiceRegistry.register('validation', ValidationService);
