@@ -37,6 +37,7 @@ import { uploadProfilePhoto } from './services/data/useUserData.js';
 import { toggleFollow } from './services/data/useUserData.js';
 import notificationService from './services/hook/navbar/notificationService.js';
 import { useThemeStore, viewStore } from './services/store/zustand.js';
+import ValidationService from './services/validation/ValidationService.js';
 
 const SERVICE_REGISTRY = [
   {
@@ -131,6 +132,7 @@ export function initializeServices() {
   ServiceRegistry.register('notificationService', notificationService);
   ServiceRegistry.register('themeStore', useThemeStore);
   ServiceRegistry.register('viewStore', viewStore);
+  ServiceRegistry.register('validation', ValidationService);
 }
 
 /**
