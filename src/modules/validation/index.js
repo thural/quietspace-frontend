@@ -1,190 +1,310 @@
+import { schemas } from './schemas/index.js';
+
 /**
- * Validates that none of the variables are undefined and returns them.
- * @param {object} variables - Object of variables to validate
- * @param {string} [customMessage] - Custom error message
- * @returns {object} The validated variables
- * @throws {Error} If any variable is undefined
+ * @typedef {Object} ValidationResult
+ * @property {boolean} valid - Whether validation passed
+ * @property {string[]} errors - List of error messages
+ * @property {*} value - The validated/transformed value
  */
-export function validateIsNotUndefined(variables, customMessage) {
-    for (const [key, value] of Object.entries(variables)) {
-        if (value === undefined) {
-            throw new Error(`${key} - ${customMessage || 'Value is undefined'}`);
-        }
-    }
-    return variables;
+
+/**
+ * @typedef {Function} Validator
+ * @param {*} value - Value to validate
+ * @param {Object} [options] - Validation options
+ * @returns {ValidationResult}
+ */
+
+/**
+ * @typedef {Object} Schema
+ * @property {string} name - Schema name
+ * @property {Object} rules - Field rules definition
+ */
+
+// Re-export validateIs* functions from rules
+export { validateIsArray, validateIsBoolean, validateIsDate, validateIsFunction, validateIsNotNull, validateIsNotNullish, validateIsNotUndefined, validateIsNumber, validateIsObject, validateIsString, validateIsSymbol } from './rules/index.js';
+
+const validators = new Map();
+
+/**
+ * Creates a validation result
+ * @param {boolean} valid
+ * @param {string[]} errors
+ * @param {*} value
+ * @returns {ValidationResult}
+ */
+function createResult(valid, errors = [], value = undefined) {
+  return { valid, errors, value };
 }
 
 /**
- * Validates that none of the variables are null and returns them.
- * @param {object} variables - Object of variables to validate
- * @param {string} [customMessage] - Custom error message
- * @returns {object} The validated variables
- * @throws {Error} If any variable is null
+ * Registers a custom validator
+ * @param {string} name - Validator name
+ * @param {Validator} fn - Validator function
  */
-export function validateIsNotNull(variables, customMessage) {
-    for (const [key, value] of Object.entries(variables)) {
-        if (value === null) {
-            throw new Error(`${key} - ${customMessage || 'Value is null'}`);
-        }
-    }
-    return variables;
+export function registerValidator(name, fn) {
+  if (typeof fn !== 'function') {
+    throw new TypeError(`Validator "${name}" must be a function`);
+  }
+  validators.set(name, fn);
 }
 
 /**
- * Validates that none of the variables are nullish and returns them.
- * @param {object} variables - Object of variables to validate
- * @param {string} [customMessage] - Custom error message
- * @returns {object} The validated variables
- * @throws {Error} If any variable is nullish
+ * Gets a registered validator by name
+ * @param {string} name
+ * @returns {Validator|undefined}
  */
-export function validateIsNotNullish(variables, customMessage) {
-    for (const [key, value] of Object.entries(variables)) {
-        if (value === null || value === undefined) {
-            throw new Error(`${key} - ${customMessage || 'Value is nullish'}`);
-        }
-    }
-    return variables;
+export function getValidator(name) {
+  return validators.get(name);
 }
 
 /**
- * Validates that all variables are strings and returns them.
- * @param {object} variables - Object of variables to validate
- * @param {string} [customMessage] - Custom error message
- * @returns {object} The validated variables
- * @throws {Error} If any variable is not a string
+ * Validates a value is not undefined
+ * @param {*} value
+ * @param {string} [fieldName='field']
+ * @returns {ValidationResult}
  */
-export function validateIsString(variables, customMessage) {
-    for (const [key, value] of Object.entries(variables)) {
-        if (typeof value !== 'string') {
-            throw new Error(`${key} - ${customMessage || 'Value is not a string'}`);
-        }
-    }
-    return variables;
+export function validateRequired(value, fieldName = 'field') {
+  if (value === undefined) {
+    return createResult(false, [`${fieldName} is required`], value);
+  }
+  return createResult(true, [], value);
 }
 
 /**
- * Validates that all variables are numbers and returns them.
- * @param {object} variables - Object of variables to validate
- * @param {string} [customMessage] - Custom error message
- * @returns {object} The validated variables
- * @throws {Error} If any variable is not a number
+ * Validates a value is not null or undefined
+ * @param {*} value
+ * @param {string} [fieldName='field']
+ * @returns {ValidationResult}
  */
-export function validateIsNumber(variables, customMessage) {
-    for (const [key, value] of Object.entries(variables)) {
-        if (typeof value !== 'number') {
-            throw new Error(`${key} - ${customMessage || 'Value is not a number'}`);
-        }
-    }
-    return variables;
+export function validateNotNullish(value, fieldName = 'field') {
+  if (value === null || value === undefined) {
+    return createResult(false, [`${fieldName} must not be null or undefined`], value);
+  }
+  return createResult(true, [], value);
 }
 
 /**
- * Validates that all variables are booleans and returns them.
- * @param {object} variables - Object of variables to validate
- * @param {string} [customMessage] - Custom error message
- * @returns {object} The validated variables
- * @throws {Error} If any variable is not a boolean
+ * Validates a value is a string
+ * @param {*} value
+ * @param {string} [fieldName='field']
+ * @returns {ValidationResult}
  */
-export function validateIsBoolean(variables, customMessage) {
-    for (const [key, value] of Object.entries(variables)) {
-        if (typeof value !== 'boolean') {
-            throw new Error(`${key} - ${customMessage || 'Value is not a boolean'}`);
-        }
-    }
-    return variables;
+export function validateString(value, fieldName = 'field') {
+  if (typeof value !== 'string') {
+    return createResult(false, [`${fieldName} must be a string`], value);
+  }
+  return createResult(true, [], value);
 }
 
 /**
- * Validates that all variables are objects and returns them.
- * @param {object} variables - Object of variables to validate
- * @param {string} [customMessage] - Custom error message
- * @returns {object} The validated variables
- * @throws {Error} If any variable is not an object
+ * Validates a value is a number
+ * @param {*} value
+ * @param {string} [fieldName='field']
+ * @returns {ValidationResult}
  */
-export function validateIsObject(variables, customMessage) {
-    for (const [key, value] of Object.entries(variables)) {
-        if (typeof value !== 'object' || value === null) {
-            throw new Error(`${key} - ${customMessage || 'Value is not an object'}`);
-        }
-    }
-    return variables;
+export function validateNumber(value, fieldName = 'field') {
+  if (typeof value !== 'number' || isNaN(value)) {
+    return createResult(false, [`${fieldName} must be a number`], value);
+  }
+  return createResult(true, [], value);
 }
 
 /**
- * Validates that all variables are arrays and returns them.
- * @param {object} variables - Object of variables to validate
- * @param {string} [customMessage] - Custom error message
- * @returns {object} The validated variables
- * @throws {Error} If any variable is not an array
+ * Validates a value is an object (not null, not array)
+ * @param {*} value
+ * @param {string} [fieldName='field']
+ * @returns {ValidationResult}
  */
-export function validateIsArray(variables, customMessage) {
-    for (const [key, value] of Object.entries(variables)) {
-        if (!Array.isArray(value)) {
-            throw new Error(`${key} - ${customMessage || 'Value is not an array'}`);
-        }
-    }
-    return variables;
+export function validateObject(value, fieldName = 'field') {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return createResult(false, [`${fieldName} must be an object`], value);
+  }
+  return createResult(true, [], value);
 }
 
 /**
- * Validates that all variables are functions and returns them.
- * @param {object} variables - Object of variables to validate
- * @param {string} [customMessage] - Custom error message
- * @returns {object} The validated variables
- * @throws {Error} If any variable is not a function
+ * Validates a value is an array
+ * @param {*} value
+ * @param {string} [fieldName='field']
+ * @returns {ValidationResult}
  */
-export function validateIsFunction(variables, customMessage) {
-    for (const [key, value] of Object.entries(variables)) {
-        if (typeof value !== 'function') {
-            throw new Error(`${key} - ${customMessage || 'Value is not a function'}`);
-        }
-    }
-    return variables;
+export function validateArray(value, fieldName = 'field') {
+  if (!Array.isArray(value)) {
+    return createResult(false, [`${fieldName} must be an array`], value);
+  }
+  return createResult(true, [], value);
 }
 
 /**
- * Validates that all variables are valid Dates and returns them.
- * @param {object} variables - Object of variables to validate
- * @param {string} [customMessage] - Custom error message
- * @returns {object} The validated variables
- * @throws {Error} If any variable is not a valid Date
+ * Validates a string has minimum length
+ * @param {string} value
+ * @param {number} min
+ * @param {string} [fieldName='field']
+ * @returns {ValidationResult}
  */
-export function validateIsDate(variables, customMessage) {
-    for (const [key, value] of Object.entries(variables)) {
-        if (!(value instanceof Date) || isNaN(value.getTime())) {
-            throw new Error(`${key} - ${customMessage || 'Value is not a valid Date'}`);
-        }
-    }
-    return variables;
+export function validateMinLength(value, min, fieldName = 'field') {
+  const strResult = validateString(value, fieldName);
+  if (!strResult.valid) return strResult;
+
+  if (value.length < min) {
+    return createResult(false, [`${fieldName} must be at least ${min} characters`], value);
+  }
+  return createResult(true, [], value);
 }
 
 /**
- * Validates that all variables are symbols and returns them.
- * @param {object} variables - Object of variables to validate
- * @param {string} [customMessage] - Custom error message
- * @returns {object} The validated variables
- * @throws {Error} If any variable is not a symbol
+ * Validates a string has maximum length
+ * @param {string} value
+ * @param {number} max
+ * @param {string} [fieldName='field']
+ * @returns {ValidationResult}
  */
-export function validateIsSymbol(variables, customMessage) {
-    for (const [key, value] of Object.entries(variables)) {
-        if (typeof value !== 'symbol') {
-            throw new Error(`${key} - ${customMessage || 'Value is not a symbol'}`);
-        }
-    }
-    return variables;
+export function validateMaxLength(value, max, fieldName = 'field') {
+  const strResult = validateString(value, fieldName);
+  if (!strResult.valid) return strResult;
+
+  if (value.length > max) {
+    return createResult(false, [`${fieldName} must be at most ${max} characters`], value);
+  }
+  return createResult(true, [], value);
 }
 
-/** @type {import('./types.js').ValidationUtils} */
-export const ValidationUtils = {
-  validateIsNotUndefined,
-  validateIsNotNull,
-  validateIsNotNullish,
-  validateIsString,
-  validateIsNumber,
-  validateIsBoolean,
-  validateIsObject,
-  validateIsArray,
-  validateIsFunction,
-  validateIsDate,
-  validateIsSymbol,
+/**
+ * Validates a value matches a regex pattern
+ * @param {string} value
+ * @param {RegExp} pattern
+ * @param {string} [fieldName='field']
+ * @returns {ValidationResult}
+ */
+export function validatePattern(value, pattern, fieldName = 'field') {
+  const strResult = validateString(value, fieldName);
+  if (!strResult.valid) return strResult;
+
+  if (!pattern.test(value)) {
+    return createResult(false, [`${fieldName} format is invalid`], value);
+  }
+  return createResult(true, [], value);
+}
+
+/**
+ * Validates a value is one of allowed values
+ * @param {*} value
+ * @param {*[]} allowed
+ * @param {string} [fieldName='field']
+ * @returns {ValidationResult}
+ */
+export function validateEnum(value, allowed, fieldName = 'field') {
+  if (!allowed.includes(value)) {
+    return createResult(
+      false,
+      [`${fieldName} must be one of: ${allowed.join(', ')}`],
+      value
+    );
+  }
+  return createResult(true, [], value);
+}
+
+/**
+ * Runs multiple validators on a value and collects all errors
+ * @param {*} value
+ * @param {Validator[]} validatorFns
+ * @returns {ValidationResult}
+ */
+export function validateAll(value, validatorFns) {
+  const allErrors = [];
+  let lastValue = value;
+
+  for (const fn of validatorFns) {
+    const result = fn(lastValue);
+    if (!result.valid) {
+      allErrors.push(...result.errors);
+    }
+    lastValue = result.value;
+  }
+
+  return createResult(allErrors.length === 0, allErrors, lastValue);
+}
+
+/**
+ * Validates multiple fields at once
+ * @param {Object} fields - { fieldName: { value, validators[] } }
+ * @returns {{ valid: boolean, errors: Object<string, string[]>, values: Object<string, *> }}
+ */
+export function validateFields(fields) {
+  const errors = {};
+  const values = {};
+  let valid = true;
+
+  for (const [fieldName, { value, validators: fns }] of Object.entries(fields)) {
+    const result = validateAll(value, fns);
+    values[fieldName] = result.value;
+    if (!result.valid) {
+      valid = false;
+      errors[fieldName] = result.errors;
+    }
+  }
+
+  return { valid, errors, values };
+}
+
+/**
+ * Creates a composite validator from multiple named validators
+ * @param {Object} schema - { fieldName: Validator[] }
+ * @returns {Validator}
+ */
+export function createSchemaValidator(schema) {
+  return (data) => {
+    const fields = {};
+    for (const [fieldName, fns] of Object.entries(schema)) {
+      fields[fieldName] = { value: data?.[fieldName], validators: fns };
+    }
+    return validateFields(fields);
+  };
+}
+
+/**
+ * Main ValidationService facade.
+ * Provides both custom rule-based validation and schema-based validation.
+ * The adapter pattern allows swapping between 'custom' rules and 'zod' schemas.
+ */
+export const ValidationService = {
+  registerValidator,
+  getValidator,
+  validateRequired,
+  validateNotNullish,
+  validateString,
+  validateNumber,
+  validateObject,
+  validateArray,
+  validateMinLength,
+  validateMaxLength,
+  validatePattern,
+  validateEnum,
+  validateAll,
+  validateFields,
+  createSchemaValidator,
+
+  /**
+   * Validate data using a named schema.
+   * @param {string} schemaName - Name of the schema to use
+   * @param {Object} data - Data to validate
+   * @returns {ValidationResult}
+   */
+  validateSchema(schemaName, data) {
+    const schema = schemas[schemaName];
+    if (!schema) {
+      return { valid: false, errors: [`Schema "${schemaName}" not found`] };
+    }
+    return schema(data);
+  },
+
+  /**
+   * Get all available schema names.
+   * @returns {string[]}
+   */
+  getSchemas() {
+    return Object.keys(schemas);
+  },
 };
+
+export default ValidationService;

@@ -1,4 +1,4 @@
-import { ComputedValue } from '../types.js';
+import { ComputedValue } from './types.js';
 
 /**
  * Create a computed (derived) value.

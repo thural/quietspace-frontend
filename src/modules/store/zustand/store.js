@@ -1,4 +1,4 @@
-import { Store } from '../index.js';
+import { Store } from '../types.js';
 
 /**
  * Zustand-inspired store wrapper.

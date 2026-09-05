@@ -1,4 +1,4 @@
-import { Signal } from './types.js';
+import { Signal, ComputedValue } from '../types.js';
 
 /**
  * Create a reactive signal.

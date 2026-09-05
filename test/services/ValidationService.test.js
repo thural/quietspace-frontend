@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from '@jest/globals';
 
-const ValidationServiceModule = await import('@/services/validation/ValidationService.js');
+const ValidationServiceModule = await import('@/modules/validation');
 const {
   validateRequired,
   validateNotNullish,

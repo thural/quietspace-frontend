@@ -41,7 +41,7 @@ import { uploadProfilePhoto } from './services/data/useUserData.js';
 import { toggleFollow } from './services/data/useUserData.js';
 import notificationService from './services/hook/navbar/notificationService.js';
 import { useThemeStore, viewStore } from './services/store/zustand.js';
-import ValidationService from './services/validation/ValidationService.js';
+import { ValidationService } from '@/modules/validation';
 
 const SERVICE_REGISTRY = [
   {

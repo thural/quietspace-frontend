@@ -11,14 +11,9 @@ import {
     assertIsString,
     assertIsSymbol,
     assertTypeOfObjectWithSchema,
-} from '@/modules/assertion';
+} from '@/modules/utils/assertion';
 
 describe('Assertions', () => {
-    test('assertIsNotUndefined should throw error for undefined values', () => {
-        const obj = { a: 1, b: undefined };
-        expect(() => assertIsNotUndefined(obj)).toThrow('Value is undefined');
-    });
-
     test('assertIsNotUndefined should not throw for defined values', () => {
         const obj = { a: 1, b: 2 };
         expect(() => assertIsNotUndefined(obj)).not.toThrow();

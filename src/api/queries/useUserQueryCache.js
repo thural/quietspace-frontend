@@ -1,7 +1,5 @@
-import { ValidationUtils } from "@/modules/validation";
+import { validateIsNotUndefined } from "@/modules/validation";
 import {getQueryData} from "@/core/queryCache";
-
-const { validateIsNotUndefined } = ValidationUtils;
 
 
 export const getSignedUser = () => {

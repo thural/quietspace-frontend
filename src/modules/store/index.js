@@ -1,6 +1,4 @@
-import { Store } from './zustand/store.js';
-import { Signal } from './signals/signal.js';
-import { ComputedValue } from './computed.js';
+import { Store, Signal, ComputedValue } from './types.js';
 
 /**
  * @typedef {Object} StoreService

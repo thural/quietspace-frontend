@@ -41,3 +41,23 @@ export const AssertionUtils = {
 };
 
 export default AssertionUtils;
+
+// Also export individual functions for named imports
+export { 
+  assertAllConditions, 
+  assertCondition, 
+  assertTypeOfObject, 
+  assertTypeOfObjectWithSchema,
+  assertIsNotUndefined,
+  assertIsString,
+  assertIsNumber,
+  assertIsNotNull,
+  assertIsNotNullish,
+  assertIsBoolean,
+  assertIsObject,
+  assertIsArray,
+  assertIsFunction,
+  assertIsDate,
+  assertIsSymbol,
+} from './assert.js';
+export { invariant, unreachable } from './invariants.js';

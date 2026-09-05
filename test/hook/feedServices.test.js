@@ -120,7 +120,10 @@ jest.unstable_mockModule('@/api/queries/usePostQueryCache', () => ({
   deletePostCache: jest.fn(),
 }));
 
-jest.unstable_mockModule('@/modules/assertion', () => ({
+jest.unstable_mockModule('@/modules/utils/assertion', () => ({
+  AssertionUtils: {
+    assertIsNotUndefined: jest.fn(),
+  },
   assertIsNotUndefined: jest.fn(),
 }));
 
