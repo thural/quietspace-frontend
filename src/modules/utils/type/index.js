@@ -23,3 +23,11 @@ export { toString, toNumber, toBoolean } from './coercion.js';
 export { isPlainObject, hasKeys, isEmpty } from './shapes.js';
 
 export default TypeUtils;
+
+/**
+ * Register TypeUtils with the ServiceRegistry.
+ * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
+ */
+export function registerTypeUtils(registry) {
+  registry.register('typeUtils', TypeUtils);
+}

@@ -25,3 +25,11 @@ const StringUtils = {
 export { StringUtils, extractId, parseCount, toUpperFirstChar, processRecentText, getFirstThreeWords, formatFileSize, truncate, truncateWords, slugify, generateId, escapeHtml, unescapeHtml, FileSizeUnit };
 
 export default StringUtils;
+
+/**
+ * Register StringUtils with the ServiceRegistry.
+ * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
+ */
+export function registerStringUtils(registry) {
+  registry.register('stringUtils', StringUtils);
+}

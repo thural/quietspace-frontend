@@ -1,4 +1,5 @@
 import { CacheError } from './types.js';
+import { createMockCacheService } from './mock.js';
 
 /**
  * @typedef {Object} CacheService
@@ -78,23 +79,6 @@ export function subscribe(callback) {
 }
 
 /**
- * Creates a mock CacheService for testing.
- * @param {Object} overrides - Mock function overrides
- * @returns {CacheService} Mock cache service
- */
-export function createMockCacheService(overrides = {}) {
-  return {
-    get: vi.fn(),
-    set: vi.fn(),
-    invalidate: vi.fn(),
-    invalidatePattern: vi.fn(),
-    clear: vi.fn(),
-    subscribe: vi.fn().mockReturnValue(vi.fn()),
-    ...overrides,
-  };
-}
-
-/**
  * Main CacheService facade export.
  * @type {CacheService}
  */
@@ -107,3 +91,13 @@ export const CacheService = {
   subscribe,
   createMock: createMockCacheService,
 };
+
+export default CacheService;
+
+/**
+ * Register CacheService with the ServiceRegistry.
+ * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
+ */
+export function registerCacheService(registry) {
+  registry.register('cache', CacheService);
+}

@@ -32,3 +32,11 @@ export const OfflineService = {
 };
 
 export default OfflineService;
+
+/**
+ * Register OfflineService with the ServiceRegistry.
+ * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
+ */
+export function registerPWAService(registry) {
+  registry.register('pwa', OfflineService);
+}

@@ -14,3 +14,11 @@ export const NotificationService = {
 };
 
 export default NotificationService;
+
+/**
+ * Register NotificationService with the ServiceRegistry.
+ * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
+ */
+export function registerNotificationService(registry) {
+  registry.register('notification', NotificationService);
+}

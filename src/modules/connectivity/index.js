@@ -51,3 +51,11 @@ export const ConnectivityService = {
 };
 
 export default ConnectivityService;
+
+/**
+ * Register ConnectivityService with the ServiceRegistry.
+ * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
+ */
+export function registerConnectivityService(registry) {
+  registry.register('connectivity', ConnectivityService);
+}

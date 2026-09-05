@@ -14,3 +14,11 @@ export const RouterService = {
 };
 
 export default RouterService;
+
+/**
+ * Register RouterService with the ServiceRegistry.
+ * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
+ */
+export function registerRouterService(registry) {
+  registry.register('router', RouterService);
+}

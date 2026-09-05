@@ -60,3 +60,11 @@ export const PersistenceService = {
 };
 
 export default PersistenceService;
+
+/**
+ * Register PersistenceService with the ServiceRegistry.
+ * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
+ */
+export function registerPersistenceService(registry) {
+  registry.register('persistence', PersistenceService);
+}

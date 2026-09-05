@@ -19,3 +19,11 @@ export { groupByType, sortByDate, filterByCategory } from './group.js';
 export { pickNotificationFilter } from './filter.js';
 
 export default NotificationUtils;
+
+/**
+ * Register NotificationUtils with the ServiceRegistry.
+ * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
+ */
+export function registerNotificationUtils(registry) {
+  registry.register('notificationUtils', NotificationUtils);
+}

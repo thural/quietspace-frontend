@@ -34,3 +34,11 @@ export const ConfigService = {
 };
 
 export default ConfigService;
+
+/**
+ * Register ConfigService with the ServiceRegistry.
+ * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
+ */
+export function registerConfigService(registry) {
+  registry.register('config', ConfigService);
+}

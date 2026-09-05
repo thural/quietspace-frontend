@@ -19,3 +19,11 @@ export { pfpSourceLinkBeam, pfpSourceLinkBeamMarble, pfpSourceLinkEmoji, generat
 export { uuid, generateId, generatePfpUrls } from './id.js';
 
 export default RandomUtils;
+
+/**
+ * Register RandomUtils with the ServiceRegistry.
+ * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
+ */
+export function registerRandomUtils(registry) {
+  registry.register('randomUtils', RandomUtils);
+}

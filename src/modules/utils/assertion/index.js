@@ -61,3 +61,11 @@ export {
   assertIsSymbol,
 } from './assert.js';
 export { invariant, unreachable } from './invariants.js';
+
+/**
+ * Register AssertionUtils with the ServiceRegistry.
+ * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
+ */
+export function registerAssertionUtils(registry) {
+  registry.register('assertionUtils', AssertionUtils);
+}

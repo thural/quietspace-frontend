@@ -308,3 +308,11 @@ export const ValidationService = {
 };
 
 export default ValidationService;
+
+/**
+ * Register ValidationService with the ServiceRegistry.
+ * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
+ */
+export function registerValidationService(registry) {
+  registry.register('validation', ValidationService);
+}

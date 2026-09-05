@@ -1,4 +1,5 @@
 import { WebSocketError } from './types.js';
+import { createMockWebSocketService } from './mock.js';
 
 /**
  * @typedef {Object} WebSocketService
@@ -39,12 +40,15 @@ export const WebSocketService = {
     callback(true); // Simulate initial connection
   },
 
-  createMock: (overrides = {}) => ({
-    connect: vi.fn().mockResolvedValue(undefined),
-    disconnect: vi.fn(),
-    subscribe: vi.fn().mockReturnValue(vi.fn()),
-    send: vi.fn(),
-    onConnectionChange: vi.fn(),
-    ...overrides,
-  }),
+  createMock: createMockWebSocketService,
 };
+
+export default WebSocketService;
+
+/**
+ * Register WebSocketService with the ServiceRegistry.
+ * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
+ */
+export function registerWebSocketService(registry) {
+  registry.register('websocket', WebSocketService);
+}

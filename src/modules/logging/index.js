@@ -61,3 +61,11 @@ function createLogger(context = {}) {
 export const LoggerService = createLogger();
 
 export default LoggerService;
+
+/**
+ * Register LoggerService with the ServiceRegistry.
+ * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
+ */
+export function registerLoggerService(registry) {
+  registry.register('logger', LoggerService);
+}

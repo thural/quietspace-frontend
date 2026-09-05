@@ -1,4 +1,5 @@
 import { Store, Signal, ComputedValue } from './types.js';
+import { createMockStoreService } from './mock.js';
 
 /**
  * @typedef {Object} StoreService
@@ -62,11 +63,15 @@ export const StoreService = {
   signal,
   computed,
   persist,
-  createMock: (overrides = {}) => ({
-    createStore: vi.fn(() => new Store()),
-    signal: vi.fn(() => new Signal()),
-    computed: vi.fn(() => new ComputedValue(() => ({}))),
-    persist: vi.fn(),
-    ...overrides,
-  }),
+  createMock: createMockStoreService,
 };
+
+export default StoreService;
+
+/**
+ * Register StoreService with the ServiceRegistry.
+ * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
+ */
+export function registerStoreService(registry) {
+  registry.register('store', StoreService);
+}

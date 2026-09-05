@@ -22,3 +22,11 @@ const DateUtils = {
 export { DateUtils };
 
 export default DateUtils;
+
+/**
+ * Register DateUtils with the ServiceRegistry.
+ * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
+ */
+export function registerDateUtils(registry) {
+  registry.register('dateUtils', DateUtils);
+}

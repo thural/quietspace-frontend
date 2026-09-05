@@ -31,3 +31,11 @@ export {
 } from './flags.js';
 
 export default EnumUtils;
+
+/**
+ * Register EnumUtils with the ServiceRegistry.
+ * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
+ */
+export function registerEnumUtils(registry) {
+  registry.register('enumUtils', EnumUtils);
+}

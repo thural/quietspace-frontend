@@ -29,3 +29,11 @@ export const DataUtils = {
 };
 
 export default DataUtils;
+
+/**
+ * Register DataUtils with the ServiceRegistry.
+ * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
+ */
+export function registerDataUtils(registry) {
+  registry.register('dataUtils', DataUtils);
+}

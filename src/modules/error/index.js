@@ -24,3 +24,11 @@ export const ErrorService = {
 };
 
 export default ErrorService;
+
+/**
+ * Register ErrorService with the ServiceRegistry.
+ * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
+ */
+export function registerErrorService(registry) {
+  registry.register('error', ErrorService);
+}

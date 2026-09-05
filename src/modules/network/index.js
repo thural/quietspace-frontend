@@ -1,6 +1,7 @@
 import { NetworkError, ApiError, TimeoutError } from './types.js';
 import apiClient from './client.js';
 import { addRequestInterceptor, addResponseInterceptor, removeInterceptor } from './interceptors.js';
+import { createMockNetworkService } from './mock.js';
 
 /**
  * @typedef {Object} RequestOptions
@@ -117,26 +118,6 @@ export function setAuthToken(token) {
 }
 
 /**
- * Creates a mock NetworkService for testing.
- * @param {Object} overrides - Mock function overrides
- * @returns {NetworkService} Mock network service
- */
-export function createMockNetworkService(overrides = {}) {
-  return {
-    get: vi.fn().mockResolvedValue({ success: true, data: {} }),
-    post: vi.fn().mockResolvedValue({ success: true, data: {} }),
-    put: vi.fn().mockResolvedValue({ success: true, data: {} }),
-    patch: vi.fn().mockResolvedValue({ success: true, data: {} }),
-    delete: vi.fn().mockResolvedValue({ success: true, data: {} }),
-    setAuthToken: vi.fn(),
-    addRequestInterceptor: vi.fn().mockReturnValue(1),
-    addResponseInterceptor: vi.fn().mockReturnValue(1),
-    removeInterceptor: vi.fn(),
-    ...overrides,
-  };
-}
-
-/**
  * Main NetworkService facade export.
  * @type {NetworkService}
  */
@@ -152,3 +133,13 @@ export const NetworkService = {
   removeInterceptor,
   createMock: createMockNetworkService,
 };
+
+export default NetworkService;
+
+/**
+ * Register NetworkService with the ServiceRegistry.
+ * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
+ */
+export function registerNetworkService(registry) {
+  registry.register('network', NetworkService);
+}

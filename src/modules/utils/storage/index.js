@@ -20,3 +20,11 @@ export const StorageUtils = {
 };
 
 export default StorageUtils;
+
+/**
+ * Register StorageUtils with the ServiceRegistry.
+ * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
+ */
+export function registerStorageUtils(registry) {
+  registry.register('storageUtils', StorageUtils);
+}
