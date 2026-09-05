@@ -212,7 +212,7 @@ describe('OfflineQueue', () => {
 
       const result = await OfflineQueue.flush(() => Promise.resolve());
 
-      expect(result).toEqual({ sent: 0, failed: 0 });
+      expect(result).toEqual({ sent: 0, failed: 0, conflicts: 0 });
     });
 
     it('executes pending mutations via executor', async () => {
@@ -232,7 +232,7 @@ describe('OfflineQueue', () => {
       const result = await OfflineQueue.flush(executor);
 
       expect(executor).toHaveBeenCalledWith(expect.objectContaining({ destination: '/d', body: {} }));
-      expect(result).toEqual({ sent: 1, failed: 0 });
+      expect(result).toEqual({ sent: 1, failed: 0, conflicts: 0 });
     });
 
     it('counts failures when executor rejects', async () => {
@@ -256,7 +256,7 @@ describe('OfflineQueue', () => {
 
       const result = await OfflineQueue.flush(executor);
 
-      expect(result).toEqual({ sent: 0, failed: 1 });
+      expect(result).toEqual({ sent: 0, failed: 1, conflicts: 0 });
     });
   });
 
