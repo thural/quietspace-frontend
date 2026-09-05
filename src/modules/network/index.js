@@ -25,7 +25,8 @@ import { createMockNetworkService } from './mock.js';
  */
 
 /**
- * Wraps an axios-like request with error handling.
+ * Performs an HTTP request through the axios client.
+ * Response interceptor unwraps `response.data`; errors arrive as ApiError.
  * @param {string} endpoint - API endpoint
  * @param {RequestOptions} [options] - Request options
  * @returns {Promise<any>} Response data
@@ -33,26 +34,12 @@ import { createMockNetworkService } from './mock.js';
 async function request(endpoint, options = {}) {
   const { method = 'GET', body, headers } = options;
 
-  const config = {
+  return apiClient.request({
+    url: endpoint,
     method,
-    headers: {
-      'Content-Type': 'application/json',
-      ...headers,
-    },
-    ...(body && { body: JSON.stringify(body) }),
-  };
-
-  try {
-    const response = await apiClient.requestInterceptor(config);
-    // In a real implementation, this would make the actual fetch/axios call
-    // For now, we simulate the structure
-    return { success: true, data: {} };
-  } catch (error) {
-    if (error instanceof ApiError) {
-      throw error;
-    }
-    throw new ApiError(error.message || 'Request failed', error.status || 0);
-  }
+    headers,
+    ...(body !== undefined ? { data: body } : {}),
+  });
 }
 
 /**
@@ -109,12 +96,15 @@ export function del(endpoint, options) {
 }
 
 /**
- * Set auth token for requests.
- * @param {string} token - The auth token
+ * Set auth token for requests (persisted so the request interceptor picks it up).
+ * @param {string|null} token - The auth token, or null to clear it
  */
 export function setAuthToken(token) {
-  // Token will be included in request headers by the interceptor
-  // This function is a placeholder for the DI container to call
+  if (token) {
+    localStorage.setItem('token', token);
+  } else {
+    localStorage.removeItem('token');
+  }
 }
 
 /**
