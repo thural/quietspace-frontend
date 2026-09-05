@@ -6,15 +6,15 @@ import {
   skipWaiting,
   onUpdateAvailable,
   getRegistration,
-  isBackgroundSyncSupported,
-  requestBackgroundSync,
-  onSWMessage,
-} from '@/services/pwaService.js';
+} from './sw-registration.js';
+import { requestBackgroundSync, isBackgroundSyncSupported } from './background-sync.js';
+import { onSWMessage } from './background-sync.js';
 import { createMockOfflineService } from './mock.js';
 
 /**
  * OfflineService facade.
- * Wraps pwaService.js with a stable interface for PWA/offline functionality.
+ * Provides PWA/offline functionality including service worker registration,
+ * background sync, and push notifications.
  * @type {import('./types.js').OfflineService}
  */
 export const OfflineService = {
