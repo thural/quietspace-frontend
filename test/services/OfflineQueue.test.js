@@ -277,4 +277,148 @@ describe('OfflineQueue', () => {
       expect(mockStore.clear).toHaveBeenCalled();
     });
   });
+
+  describe('conflict resolution', () => {
+    it('hasConflict detects newer server timestamp', () => {
+      const entry = { idempotentKey: 'post:123', clientTimestamp: 1000 };
+      const serverState = { 'post:123': { timestamp: 2000 } };
+
+      const result = OfflineQueue._hasConflict(entry, serverState);
+
+      expect(result).toBe(true);
+    });
+
+    it('hasConflict returns false when no conflict', () => {
+      const entry = { idempotentKey: 'post:123', clientTimestamp: 2000 };
+      const serverState = { 'post:123': { timestamp: 1000 } };
+
+      const result = OfflineQueue._hasConflict(entry, serverState);
+
+      expect(result).toBe(false);
+    });
+
+    it('hasConflict returns false when no server state', () => {
+      const entry = { idempotentKey: 'post:123', clientTimestamp: 1000 };
+
+      const result = OfflineQueue._hasConflict(entry, null);
+
+      expect(result).toBe(false);
+    });
+
+    it('resolveConflict returns false for serverTimestamp strategy', () => {
+      const entry = { idempotentKey: 'post:123', clientTimestamp: 1000, conflictStrategy: 'serverTimestamp' };
+      const serverState = { 'post:123': { timestamp: 2000 } };
+
+      const result = OfflineQueue._resolveConflict(entry, serverState);
+
+      expect(result).toBe(false);
+    });
+
+    it('resolveConflict returns true for clientOverride strategy', () => {
+      const entry = { idempotentKey: 'post:123', clientTimestamp: 1000, conflictStrategy: 'clientOverride' };
+      const serverState = { 'post:123': { timestamp: 2000 } };
+
+      const result = OfflineQueue._resolveConflict(entry, serverState);
+
+      expect(result).toBe(true);
+    });
+
+    it('resolveConflict uses lastWrite strategy correctly', () => {
+      const entry = { idempotentKey: 'post:123', clientTimestamp: 2000, conflictStrategy: 'lastWrite' };
+      const serverState = { 'post:123': { timestamp: 1000 } };
+
+      const result = OfflineQueue._resolveConflict(entry, serverState);
+
+      expect(result).toBe(true);
+    });
+
+    it('resolveConflict drops when server is newer with lastWrite', () => {
+      const entry = { idempotentKey: 'post:123', clientTimestamp: 1000, conflictStrategy: 'lastWrite' };
+      const serverState = { 'post:123': { timestamp: 2000 } };
+
+      const result = OfflineQueue._resolveConflict(entry, serverState);
+
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('enqueue with idempotent markers', () => {
+    beforeEach(() => {
+      OfflineQueue._db = mockDb;
+    });
+
+    it('adds idempotent markers to entry', async () => {
+      let addedEntry = null;
+      mockStore.add.mockImplementation((entry) => {
+        addedEntry = entry;
+        const request = { onsuccess: null, onerror: null, result: 1 };
+        setTimeout(() => request.onsuccess?.(), 0);
+        return request;
+      });
+
+      await OfflineQueue.enqueue({
+        type: 'post',
+        key: 'post:123',
+        destination: '/api/posts',
+        body: { content: 'test' },
+        mutationType: 'update',
+      });
+
+      expect(addedEntry.mutationId).toBeDefined();
+      expect(addedEntry.idempotentKey).toBe('post:post:123');
+      expect(addedEntry.mutationType).toBe('update');
+      expect(addedEntry.clientTimestamp).toBeDefined();
+      expect(addedEntry.conflictStrategy).toBe('serverTimestamp');
+    });
+
+    it('defaults mutationType to update', async () => {
+      let addedEntry = null;
+      mockStore.add.mockImplementation((entry) => {
+        addedEntry = entry;
+        const request = { onsuccess: null, onerror: null, result: 1 };
+        setTimeout(() => request.onsuccess?.(), 0);
+        return request;
+      });
+
+      await OfflineQueue.enqueue({
+        type: 'post',
+        key: 'post:123',
+        destination: '/api/posts',
+        body: { content: 'test' },
+      });
+
+      expect(addedEntry.mutationType).toBe('update');
+    });
+  });
+
+  describe('deduplicate', () => {
+    beforeEach(() => {
+      OfflineQueue._db = mockDb;
+    });
+
+    it('removes duplicate entries keeping most recent', async () => {
+      const entries = [
+        { id: 1, idempotentKey: 'post:123', timestamp: 1000, status: 'pending' },
+        { id: 2, idempotentKey: 'post:123', timestamp: 2000, status: 'pending' },
+        { id: 3, idempotentKey: 'post:456', timestamp: 1500, status: 'pending' },
+      ];
+
+      mockIndex.getAll.mockImplementation(() => {
+        const request = { onsuccess: null, onerror: null, result: entries };
+        setTimeout(() => request.onsuccess?.(), 0);
+        return request;
+      });
+
+      mockStore.delete.mockImplementation(() => {
+        const request = { onsuccess: null, onerror: null };
+        setTimeout(() => request.onsuccess?.(), 0);
+        return request;
+      });
+
+      const removed = await OfflineQueue.deduplicate();
+
+      expect(removed).toBe(1);
+      expect(mockStore.delete).toHaveBeenCalledWith(1); // Older duplicate removed
+    });
+  });
 });
