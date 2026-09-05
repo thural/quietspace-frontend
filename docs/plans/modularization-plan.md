@@ -859,17 +859,17 @@ export function createMockModuleNameService(overrides = {}) { ... }
 | 0 | ✅ Done (commit `0e626f14`) | 1171 tests pass; `src/utils/` deleted |
 | 1 | ✅ Done (commit `da815523`) | 1171 tests pass; `src/modules/{network,websocket,cache,store}` created |
 | 2 | ✅ Done (commit `4251718a` + `b8695f86`) | 1171 tests pass; `src/modules/validation/` with full API |
-| 3 | ⬜ Not started | `src/modules/{pwa,router,logging,connectivity,persistence,config,notification}` |
+| 3 | ✅ Done (commits `83677985`..`7e4d8c2c`) | 1171 tests pass; 7 new modules created |
 | 4 | ⬜ Not started | Delete legacy; `npm run lint` clean |
 
-### Phase 3 Modules (Not Started)
-- [ ] `src/modules/pwa/` — OfflineService facade (from `src/services/pwaService.js`)
-- [ ] `src/modules/router/` — RouterService facade (from `src/core/Router.js`)
-- [ ] `src/modules/logging/` — LoggerService facade
-- [ ] `src/modules/connectivity/` — ConnectivityService facade
-- [ ] `src/modules/persistence/` — PersistenceService facade (from `src/utils/storageUtils.js`)
-- [ ] `src/modules/config/` — ConfigService facade
-- [ ] `src/modules/notification/` — NotificationService facade
+### Phase 3 Modules (All Done)
+- [x] `src/modules/pwa/` — OfflineService facade (from `src/services/pwaService.js`)
+- [x] `src/modules/router/` — RouterService facade (from `src/core/Router.js`)
+- [x] `src/modules/logging/` — LoggerService facade
+- [x] `src/modules/connectivity/` — ConnectivityService facade
+- [x] `src/modules/persistence/` — PersistenceService facade
+- [x] `src/modules/config/` — ConfigService facade
+- [x] `src/modules/notification/` — NotificationService facade
 
 ### Phase 4 Cleanup (Not Started)
 - [ ] Delete `src/api/client.js`, `src/api/errors.js`
@@ -877,7 +877,7 @@ export function createMockModuleNameService(overrides = {}) { ... }
 - [ ] Delete `src/services/errorService.js`
 - [ ] Delete `src/core/Router.js`, `src/core/ErrorBoundary.js`, `src/core/createStore.js`, `src/core/Signal.js`, `src/core/queryCache.js`, `src/core/mergeDeep.js`, `src/core/escapeHtml.js`
 - [ ] Delete `src/services/socket/`, `src/services/store/`, `src/services/pwaService.js`
-- [ ] Delete temporary modules: `src/modules/auth/`, `src/modules/error/`, `src/modules/fetch/`, `src/modules/result/`, `src/modules/stomp/`
+- [ ] Keep `src/modules/{auth,fetch,result,stomp}` as permanent utility modules (actively used)
 - [ ] Update all test mocks to use final module facades
 - [ ] `npm run lint` clean
 
@@ -967,34 +967,34 @@ NODE_OPTIONS=--experimental-vm-modules npx jest --no-coverage
 
 ## Next Steps
 
-1. **Phase 3** — Create PWA/Offline, Router, Logging, Connectivity, Persistence, Config, Notification modules
-2. **Phase 4** — Delete legacy directories, clean up temporary modules, lint pass
+1. ~~**Phase 3**~~ ✅ — Create PWA/Offline, Router, Logging, Connectivity, Persistence, Config, Notification modules
+2. **Phase 4** — Delete legacy directories, lint pass
 
 ---
 
 ## Post-Implementation Cleanup (TODO)
 
-The following temporary workaround code was created during Phase 0 to unblock tests and should be **removed after the full plan implementation is complete** (after Phase 4):
+### Legacy Code to Delete (Phase 4)
+- `src/api/client.js`, `src/api/errors.js` — replaced by `src/modules/network/`
+- `src/services/validation/ValidationService.js` — replaced by `src/modules/validation/`
+- `src/services/errorService.js` — replaced by `src/modules/error/`
+- `src/core/Router.js` — replaced by `src/modules/router/`
+- `src/core/ErrorBoundary.js` — replaced by `src/modules/error/`
+- `src/services/pwaService.js` — replaced by `src/modules/pwa/`
+- `src/services/hook/notification/notificationSocketService.js` — replaced by `src/modules/notification/`
+- `src/services/hook/navbar/notificationService.js` — replaced by `src/modules/notification/`
+- `src/services/hook/shared/navigationService.js` — replaced by `src/modules/router/`
 
-### Temporary Modules to Remove
-- ~~`src/modules/validation/`~~ — ✅ Replaced by full `ValidationService` module in Phase 2
-- `src/modules/auth/index.js` - Created as minimal workaround; will be replaced by full `AuthService` module in Phase 2
-- `src/modules/auth/store.js` - Created as minimal workaround; will be merged into `AuthService` in Phase 2
-- `src/modules/result/` - Created as minimal workaround; will be merged into appropriate module or removed
-- `src/modules/fetch/` - Created as minimal workaround; will be merged into `NetworkService` in Phase 1
-- ~~`src/modules/assertion/`~~ — ✅ Deleted; duplicate of `src/modules/utils/assertion/`
-
-### Test Mock Updates to Clean Up
-- Update all test files that mock `@/modules/validation`, `@/modules/auth`, `@/modules/result`, `@/modules/fetch`, `@/modules/assertion` to use the final module facades
-- Remove any duplicate mock implementations in test files that mirror the temporary modules
-
-### ESLint Config
-- Remove `src/modules/utils/**/mock.js` from ignores in `eslint.config.js` once mocks are moved to test/ or properly configured with jest globals
+### Modules to Keep (Permanent)
+- `src/modules/auth/` — utility functions used by auth services
+- `src/modules/fetch/` — pagination helpers used by data services
+- `src/modules/result/` — result utilities used by auth services
+- `src/modules/stomp/` — STOMP client utilities used by StompService
 
 ### Verification
 After Phase 4 completion:
-- [x] All temporary modules deleted
-- [ ] All test mocks updated to use final module facades
+- [x] All module facades created
+- [ ] Legacy code deleted
 - [ ] ESLint config cleaned up
 - [x] Full test suite passes (1171 tests)
 - [ ] Lint passes with no warnings from new modules
