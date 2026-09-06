@@ -3,7 +3,7 @@ import { jest } from '@jest/globals';
 let initializeServices, destroyServices, registerService;
 
 beforeAll(async () => {
-    jest.unstable_mockModule('@/services/socket/StompService.js', () => ({
+    jest.unstable_mockModule('@/modules/websocket/stomp.js', () => ({
         StompService: {
             connect: jest.fn(),
             destroy: jest.fn(),

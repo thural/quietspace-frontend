@@ -64,7 +64,7 @@ jest.unstable_mockModule('@/services/data/useNotificationData', () => ({
   getNotifications: jest.fn(() => ({ pages: [{ content: [{ isSeen: false }, { isSeen: true }] }] })),
 }));
 
-jest.unstable_mockModule('@/services/socket/StompService.js', () => ({
+jest.unstable_mockModule('@/modules/websocket/stomp.js', () => ({
   StompService: {
     isConnected: true,
     subscribe: jest.fn(),
