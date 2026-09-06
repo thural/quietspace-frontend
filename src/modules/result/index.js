@@ -1,4 +1,4 @@
-import { normalizeError } from '../auth';
+import { normalizeError } from '@/core/normalizeError';
 import { createMockResultUtils } from './mock.js';
 
 /**

@@ -1,11 +1,5 @@
-/**
- * Normalizes an unknown error into an Error instance.
- * @param {*} error - The error to normalize
- * @returns {Error} The normalized Error instance
- */
-export const normalizeError = (error) => {
-    return error instanceof Error ? error : new Error(String(error));
-};
+import { normalizeError } from '@/core/normalizeError';
+export { normalizeError };
 
 /**
  * Validates that a refresh token exists and returns it.
