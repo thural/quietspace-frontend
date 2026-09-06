@@ -1,4 +1,4 @@
-import { useAuthStore } from '@/modules/store/stores.js';
+import { useAuthStore } from '@/modules/store';
 import { createSignout } from './hooks/useSignout.js';
 import LoaderStyled from '@/components/shared/LoaderStyled.js';
 import Typography from '@/components/shared/Typography.js';

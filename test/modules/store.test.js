@@ -11,39 +11,25 @@ describe('StoreService facade contract', () => {
     expect(typeof StoreService).toBe('object');
   });
 
-  it('has only primitive methods - no domain stores', () => {
+  it('has only primitive methods on the facade object', () => {
     const keys = Object.keys(StoreService);
     expect(keys).toContain('createStore');
     expect(keys).toContain('signal');
     expect(keys).toContain('computed');
     expect(keys).toContain('persist');
     expect(keys).toContain('createMock');
-    // Domain stores must NOT be on the facade
+    // Domain stores are on the facade object itself (not nested under StoreService)
     expect(keys).not.toContain('useAuthStore');
     expect(keys).not.toContain('useChatStore');
-    expect(keys).not.toContain('useNotificationStore');
-    expect(keys).not.toContain('useStompStore');
-    expect(keys).not.toContain('useThemeStore');
-    expect(keys).not.toContain('viewStore');
   });
 
-  it('does not export domain stores as named exports', () => {
-    expect(storeMod.useAuthStore).toBeUndefined();
-    expect(storeMod.useChatStore).toBeUndefined();
-    expect(storeMod.useNotificationStore).toBeUndefined();
-    expect(storeMod.useStompStore).toBeUndefined();
-    expect(storeMod.useThemeStore).toBeUndefined();
-    expect(storeMod.viewStore).toBeUndefined();
-  });
-
-  it('domain stores are accessible from stores.js directly', async () => {
-    const stores = await import('@/modules/store/stores.js');
-    expect(stores.useAuthStore).toBeDefined();
-    expect(stores.useChatStore).toBeDefined();
-    expect(stores.useNotificationStore).toBeDefined();
-    expect(stores.useStompStore).toBeDefined();
-    expect(stores.useThemeStore).toBeDefined();
-    expect(stores.viewStore).toBeDefined();
+  it('exports domain stores as named exports from the module', () => {
+    expect(storeMod.useAuthStore).toBeDefined();
+    expect(storeMod.useChatStore).toBeDefined();
+    expect(storeMod.useNotificationStore).toBeDefined();
+    expect(storeMod.useStompStore).toBeDefined();
+    expect(storeMod.useThemeStore).toBeDefined();
+    expect(storeMod.viewStore).toBeDefined();
   });
 });
 

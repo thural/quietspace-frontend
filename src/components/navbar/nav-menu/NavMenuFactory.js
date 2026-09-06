@@ -1,7 +1,7 @@
 import { createViewPresenterFactory } from '@/core/ViewPresenterFactory';
 import { NavMenuView } from './NavMenu.js';
 import { NavMenuPresenter } from './NavMenuPresenter';
-import { useThemeStore } from '@/modules/store/stores.js';
+import { useThemeStore } from '@/modules/store';
 
 export const NavMenuFactory = createViewPresenterFactory(
   NavMenuView,

@@ -1,7 +1,7 @@
 import { createViewPresenterFactory } from '@/core/ViewPresenterFactory';
 import { OverlayWithStoreView } from './OverlayWithStore.js';
 import { OverlayWithStorePresenter } from './OverlayWithStorePresenter.js';
-import { viewStore } from '@/modules/store/stores.js';
+import { viewStore } from '@/modules/store';
 
 export const OverlayWithStoreFactory = createViewPresenterFactory(
   OverlayWithStoreView,

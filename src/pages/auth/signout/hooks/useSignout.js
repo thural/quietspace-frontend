@@ -1,6 +1,6 @@
 import { signout } from '@/services/hook/auth/authActionsService.js';
 import { tokenRefreshService } from '@/services/hook/auth/tokenRefreshService.js';
-import { useAuthStore } from '@/modules/store/stores.js';
+import { useAuthStore } from '@/modules/store';
 import { clearQueryCache } from '@/modules/cache';
 import { RouterService } from '@/modules/router/index.js';
 

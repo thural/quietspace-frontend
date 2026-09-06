@@ -20,7 +20,7 @@ import {
     getPostById
 } from "@/api/queries/usePostQueryCache";
 import { setQueryData } from "@/modules/cache";
-import { useAuthStore } from "@/modules/store/stores.js";
+import { useAuthStore } from "@/modules/store";
 import { buildPageParams } from "@/modules/fetch";
 import { emit, EVENT } from "@/core/EventBus";
 

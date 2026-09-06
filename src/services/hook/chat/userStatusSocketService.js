@@ -1,6 +1,6 @@
 import { getSignedUser } from "@/api/queries/useUserQueryCache";
 import { StatusType } from "@/api/schemas/user";
-import { useStompStore } from "@/modules/store/stores.js";
+import { useStompStore } from "@/modules/store";
 import { STOMP_DESTINATIONS } from "@/constants/stompPaths";
 
 export const userStatusSocketService = () => {

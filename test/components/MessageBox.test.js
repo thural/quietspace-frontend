@@ -7,7 +7,7 @@ jest.unstable_mockModule('@/services/hook/chat/messageService', () => ({
   })),
 }));
 
-jest.unstable_mockModule('@/modules/store/stores.js', () => ({
+jest.unstable_mockModule('@/modules/store', () => ({
   useChatStore: { getState: jest.fn(() => ({ clientMethods: { deleteChatMessage } })) },
 }));
 

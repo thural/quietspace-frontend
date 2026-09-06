@@ -28,7 +28,7 @@ jest.unstable_mockModule('@/modules/cache', () => ({
   createQueryClient: jest.fn(),
 }));
 
-jest.unstable_mockModule('@/modules/store/stores.js', () => ({
+jest.unstable_mockModule('@/modules/store', () => ({
   useAuthStore: { getState: jest.fn(() => ({ isAuthenticated: true })) },
 }));
 

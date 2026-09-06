@@ -2,7 +2,7 @@ import chatHandler from "@/services/hook/chat/chatHandler";
 import { getSignedUser } from "@/api/queries/useUserQueryCache";
 import { ChatEventSchema, MessageResponseSchema } from "@/api/schemas/chat";
 import { SocketEventType } from "@/api/schemas/websocket";
-import { useChatStore } from "@/modules/store/stores.js";
+import { useChatStore } from "@/modules/store";
 import { WebSocketService } from "@/modules/websocket";
 import { STOMP_DESTINATIONS } from "@/constants/stompPaths";
 import { ZodError } from "zod";

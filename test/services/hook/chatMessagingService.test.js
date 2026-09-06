@@ -3,7 +3,7 @@ import { jest } from '@jest/globals';
 let chatMessagingService;
 
 beforeAll(async () => {
-    jest.unstable_mockModule('@/modules/store/stores.js', () => ({
+    jest.unstable_mockModule('@/modules/store', () => ({
         useAuthStore: {
             getState: jest.fn(() => ({
                 data: { userId: 'u1' },
@@ -73,7 +73,7 @@ describe('chatMessagingService', () => {
     describe('sendMessage', () => {
         it('sends a message when an existing chat is found', async () => {
             const { getChatsCache } = await import('@/api/queries/useChatQueryCache');
-            const { useChatStore } = await import('@/modules/store/stores.js');
+            const { useChatStore } = await import('@/modules/store');
             const sendChatMessage = jest.fn();
             useChatStore.getState.mockReturnValue({
                 clientMethods: { sendChatMessage, isClientConnected: true },
@@ -95,7 +95,7 @@ describe('chatMessagingService', () => {
 
         it('sends an additional post-link message when postId is provided', async () => {
             const { getChatsCache } = await import('@/api/queries/useChatQueryCache');
-            const { useChatStore } = await import('@/modules/store/stores.js');
+            const { useChatStore } = await import('@/modules/store');
             const sendChatMessage = jest.fn();
             useChatStore.getState.mockReturnValue({
                 clientMethods: { sendChatMessage, isClientConnected: true },
@@ -118,7 +118,7 @@ describe('chatMessagingService', () => {
 
         it('does not send a message when no existing chat is found', async () => {
             const { getChatsCache } = await import('@/api/queries/useChatQueryCache');
-            const { useChatStore } = await import('@/modules/store/stores.js');
+            const { useChatStore } = await import('@/modules/store');
             const sendChatMessage = jest.fn();
             useChatStore.getState.mockReturnValue({
                 clientMethods: { sendChatMessage, isClientConnected: true },
@@ -134,7 +134,7 @@ describe('chatMessagingService', () => {
 
     describe('isClientConnected', () => {
         it('exposes the connection status from the chat store', async () => {
-            const { useChatStore } = await import('@/modules/store/stores.js');
+            const { useChatStore } = await import('@/modules/store');
             useChatStore.getState.mockReturnValue({
                 clientMethods: { sendChatMessage: jest.fn(), isClientConnected: false },
             });

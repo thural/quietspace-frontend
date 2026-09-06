@@ -88,23 +88,20 @@ beforeAll(async () => {
         registerCacheService: jest.fn(),
     }));
 
-    jest.unstable_mockModule('@/modules/store/stores.js', () => ({
-        useAuthStore: { getState: jest.fn(() => ({ isAuthenticated: true, data: { accessToken: 'test-token' } })), setState: jest.fn() },
-        useChatStore: { getState: jest.fn(() => ({})), setState: jest.fn() },
-        useNotificationStore: { getState: jest.fn(() => ({})), setState: jest.fn() },
-        useStompStore: { getState: jest.fn(() => ({})), setState: jest.fn() },
-        useThemeStore: { getState: jest.fn(() => ({ data: false })), setState: jest.fn() },
-        viewStore: { getState: jest.fn(() => ({ data: {} })), setState: jest.fn() },
-    }));
-
     jest.unstable_mockModule('@/modules/store', () => ({
         createStore: jest.fn(),
         signal: jest.fn(),
         computed: jest.fn(),
         persist: jest.fn(),
         StoreService: {},
-      default: {},
+        default: {},
         registerStoreService: jest.fn(),
+        useAuthStore: { getState: jest.fn(() => ({ isAuthenticated: true, data: { accessToken: 'test-token' } })), setState: jest.fn() },
+        useChatStore: { getState: jest.fn(() => ({})), setState: jest.fn() },
+        useNotificationStore: { getState: jest.fn(() => ({})), setState: jest.fn() },
+        useStompStore: { getState: jest.fn(() => ({})), setState: jest.fn() },
+        useThemeStore: { getState: jest.fn(() => ({ data: false })), setState: jest.fn() },
+        viewStore: { getState: jest.fn(() => ({ data: {} })), setState: jest.fn() },
     }));
 
     jest.unstable_mockModule('@/modules/validation', () => {

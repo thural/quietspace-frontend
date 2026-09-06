@@ -6,7 +6,7 @@ import {
 } from "@/api/requests/commentRequests";
 import { insertCommentCache, deleteCommentCache } from "@/api/queries/useCommentQueryCache";
 import { setQueryData } from "@/modules/cache";
-import { useAuthStore } from "@/modules/store/stores.js";
+import { useAuthStore } from "@/modules/store";
 import { emit, EVENT } from "@/core/EventBus";
 
 

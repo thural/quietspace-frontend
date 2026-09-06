@@ -14,7 +14,7 @@ jest.unstable_mockModule('@/api/schemas/notification', () => ({
   NotificationEventSchema: { safeParse: jest.fn(() => ({ success: false })) },
 }));
 
-jest.unstable_mockModule('@/modules/store/stores.js', () => ({
+jest.unstable_mockModule('@/modules/store', () => ({
   useNotificationStore: jest.fn(() => ({ setClientMethods: jest.fn() })),
   useAuthStore: { getState: jest.fn(() => ({ isAuthenticated: true, data: {} })) },
 }));

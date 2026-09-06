@@ -75,3 +75,6 @@ export default StoreService;
 export function registerStoreService(registry) {
   registry.register('store', StoreService);
 }
+
+// Re-export domain stores from L1 for consumer access via the facade
+export { useAuthStore, useChatStore, useNotificationStore, viewStore, useThemeStore, useStompStore } from './stores.js';

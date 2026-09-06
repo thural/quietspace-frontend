@@ -1,5 +1,5 @@
 import {authenticate} from './authActionsService';
-import {useAuthStore} from '@/modules/store/stores.js';
+import {useAuthStore} from '@/modules/store';
 import {AuthPages} from '@/constants/domainTypes';
 import {emit, EVENT} from '@/core/EventBus';
 
