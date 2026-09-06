@@ -10,6 +10,14 @@ const NotificationType = Object.freeze({
     FOLLOW_REQUEST: 'FOLLOW_REQUEST',
 });
 
+const NotificationCategory = Object.freeze({
+    ALL: 'all',
+    REQUESTS: 'requests',
+    REPLIES: 'replies',
+    REPOSTS: 'reposts',
+    MENTIONS: 'mentions',
+});
+
 describe('notificationUtils', () => {
     describe('genNotificationText', () => {
         it('should return correct notification text for POST_REACTION', () => {
@@ -50,29 +58,29 @@ describe('notificationUtils', () => {
         ];
 
         it('should return all notifications for "all" category', () => {
-            const filter = pickNotificationFilter("all");
+            const filter = pickNotificationFilter("all", NotificationType, NotificationCategory);
             expect(notifications.filter(filter)).toEqual(notifications);
         });
 
         it('should return only repost notifications for "reposts" category', () => {
-            const filter = pickNotificationFilter("reposts");
+            const filter = pickNotificationFilter("reposts", NotificationType, NotificationCategory);
             expect(notifications.filter(filter)).toEqual([notifications[1]]);
         });
 
         it('should return only mention notifications for "mentions" category', () => {
-            const filter = pickNotificationFilter("mentions");
+            const filter = pickNotificationFilter("mentions", NotificationType, NotificationCategory);
             expect(notifications.filter(filter)).toEqual([notifications[2]]);
         });
 
         it('should return only follow request notifications for "requests" category', () => {
-            const filter = pickNotificationFilter("requests");
+            const filter = pickNotificationFilter("requests", NotificationType, NotificationCategory);
             expect(notifications.filter(filter)).toEqual([notifications[0]]);
         });
 
         it('should return only reply notifications for "replies" category', () => {
             const replyNotification = { type: NotificationType.COMMENT_REPLY, id: 5, actorId: 6, contentId: 7, isSeen: true, username: "user5" };
             notifications.push(replyNotification);
-            const filter = pickNotificationFilter("replies");
+            const filter = pickNotificationFilter("replies", NotificationType, NotificationCategory);
             expect(notifications.filter(filter)).toEqual([notifications[3], replyNotification]);
         });
     });

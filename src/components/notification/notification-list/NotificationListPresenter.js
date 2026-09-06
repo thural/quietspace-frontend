@@ -1,6 +1,7 @@
 import { BasePresenter } from '@/core/BasePresenter';
 import { NotificationUtils } from '@/modules/utils/notification';
 import { NotificationType } from '@/api/schemas/notification.js';
+import { NotificationCategory } from '@/constants/domainTypes';
 import { CommentNotificationView } from '@/components/notification/fragments/CommentNotification.js';
 import { FollowNotificationView } from '../follow-notification/FollowNotification.js';
 import { PostNotificationView } from '@/components/notification/fragments/PostNotification.js';
@@ -57,7 +58,7 @@ export class NotificationListPresenter extends BasePresenter {
   }
 
 pickFilter() {
-    return NotificationUtils.pickNotificationFilter(this.options.props?.category || 'all');
+    return NotificationUtils.pickNotificationFilter(this.options.props?.category || 'all', NotificationType, NotificationCategory);
 }
 }
 
