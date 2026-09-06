@@ -27,6 +27,15 @@ beforeAll(async () => {
         createMock: jest.fn(),
       },
         registerNotificationService: jest.fn(),
+        registerNotificationProviders: jest.fn(),
+    }));
+
+    jest.unstable_mockModule('@/services/hook/notification/notificationManager.js', () => ({
+        notificationManager: jest.fn(),
+    }));
+
+    jest.unstable_mockModule('@/services/hook/notification/notificationDisplay.js', () => ({
+        notificationDisplay: jest.fn(),
     }));
 
     jest.unstable_mockModule('@/modules/network', () => ({

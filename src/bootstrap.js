@@ -1,7 +1,7 @@
 import { tokenRefreshService } from './services/hook/auth/tokenRefreshService.js';
 import { getChats } from './services/data/useChatData.js';
 import { getNotifications } from './services/data/useNotificationData.js';
-import { NotificationService, registerNotificationService } from './modules/notification/index.js';
+import { NotificationService, registerNotificationService, registerNotificationProviders } from './modules/notification/index.js';
 import { LoggerService, registerLoggerService } from './modules/logging/index.js';
 import { ConnectivityService, registerConnectivityService } from './modules/connectivity/index.js';
 import { PersistenceService, registerPersistenceService } from './modules/persistence/index.js';
@@ -47,6 +47,14 @@ import { createProfileSettings } from './services/hook/profile/profileSettingsSe
 import { uploadProfilePhoto } from './services/data/useUserData.js';
 import { toggleFollow } from './services/data/useUserData.js';
 import { useAuthStore, useThemeStore, viewStore } from '@/modules/store/stores.js';
+import { notificationManager } from './services/hook/notification/notificationManager.js';
+import { notificationDisplay } from './services/hook/notification/notificationDisplay.js';
+
+// Wire L2 notification implementations into the L0 facade
+registerNotificationProviders({
+  socketService: notificationManager,
+  badgeService: notificationDisplay,
+});
 
 const SERVICE_REGISTRY = [
   {
