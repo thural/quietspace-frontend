@@ -1,4 +1,5 @@
 import { normalizeError } from '../auth';
+import { createMockResultUtils } from './mock.js';
 
 /**
  * Wraps an async function in a result object.
@@ -61,3 +62,29 @@ export const getData = (result) => result.success ? result.data : null;
  * @returns {*} The error or null if successful
  */
 export const getError = (result) => !result.success ? result.error : null;
+
+/**
+ * Main ResultUtils facade.
+ * Result wrapper utilities for async operations.
+ */
+export const ResultUtils = {
+  toResult,
+  toSuccessResult,
+  toErrorResult,
+  isSuccess,
+  isError,
+  getData,
+  getError,
+  createMock: createMockResultUtils,
+};
+
+export { createMockResultUtils };
+export default ResultUtils;
+
+/**
+ * Register ResultUtils with the ServiceRegistry.
+ * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
+ */
+export function registerResultUtils(registry) {
+  registry.register('result', ResultUtils);
+}

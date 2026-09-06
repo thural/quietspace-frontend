@@ -1,5 +1,6 @@
 import SockJS from 'sockjs-client';
 import { over, Frame } from 'stompjs';
+import { createMockStompUtils } from './mock.js';
 
 const logger = {
     log: (message, ...args) => {
@@ -151,4 +152,30 @@ export function disconnectStompClient(client, onDisconnect) {
  */
 export function setStompAutoReconnect(client, delay = 5000) {
     client.reconnect_delay = delay;
+}
+
+/**
+ * Main StompUtils facade.
+ * Low-level STOMP client utilities.
+ */
+export const StompUtils = {
+  createStompClient,
+  handleStompError,
+  openStompConnection,
+  sendStompMessage,
+  subscribeToDestination,
+  disconnectStompClient,
+  setStompAutoReconnect,
+  createMock: createMockStompUtils,
+};
+
+export { createMockStompUtils };
+export default StompUtils;
+
+/**
+ * Register StompUtils with the ServiceRegistry.
+ * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
+ */
+export function registerStompUtils(registry) {
+  registry.register('stomp', StompUtils);
 }

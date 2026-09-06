@@ -1,4 +1,5 @@
 import { DEFAULT_PAGE_SIZE } from '@/constants/params';
+import { createMockFetchUtils } from './mock.js';
 
 /**
  * Builds a query string for pagination parameters.
@@ -40,3 +41,26 @@ export const pageReducer = (accumulator, currentValue) => [
     ...accumulator,
     ...currentValue.content
 ];
+
+/**
+ * Main FetchUtils facade.
+ * Pagination helper utilities.
+ */
+export const FetchUtils = {
+  buildPageParams,
+  getNextPageParam,
+  getPreviousPageParam,
+  pageReducer,
+  createMock: createMockFetchUtils,
+};
+
+export { createMockFetchUtils };
+export default FetchUtils;
+
+/**
+ * Register FetchUtils with the ServiceRegistry.
+ * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
+ */
+export function registerFetchUtils(registry) {
+  registry.register('fetch', FetchUtils);
+}
