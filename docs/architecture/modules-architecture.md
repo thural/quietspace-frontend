@@ -95,6 +95,76 @@ export function createMockModuleNameService(overrides = {}) {
 
 ---
 
+## Module Facade Contract (Enforced)
+
+Every module **MUST** provide:
+
+```javascript
+// src/modules/<name>/index.js
+
+// 1. Main facade (stable API) — single export object
+export const ModuleNameService = {
+  method1,
+  method2,
+  ...
+  createMock: createMockModuleNameService,
+};
+
+// 2. Registration function for ServiceRegistry
+export function registerModuleNameService(registry) {
+  registry.register('moduleName', ModuleNameService);
+}
+
+// 3. Mock factory for testing
+export function createMockModuleNameService(overrides = {}) {
+  return {
+    method1: vi.fn(),
+    method2: vi.fn(),
+    ...overrides,
+  };
+}
+
+// 4. Default export for convenience
+export default ModuleNameService;
+```
+
+```javascript
+// src/modules/<name>/types.js
+/**
+ * @typedef {Object} ModuleNameService
+ * @property {function(...): ReturnType} method1
+ * @property {function(...): ReturnType} method2
+ * @property {function(Object=): ModuleNameService} createMock
+ */
+```
+
+```javascript
+// src/modules/<name>/mock.js
+export function createMockModuleNameService(overrides = {}) {
+  return { ... };
+}
+```
+
+---
+
+### State Boundaries: Store Module vs L1 Domain State
+
+**Store Module (`src/modules/store/`) — Primitive Only**
+
+The store module provides **only primitives** (the `Store` class, `createStore`, `signal`, `computed`, `persist`). It knows nothing about domain schemas.
+
+**L1 (Global State) — Domain Schema Authority**
+
+L1 (`src/services/store/zustand.js`, now migrated to `src/modules/store/stores.js`) owns all **domain schemas**:
+- `useAuthStore` shape (auth data, auth status)
+- `useChatStore` shape (active chat, message input, client methods)
+- `useNotificationStore` shape (notification list, client methods)
+- `useThemeStore`, `viewStore`, `useStompStore`
+
+**Rule**: The store module exports only the `Store` class and `createStore` factory. Domain store definitions and their shapes live in L1 (`src/modules/store/stores.js`). This ensures the store module remains a pure primitive and can be swapped (e.g., Zustand → Redux) without touching domain schemas.
+
+---
+
 ## Design Principles
 
 | Principle | Implementation |
@@ -106,6 +176,174 @@ export function createMockModuleNameService(overrides = {}) {
 | **JSDoc Types** | `@typedef` in `types.js`; no TypeScript required |
 | **Zero Legacy** | Direct refactor — delete old code after migration, no shims |
 | **Adapter Pattern** | Validation module: internal adapter registry for Zod swap |
+| **Async Validation Support** | ValidationService natively supports async rules via `validateAsync` and async rule adapters for network-backed validation (e.g., unique username check) |
+| **Infra vs. Service Separation** | Infrastructure modules (network, websocket, cache) expose only primitives; domain logic lives in L2 services |
+
+---
+
+---
+
+## Validation Module: Adapter Pattern + Async Support
+
+The `validation` module uses an adapter pattern for Zod-ready swapping **and native async rule support**:
+
+```javascript
+// Internal adapter registry
+const schemaAdapters = new Map();
+const asyncRuleAdapters = new Map();
+
+export function registerSchemaAdapter(name, adapter) {
+  schemaAdapters.set(name, adapter);
+}
+
+export function registerAsyncRuleAdapter(name, adapter) {
+  asyncRuleAdapters.set(name, adapter);
+}
+
+// Built-in 'custom' adapter
+registerSchemaAdapter('custom', {
+  createSchema: (rules) => (data) => validateFields(rules)(data),
+  validate: (schema, data) => schema(data),
+  validateField: (schema, field, value) => schema({ [field]: value }),
+});
+
+// Built-in async adapter for network-backed rules
+registerAsyncRuleAdapter('async', {
+  createRule: (ruleFn) => async (value, options) => {
+    const result = await ruleFn(value, options);
+    return result; // { valid: boolean, message?: string }
+  },
+  validateAsync: async (schema, data) => {
+    const errors = [];
+    for (const [field, rules] of Object.entries(schema)) {
+      for (const rule of rules) {
+        if (rule.async) {
+          const result = await rule.validate(data[field], { field, data });
+          if (!result.valid) errors.push(result.message || `${field} is invalid`);
+        }
+      }
+    }
+    return { valid: errors.length === 0, errors };
+  },
+});
+
+// Future: registerSchemaAdapter('zod', zodAdapter);
+```
+
+**Async Rule Contract**:
+- Async rules are declared with `{ async: true, validate: async (value, options) => { valid: boolean, message?: string } }`
+- The facade exposes `validateAsync(schema, data)` returning `Promise<{ valid: boolean, errors: string[] }>`
+- Consumers use `await ValidationService.validateAsync(schema, data)` for network-backed rules (e.g., unique username check)
+
+---
+
+## Infrastructure vs. Service Abstraction: Websocket Module vs. L2 StompService
+
+**Infrastructure Module (`src/modules/websocket/`) — Primitives Only**
+
+The websocket module (`WebSocketService`) exposes **only raw primitives**:
+
+| Primitive | Purpose |
+|-----------|---------|
+| `connect()` / `disconnect()` | Raw connection lifecycle |
+| `subscribe(topic, callback)` | Raw STOMP subscription, returns unsubscribe fn |
+| `send(destination, message)` | Raw STOMP send |
+| `onConnectionChange(cb)` | Connection state notifications |
+| `offlineQueue.enqueue(mutation)` | Offline mutation queuing (primitive) |
+
+**No domain logic**: No chat-specific subscriptions, no notification routing, no STOMP destination constants for specific features.
+
+**L2 Service (`src/services/hook/chat/chatSocketService.js`, `notification/manager.js`) — Domain Logic**
+
+L2 services consume the websocket primitives and implement domain logic:
+
+- **Chat Service**: Subscribes to `STOMP_DESTINATIONS.SUB_CHAT_EVENT(user.id)`, parses `ChatEventSchema`, emits `EVENT.CHAT_MESSAGE`
+- **Notification Service**: Subscribes to notification destinations, dispatches `NOTIFICATION_RECEIVED` / `NOTIFICATION_READ`
+- **User Status Service**: Manages user presence subscriptions
+
+**Rule**: The websocket module knows **nothing** about `STOMP_DESTINATIONS.SUB_CHAT_EVENT`, `ChatEventSchema`, or `EVENT.CHAT_MESSAGE`. Those constants and schemas live in L2 services and API schemas.
+
+---
+
+## Validation Module: Adapter Pattern + Async Support
+
+The `validation` module uses an adapter pattern for Zod-ready swapping **and native async rule support**:
+
+```javascript
+// Internal adapter registry
+const schemaAdapters = new Map();
+const asyncRuleAdapters = new Map();
+
+export function registerSchemaAdapter(name, adapter) {
+  schemaAdapters.set(name, adapter);
+}
+
+export function registerAsyncRuleAdapter(name, adapter) {
+  asyncRuleAdapters.set(name, adapter);
+}
+
+// Built-in 'custom' adapter
+registerSchemaAdapter('custom', {
+  createSchema: (rules) => (data) => validateFields(rules)(data),
+  validate: (schema, data) => schema(data),
+  validateField: (schema, field, value) => schema({ [field]: value }),
+});
+
+// Built-in async adapter for network-backed rules
+registerAsyncRuleAdapter('async', {
+  createRule: (ruleFn) => async (value, options) => {
+    const result = await ruleFn(value, options);
+    return result; // { valid: boolean, message?: string }
+  },
+  validateAsync: async (schema, data) => {
+    const errors = [];
+    for (const [field, rules] of Object.entries(schema)) {
+      for (const rule of rules) {
+        if (rule.async) {
+          const result = await rule.validate(data[field], { field, data });
+          if (!result.valid) errors.push(result.message || `${field} is invalid`);
+        }
+      }
+    }
+    return { valid: errors.length === 0, errors };
+  },
+});
+
+// Future: registerSchemaAdapter('zod', zodAdapter);
+```
+
+**Async Rule Contract**:
+- Async rules are declared with `{ async: true, validate: async (value, options) => { valid: boolean, message?: string } }`
+- The facade exposes `validateAsync(schema, data)` returning `Promise<{ valid: boolean, errors: string[] }>`
+- Consumers use `await ValidationService.validateAsync(schema, data)` for network-backed rules (e.g., unique username check)
+
+---
+
+## Infrastructure vs. Service Abstraction: Websocket Module vs. L2 StompService
+
+**Infrastructure Module (`src/modules/websocket/`) — Primitives Only**
+
+The websocket module (`WebSocketService`) exposes **only raw primitives**:
+
+| Primitive | Purpose |
+|-----------|---------|
+| `connect()` / `disconnect()` | Raw connection lifecycle |
+| `subscribe(topic, callback)` | Raw STOMP subscription, returns unsubscribe fn |
+| `send(destination, message)` | Raw STOMP send |
+| `onConnectionChange(cb)` | Connection state notifications |
+| `offlineQueue.enqueue(mutation)` | Offline mutation queuing (primitive) |
+
+**No domain logic**: No chat-specific subscriptions, no notification routing, no STOMP destination constants for specific features.
+
+**L2 Service (`src/services/hook/chat/chatSocketService.js`, `notification/manager.js`) — Domain Logic**
+
+L2 services consume the websocket primitives and implement domain logic:
+
+- **Chat Service**: Subscribes to `STOMP_DESTINATIONS.SUB_CHAT_EVENT(user.id)`, parses `ChatEventSchema`, emits `EVENT.CHAT_MESSAGE`
+- **Notification Service**: Subscribes to notification destinations, dispatches `NOTIFICATION_RECEIVED` / `NOTIFICATION_READ`
+- **User Status Service**: Manages user presence subscriptions
+
+**Rule**: The websocket module knows **nothing** about `STOMP_DESTINATIONS.SUB_CHAT_EVENT`, `ChatEventSchema`, or `EVENT.CHAT_MESSAGE`. Those constants and schemas live in L2 services and API schemas.
 
 ---
 
@@ -116,7 +354,7 @@ export function createMockModuleNameService(overrides = {}) {
 | Module | Facade | Purpose | Replaces |
 |--------|--------|---------|----------|
 | `network` | `NetworkService` | HTTP client with interceptors, auth token, error handling | `src/api/client.js`, `src/utils/fetchUtils.js`, `src/api/errors.js` |
-| `websocket` | `WebSocketService` | STOMP connection, subscriptions, offline queue | `src/services/socket/` |
+| `websocket` | `WebSocketService` | **Raw STOMP primitives**: connect/disconnect, subscribe/send, connection events, offline queue | `src/services/socket/` |
 | `cache` | `CacheService` | Query cache with TTL, invalidation, subscriptions | `src/core/queryCache.js` |
 | `store` | `StoreService` | Zustand wrapper, signals, computed, persistence | `src/services/store/zustand.js`, `src/core/Signal.js`, `src/core/createStore.js` |
 
@@ -124,7 +362,7 @@ export function createMockModuleNameService(overrides = {}) {
 
 | Module | Facade | Purpose | Replaces |
 |--------|--------|---------|----------|
-| `validation` | `ValidationService` | Rule-based + schema validation, adapter pattern | `src/services/validation/`, `src/utils/validations.js`, `src/api/schemas/` |
+| `validation` | `ValidationService` | Rule-based + schema validation, **sync + async** rules, adapter pattern | `src/services/validation/`, `src/utils/validations.js`, `src/api/schemas/` |
 | `error` | `ErrorService` | Capture, handle, classify, boundary | `src/services/errorService.js`, `src/core/ErrorBoundary.js` |
 | `auth` | `AuthService` | Token management, session, permissions | `src/services/hook/auth/`, `src/utils/jwtAuthUtils.js` |
 | `logging` | `LoggerService` | Structured logging, levels, transports | (new) replaces `console.*` |
@@ -311,8 +549,33 @@ This allows consumers to use the same facade while swapping the underlying valid
 - [x] `pwa`, `router`, `logging`, `connectivity`, `persistence`, `config`, `notification`
 - [x] Update `bootstrap.js` registration
 - [ ] Phase 4: Delete `src/services/pwaService.js`, `src/core/Router.js`, `src/core/ErrorBoundary.js`, `src/services/hook/notification/`, `src/services/hook/navbar/notificationService.js`, `src/services/hook/shared/navigationService.js`
-
 ### Phase 4: Cleanup
+
 - [ ] Delete legacy code
 - [ ] Update test mocks to use final facades
 - [ ] `npm run lint` clean
+
+---
+
+## State Boundaries Reference
+
+| Layer | Responsibility | Example |
+|-------|---------------|---------|
+| **Module (L0)** | Primitives only | `Store` class, `createStore`, `signal`, `computed`, `persist` |
+| **L1 (Global State)** | Domain schema & stores | `useAuthStore` shape, `useChatStore` shape, `useNotificationStore` shape |
+| **L2 (Services)** | Domain logic + module consumption | `chatService` subscribes to STOMP, `notification/manager` handles display logic |
+| **L3 (MVP)** | UI orchestration | Presenters use injected services |
+
+**Rule**: Module facades never import from L1-L5. L1 defines schemas; modules provide primitives; L2 orchestrates.
+
+---
+
+## Verification Checklist Per Phase
+
+| Phase | Status | Verification |
+|-------|--------|--------------|
+| 0 | ✅ Done (commit `0e626f14`) | 1171 tests pass; `src/utils/` deleted |
+| 1 | ✅ Done (commit `da815523`) | 1171 tests pass; `src/modules/{network,websocket,cache,store}` created |
+| 2 | ✅ Done (commit `4251718a` + `b8695f86`) | 1171 tests pass; `src/modules/validation/` with full API |
+| 3 | ✅ Done (commits `83677985`..`7e4d8c2c`) | 1171 tests pass; 7 new modules created |
+| 4 | ⬜ Not started | Delete legacy; `npm run lint` clean |
