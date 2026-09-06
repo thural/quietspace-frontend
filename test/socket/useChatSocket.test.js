@@ -12,7 +12,7 @@ jest.unstable_mockModule('@/api/queries/useChatQueryCache', () => ({
   removeChatCache: jest.fn(),
 }));
 
-jest.unstable_mockModule('@/services/store/zustand.js', () => {
+jest.unstable_mockModule('@/modules/store/stores.js', () => {
   const setClientMethods = jest.fn();
   return ({
     useChatStore: { getState: jest.fn(() => ({ setClientMethods })) },
@@ -65,7 +65,7 @@ jest.unstable_mockModule('@/core/EventBus', () => ({
 const { emit, EVENT } = await import('@/core/EventBus');
 const { useChatSocket } = await import('@/services/socket/useChatSocket.js');
 const { StompService } = await import('@/services/socket/StompService.js');
-const { useChatStore } = await import('@/services/store/zustand.js');
+const { useChatStore } = await import('@/modules/store/stores.js');
 const chatStoreSetClientMethods = useChatStore.getState().setClientMethods;
 
 const {

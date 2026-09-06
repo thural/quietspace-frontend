@@ -20,7 +20,7 @@ jest.unstable_mockModule('@/core/BasePresenter', () => ({
   },
 }));
 
-jest.unstable_mockModule('@/services/store/zustand.js', () => ({
+jest.unstable_mockModule('@/modules/store/stores.js', () => ({
   useAuthStore: { getState: jest.fn(() => ({ isAuthenticated: true })) },
 }));
 

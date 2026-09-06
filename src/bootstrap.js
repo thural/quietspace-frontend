@@ -46,7 +46,7 @@ import { getSignedUser } from './api/queries/useUserQueryCache.js';
 import { createProfileSettings } from './services/hook/profile/profileSettingsService.js';
 import { uploadProfilePhoto } from './services/data/useUserData.js';
 import { toggleFollow } from './services/data/useUserData.js';
-import { useThemeStore, viewStore } from './services/store/zustand.js';
+import { useThemeStore, viewStore } from '@/modules/store/stores.js';
 
 const SERVICE_REGISTRY = [
   {

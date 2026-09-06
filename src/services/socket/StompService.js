@@ -1,7 +1,7 @@
 import SockJS from 'sockjs-client';
 import { over } from 'stompjs';
 import { emit, EVENT } from '@/core/EventBus';
-import { useAuthStore } from '@/services/store/zustand';
+import { useAuthStore } from '@/modules/store/stores.js';
 import { OfflineQueue, MUTATION_TYPE } from './OfflineQueue';
 
 /**

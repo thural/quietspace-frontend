@@ -1,5 +1,5 @@
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
-import { useAuthStore } from '@/services/store/zustand.js';
+import { useAuthStore } from '@/modules/store/stores.js';
 import { on, EVENT } from '@/core/EventBus';
 
 describe('zustand store EventBus broadcasts', () => {

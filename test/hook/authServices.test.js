@@ -32,7 +32,7 @@ jest.unstable_mockModule('@/modules/result', () => ({
   }),
 }));
 
-jest.unstable_mockModule('@/services/store/zustand', () => ({
+jest.unstable_mockModule('@/modules/store/stores.js', () => ({
   useAuthStore: {
     getState: jest.fn(() => ({
       isLoading: false,
@@ -49,7 +49,7 @@ jest.unstable_mockModule('@/services/store/zustand', () => ({
 
 const authRequestsMock = await import('@/api/requests/authRequests');
 const authStoreUtilsMock = await import('@/modules/auth/store');
-const zustandMock = await import('@/services/store/zustand');
+const zustandMock = await import('@/modules/store/stores.js');
 
 const { authenticate, signup, activate, signout } = await import('@/services/hook/auth/authActionsService.js');
 const { tokenRefreshService } = await import('@/services/hook/auth/tokenRefreshService.js');

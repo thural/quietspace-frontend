@@ -1,6 +1,6 @@
 import { buildPageParams } from "@/modules/fetch";
 import { fetchCountOfPendingNotifications, fetchNotifications } from "@/api/requests/notificationRequests";
-import { useAuthStore } from "../store/zustand";
+import { useAuthStore } from "@/modules/store/stores.js";
 import { setQueryData } from "@/modules/cache";
 
 

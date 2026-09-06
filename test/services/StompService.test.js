@@ -20,7 +20,7 @@ jest.unstable_mockModule('stompjs', () => ({
   over: () => fakeClient,
 }));
 
-jest.unstable_mockModule('@/services/store/zustand', () => ({
+jest.unstable_mockModule('@/modules/store/stores.js', () => ({
   useAuthStore: {
     getState: () => ({ isAuthenticated: true, data: { accessToken: 'token' } }),
   },

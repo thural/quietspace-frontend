@@ -11,7 +11,7 @@ beforeAll(async () => {
     jest.unstable_mockModule('@/api/requests/messageRequests', () => ({
         fetchMessages: jest.fn(),
     }));
-    jest.unstable_mockModule('@/services/store/zustand', () => ({
+    jest.unstable_mockModule('@/modules/store/stores.js', () => ({
         useAuthStore: {
             getState: jest.fn(() => ({ data: { userId: 'u1' }, isAuthenticated: true })),
         },
@@ -89,7 +89,7 @@ describe('useChatData', () => {
 
     describe('getMessagesByChatId', () => {
         it('returns undefined when not authenticated or chatId is missing', async () => {
-            const { useAuthStore } = await import('@/services/store/zustand');
+            const { useAuthStore } = await import('@/modules/store/stores.js');
             useAuthStore.getState.mockReturnValueOnce({ isAuthenticated: false });
 
             const result = await getMessagesByChatId(undefined);
