@@ -1,237 +1,333 @@
-# Modules Architecture Remediation Plan
+# Modules Architecture Remediation Plan (Round 2)
+
+## Context
+
+Previous remediation (Phases 1-9) fixed foundational violations. This plan addresses remaining violations found in a comprehensive audit of all 4 architecture rules.
+
+## Violation Summary
+
+| Rule | Violations | Files Affected |
+|------|-----------|----------------|
+| Rule 1: Facade Contract | 3 modules with incomplete mock/types | error, router, validation |
+| Rule 2: Design Principles | Dead code (7 files), store facade bypass (19+13 files) | ~40 files |
+| Rule 3: State/Domain | **0 violations** | — |
+| Rule 4: Dependency Flow | 3 modules with forbidden imports | notification, fetch, result |
 
 ## Ordering Principle
 
-Phases are ordered from **least cascading** (adding new files nobody imports yet) to **most cascading** (deleting shared files, updating many consumers). Each phase is independently committable and testable.
+Phases are ordered from **least cascading** (deleting dead code) to **most cascading** (migrating 19+ store consumers). Each phase is independently committable and testable.
 
 ---
 
-## Phase 1: Add Missing `mock.js` to Validation Module
+## Phase 1: Delete Dead/Legacy Module Code
 
-**Risk: Zero** — Adding a file nothing imports yet.
+**Risk: Zero** — All files have zero production consumers.
 
-### Files to create
+### Files to delete
 
-- `src/modules/validation/mock.js`
+| File | Reason |
+|------|--------|
+| `src/modules/stomp/index.js` | Superseded by `modules/websocket/stomp.js`; no consumers |
+| `src/modules/stomp/mock.js` | Goes with stomp module |
+| `src/modules/stomp/types.js` | Goes with stomp module |
+| `src/modules/store/zustand/store.js` | Orphaned zustand wrapper; no consumers |
+| `src/modules/store/computed.js` | Duplicate of `store/index.js` computed; no consumers |
+| `src/modules/store/signals/signal.js` | Duplicate of `@/core/Signal.js`; no consumers |
+| `src/modules/websocket/connection.js` | Superseded by `websocket/stomp.js`; no consumers |
 
-### Changes
+### Test files to delete
 
-Create `mock.js` with `createMockValidationService` returning `vi.fn()` for all facade methods (`validate`, `validateField`, `validateAsync`, `registerRule`, `createSchema`, `validateSchema`, `getSchemas`).
+| File | Reason |
+|------|--------|
+| `test/modules/stomp.test.js` | Tests deleted legacy module |
+| `test/utils/stompUtils.test.js` | Tests deleted legacy module |
 
-Update `src/modules/validation/index.js`:
-- Import `createMockValidationService` from `./mock.js`
-- Add `createMock: createMockValidationService` to the `ValidationService` facade object
+### Directories to remove (if empty after deletion)
 
----
-
-## Phase 2: Add Facade Contract to Legacy Modules
-
-**Risk: Low** — Adding new named exports (`XxxService`, `registerXxxService`, `default export`) alongside existing bare-function exports. Existing consumers (`buildPageParams`, `toResult`, etc.) continue to work unchanged.
-
-### 2a: `src/modules/fetch/`
-
-**Files to modify:** `src/modules/fetch/index.js`
-**Files to create:** `src/modules/fetch/mock.js`, `src/modules/fetch/types.js`
-
-Changes:
-- Wrap existing exports (`buildPageParams`, `getNextPageParam`, `getPreviousPageParam`, `pageReducer`) into a `FetchUtils` facade object
-- Add `registerFetchUtils(registry)` function
-- Add `createMockFetchUtils` in `mock.js` with `vi.fn()` per method
-- Add `export default FetchUtils`
-- Add `types.js` with `@typedef FetchUtils`
-- Keep bare named exports for backward compatibility
-
-### 2b: `src/modules/result/`
-
-**Files to modify:** `src/modules/result/index.js`
-**Files to create:** `src/modules/result/mock.js`, `src/modules/result/types.js`
-
-Changes:
-- Wrap existing exports (`toResult`, `toSuccessResult`, `toErrorResult`, `isSuccess`, `isError`, `getData`, `getError`) into a `ResultUtils` facade object
-- Add `registerResultUtils(registry)` function
-- Add `createMockResultUtils` in `mock.js` with `vi.fn()` per method
-- Add `export default ResultUtils`
-- Add `types.js` with `@typedef ResultUtils`
-- Keep bare named exports for backward compatibility
-
-### 2c: `src/modules/stomp/`
-
-**Files to modify:** `src/modules/stomp/index.js`
-**Files to create:** `src/modules/stomp/mock.js`, `src/modules/stomp/types.js`
-
-Changes:
-- Wrap existing exports into a `StompUtils` facade object
-- Add `registerStompUtils(registry)` function
-- Add `createMockStompUtils` in `mock.js` with `vi.fn()` per method
-- Add `export default StompUtils`
-- Add `types.js` with `@typedef StompUtils`
-- Keep bare named exports for backward compatibility
-
----
-
-## Phase 3: Remove Domain Store Re-exports from Store Module Facade
-
-**Risk: Low** — Only 1 file imports domain stores from `@/modules/store`: `src/modules/websocket/useChatSocket.js:5`.
-
-### Files to modify
-
-- `src/modules/store/index.js` — Remove lines 71-78 (the `export { useAuthStore, useChatStore, ... } from './stores.js'` block)
-- `src/modules/websocket/useChatSocket.js:5` — Change `import { useChatStore } from "@/modules/store"` → `import { useChatStore } from "@/modules/store/stores.js"`
+- `src/modules/stomp/`
+- `src/modules/store/zustand/`
+- `src/modules/store/signals/`
+- `src/modules/store/persistence/` (if empty)
+- `src/modules/websocket/connection/` (if empty)
 
 ### Verification
 
-Run tests to confirm no other file imports domain stores via `@/modules/store` (grep confirmed only these 2 hits).
-
----
-
-## Phase 4: Consolidate Domain Stores — Delete `services/store/zustand.js`
-
-**Risk: Medium-High** — 14 files import from `@/services/store/zustand`. All must be updated to import from `@/modules/store/stores.js`.
-
-### Consumer migration map
-
-| File | Current Import | New Import |
-|------|---------------|------------|
-| `services/socket/useChatSocket.js:5` | `@/services/store/zustand.js` → `useChatStore` | `@/modules/store/stores.js` |
-| `services/socket/StompService.js:4` | `@/services/store/zustand` → `useAuthStore` | `@/modules/store/stores.js` |
-| `modules/notification/manager.js:4` | `@/services/store/zustand.js` → `useNotificationStore` | `@/modules/store/stores.js` |
-| `modules/websocket/stomp.js:4` | `@/services/store/zustand` → `useAuthStore` | `@/modules/store/stores.js` |
-| `services/hook/auth/tokenRefreshService.js:4` | `@/services/store/zustand` → `useAuthStore` | `@/modules/store/stores.js` |
-| `services/hook/auth/loginFormService.js:2` | `@/services/store/zustand` → `useAuthStore` | `@/modules/store/stores.js` |
-| `pages/auth/signout/SignoutPage.js:1` | `@/services/store/zustand.js` → `useAuthStore` | `@/modules/store/stores.js` |
-| `pages/auth/signout/hooks/useSignout.js:3` | `@/services/store/zustand.js` → `useAuthStore` | `@/modules/store/stores.js` |
-| `services/hook/chat/userStatusSocketService.js:3` | `@/services/store/zustand` → `useStompStore` | `@/modules/store/stores.js` |
-| `services/hook/chat/messageService.js:2` | `@/services/store/zustand` → `useChatStore` | `@/modules/store/stores.js` |
-| `services/hook/chat/chatService.js:1` | `@/services/store/zustand` → `useAuthStore` | `@/modules/store/stores.js` |
-| `services/hook/chat/chatMessagingService.js:2` | `@/services/store/zustand` → `useAuthStore, useChatStore` | `@/modules/store/stores.js` |
-| `components/shared/overlay-with-store/OverlayWithStoreFactory.js:4` | `@/services/store/zustand.js` → `viewStore` | `@/modules/store/stores.js` |
-| `components/navbar/nav-menu/NavMenuFactory.js:4` | `@/services/store/zustand.js` → `useThemeStore` | `@/modules/store/stores.js` |
-| `bootstrap.js:49` | `./services/store/zustand.js` → `useThemeStore, viewStore` | `@/modules/store/stores.js` |
-| `App.js:1` | `./services/store/zustand.js` → `useAuthStore` | `@/modules/store/stores.js` |
-| `services/data/useUserData.js:14` | `../store/zustand` → `useAuthStore` | `@/modules/store/stores.js` |
-| `services/data/usePostData.js:23` | `../store/zustand` → `useAuthStore` | `@/modules/store/stores.js` |
-| `services/data/useNotificationData.js:3` | `../store/zustand` → `useAuthStore` | `@/modules/store/stores.js` |
-| `services/data/useCommentData.js:9` | `../store/zustand` → `useAuthStore` | `@/modules/store/stores.js` |
-| `services/data/useChatData.js:3` | `../store/zustand` → `useAuthStore` | `@/modules/store/stores.js` |
-
-### File to delete
-
-- `src/services/store/zustand.js`
-
-### Note on `stores.js` imports
-
-`src/modules/store/stores.js` imports `createStore` from `@/core/createStore` (L0) and `emit, EVENT` from `@/core/EventBus` (L0). Both are L0 Core Foundations — this is compliant.
-
----
-
-## Phase 5: Extract Domain Logic from Websocket Module
-
-**Risk: Medium** — Moving `useChatSocket.js` out of the websocket module and updating 2 consumers.
-
-### 5a: Move `websocket/useChatSocket.js` → `services/hook/chat/chatSocketService.js`
-
-The file `src/services/socket/useChatSocket.js` already exists and appears to be a duplicate. Verify they are identical. If so, delete `src/modules/websocket/useChatSocket.js` and keep only the `services/socket/` copy. If not identical, merge them.
-
-**Files to modify:**
-- `src/modules/websocket/index.js` — Remove line 74: `export { default as useChatSocket } from './useChatSocket.js'`
-- `src/bootstrap.js:10` — Change `import { useChatSocket } from './modules/websocket/useChatSocket.js'` → `import { useChatSocket } from './services/socket/useChatSocket.js'`
-
-**File to delete:**
-- `src/modules/websocket/useChatSocket.js` (after confirming `services/socket/useChatSocket.js` is the canonical copy)
-
-### 5b: Remove `useAuthStore` dependency from `websocket/stomp.js`
-
-`websocket/stomp.js:4` imports `useAuthStore` from `@/services/store/zustand` to read `isAuthenticated` and `data.accessToken` for STOMP connection headers.
-
-**Refactor:** Change `stomp.js` `connect()` method to accept an `authToken` parameter instead of reading from the store directly. The caller (which is the infrastructure bootstrap or `WebSocketService` facade) passes the token.
-
-- `src/modules/websocket/stomp.js` — Remove `useAuthStore` import. Change `connect({ headers })` to `connect({ headers, authToken })`. Use `authToken` to build the `Authorization` header if no explicit headers provided.
-- `src/modules/websocket/index.js` — Update `connect()` to accept and forward `authToken`.
-- `src/bootstrap.js` — Update `WebSocketService.connect()` call to pass the auth token (read from `useAuthStore` at the L5 layer where it belongs).
-
----
-
-## Phase 6: Clean Notification Module Domain Dependencies
-
-**Risk: Medium** — 2 files with domain imports.
-
-### 6a: `src/modules/notification/manager.js`
-
-Current domain imports:
-- `@/services/store/zustand.js` → `useNotificationStore` (handled in Phase 4)
-- `@/api/queries/useNotificationQueryCache` → `handleReceivedNotifcation, handleSeenNotification`
-- `@/api/queries/useUserQueryCache` → `getSignedUser`
-- `@/api/schemas/notification` → `NotificationEventSchema`
-- `@/constants/stompPaths` → `STOMP_DESTINATIONS`
-
-**Refactor:** The notification manager is a domain service (L2), not a pure infrastructure primitive. The architecture doc says L2 services can depend on module facades + L1 + L0. Since `manager.js` lives inside the `notification` module, it should be extracted to `src/services/hook/notification/` (L2) to keep the module pure.
-
-- Move `src/modules/notification/manager.js` → `src/services/hook/notification/notificationManager.js`
-- Update `src/modules/notification/index.js` to import from the new location
-- Update `src/bootstrap.js` if it references the old path
-
-### 6b: `src/modules/notification/display.js`
-
-Current domain imports:
-- `@/api/queries/useChatQueryCache` → `getChatsCache`
-- `@/api/queries/useUserQueryCache` → `getSignedUserElseThrow`
-- `@/services/data/useNotificationData` → `getNotifications`
-
-**Refactor:** Same as 6a — this is L2 domain logic. Move to `src/services/hook/notification/notificationDisplay.js`.
-
-- Move `src/modules/notification/display.js` → `src/services/hook/notification/notificationDisplay.js`
-- Update `src/modules/notification/index.js` to import from the new location
-
----
-
-## Phase 7: Clean `utils/notification/filter.js` Domain Dependencies
-
-**Risk: Low** — Single file with 2 domain imports.
-
-### File to modify
-
-`src/modules/utils/notification/filter.js`
-
-Current imports:
-- `@/api/schemas/notification` → `NotificationType`
-- `@/constants/domainTypes` → `NotificationCategory`
-
-**Refactor:** Move the filter logic to L2 or inject the schema/constants as parameters. Since this is a utility, the simplest fix is to accept the notification type/category as parameters instead of importing them directly.
-
----
-
-## Phase 8: Delete Legacy Code (Phase 4 of Migration Checklist)
-
-**Risk: Medium** — Deleting files that may still have test imports.
-
-### Files to delete (after verifying no remaining imports)
-
-- `src/services/store/` (entire directory — after Phase 4 migration)
-- `src/services/socket/useChatSocket.js` (after Phase 5a — if confirmed duplicate)
-- `src/services/socket/StompService.js` (legacy STOMP service — replaced by `modules/websocket/stomp.js`)
-- `src/services/socket/OfflineQueue.js` (legacy — replaced by `modules/websocket/offline-queue.js`)
-- `src/services/socket/useSocket.js` (legacy — replaced by websocket module)
-
-### Pre-deletion grep checks
-
-Before each deletion, grep for remaining imports:
 ```
-grep -r "from.*services/store/zustand" src/
-grep -r "from.*services/socket/StompService" src/
-grep -r "from.*services/socket/OfflineQueue" src/
-grep -r "from.*services/socket/useSocket" src/
+grep -r "modules/stomp" src/ test/
+grep -r "modules/store/zustand" src/ test/
+grep -r "modules/store/computed" src/ test/
+grep -r "modules/store/signals/signal" src/ test/
+grep -r "websocket/connection" src/ test/
+```
+
+All should return zero hits (excluding this plan and docs).
+
+---
+
+## Phase 2: Fix Rule 1 — Error Module Mock & Types
+
+**Risk: Zero** — Adding missing entries to existing files.
+
+### 2a: `src/modules/error/mock.js`
+
+Add `vi.fn()` mocks for 8 missing methods to `createMockErrorService`:
+
+| Method | Source |
+|--------|--------|
+| `errorReporter` | `reporter.js` |
+| `registerErrorHandler` | `handlers.js` |
+| `getErrorHandler` | `handlers.js` |
+| `removeErrorHandler` | `handlers.js` |
+| `handleError` | `handlers.js` |
+| `classifyError` | `classifiers.js` |
+| `getUserMessage` | `classifiers.js` |
+| `getSeverity` | `classifiers.js` |
+
+### 2b: `src/modules/error/types.js`
+
+Add `@property` entries to the `ErrorService` `@typedef` for the same 8 methods.
+
+---
+
+## Phase 3: Fix Rule 1 — Router Module Mock & Types
+
+**Risk: Zero** — Adding missing entries to existing files.
+
+### 3a: `src/modules/router/mock.js`
+
+Add `vi.fn()` mocks for 5 missing methods to `createMockRouterService`:
+
+| Method | Source |
+|--------|--------|
+| `goBack` | `history.js` |
+| `goForward` | `history.js` |
+| `go` | `history.js` |
+| `replacePath` | `history.js` |
+| `createMock` | self-referential |
+
+### 3b: `src/modules/router/types.js`
+
+Add `@property` entries to the `RouterService` `@typedef` for `goBack`, `goForward`, `go`, `replacePath`.
+
+---
+
+## Phase 4: Fix Rule 1 — Validation Module Types
+
+**Risk: Low** — Removing executable code from types.js and fixing typedefs.
+
+### File to modify: `src/modules/validation/types.js`
+
+Changes:
+
+1. **Remove 5 executable functions** (lines 24-57): `validateRequired`, `validateMinLength`, `validateMaxLength`, `validatePattern`, `validateEnum`. These are stale duplicates of the canonical implementations in `index.js` and should not exist in a types file.
+
+2. **Replace `ValidationService` @typedef** (lines 1-9) with the actual 18 facade methods:
+   - `registerValidator`, `getValidator`, `validateRequired`, `validateNotNullish`, `validateString`, `validateNumber`, `validateObject`, `validateArray`, `validateMinLength`, `validateMaxLength`, `validatePattern`, `validateEnum`, `validateAll`, `validateFields`, `createSchemaValidator`, `validateSchema`, `getSchemas`, `createMock`
+
+3. **Fix `Rule` @typedef** (lines 18-23): Change `@param` to `@property`.
+
+4. **Fix `Schema` @typedef** (line 15): Remove the `validate` property to match the actual `index.js` declaration (only `name` and `rules`).
+
+---
+
+## Phase 5: Fix Rule 4 — Fetch Module Constants Import
+
+**Risk: Zero** — Inlining a single constant.
+
+### File to modify: `src/modules/fetch/index.js`
+
+Change line 1:
+```js
+// Before
+import { DEFAULT_PAGE_SIZE } from '@/constants/params';
+
+// After (remove import entirely)
+```
+
+Change line 10:
+```js
+// Before
+export const buildPageParams = (pageNumber, pageSize = DEFAULT_PAGE_SIZE) => (
+
+// After
+export const buildPageParams = (pageNumber, pageSize = 9) => (
 ```
 
 ---
 
-## Phase 9: Verify and Test
+## Phase 6: Fix Rule 4 — Result Module Cross-Module Import
 
-1. Run `npm run lint` — confirm zero errors
-2. Run full test suite — confirm all tests pass
-3. Run `grep -r "from.*services/store/zustand" src/` — confirm zero hits
-4. Run `grep -r "from.*modules/websocket/useChatSocket" src/` — confirm zero hits
-5. Verify each module's `index.js` has: facade object, register function, createMock, default export, types.js, mock.js
-6. Verify no `src/modules/*/index.js` imports from `@/services/`, `@/api/`, `@/views/`, `@/app/`, or `@/modules/store/stores.js`
+**Risk: Low** — Moving a 3-line utility to L0.
+
+### 6a: Create `src/core/normalizeError.js`
+
+```js
+/**
+ * Ensures a value is a proper Error instance.
+ * @param {*} error - The value to normalize
+ * @returns {Error} A proper Error instance
+ */
+export function normalizeError(error) {
+  return error instanceof Error ? error : new Error(String(error));
+}
+```
+
+### 6b: Update `src/modules/auth/index.js`
+
+Change the `normalizeError` definition to import from L0:
+```js
+// Before
+export const normalizeError = (error) => {
+    return error instanceof Error ? error : new Error(String(error));
+};
+
+// After
+import { normalizeError } from '@/core/normalizeError';
+export { normalizeError };
+```
+
+### 6c: Update `src/modules/result/index.js`
+
+Change line 1:
+```js
+// Before
+import { normalizeError } from '../auth';
+
+// After
+import { normalizeError } from '@/core/normalizeError';
+```
+
+---
+
+## Phase 7: Fix Rule 4 — Notification Module L2 Imports
+
+**Risk: Medium** — Changing the notification facade to use dependency injection.
+
+### File to modify: `src/modules/notification/index.js`
+
+Replace hard L2 imports with a setter-based registration pattern:
+
+```js
+// Before
+import { notificationManager } from '@/services/hook/notification/notificationManager.js';
+import { notificationDisplay } from '@/services/hook/notification/notificationDisplay.js';
+import { createMockNotificationService } from './mock.js';
+
+export const NotificationService = {
+  createSocketService: notificationManager,
+  createBadgeService: notificationDisplay,
+  createMock: createMockNotificationService,
+};
+
+// After
+import { createMockNotificationService } from './mock.js';
+
+let _socketServiceFactory = () => { throw new Error('NotificationService: socketService not registered'); };
+let _badgeServiceFactory = () => { throw new Error('NotificationService: badgeService not registered'); };
+
+export const NotificationService = {
+  get createSocketService() { return _socketServiceFactory; },
+  get createBadgeService() { return _badgeServiceFactory; },
+  createMock: createMockNotificationService,
+};
+
+export function registerNotificationProviders({ socketService, badgeService }) {
+  if (socketService) _socketServiceFactory = socketService;
+  if (badgeService) _badgeServiceFactory = badgeService;
+}
+```
+
+### File to modify: `src/bootstrap.js`
+
+Add registration call after importing L2 implementations:
+
+```js
+import { notificationManager } from '@/services/hook/notification/notificationManager.js';
+import { notificationDisplay } from '@/services/hook/notification/notificationDisplay.js';
+import { registerNotificationProviders } from '@/modules/notification';
+
+// Wire L2 implementations into the L0 facade
+registerNotificationProviders({
+  socketService: notificationManager,
+  badgeService: notificationDisplay,
+});
+```
+
+---
+
+## Phase 8: Fix Rule 2 — Store Facade Bypass (19 source files + 13 test files)
+
+**Risk: Medium-High** — Largest change; 19 source files and 13 test files need import path updates.
+
+### 8a: Add domain store re-exports to facade
+
+Modify `src/modules/store/index.js` to re-export domain stores from `stores.js`:
+
+```js
+// Add at the end of index.js
+export { useAuthStore, useChatStore, useNotificationStore, viewStore, useThemeStore, useStompStore } from './stores.js';
+```
+
+### 8b: Update 19 source files
+
+Change all `@/modules/store/stores.js` imports to `@/modules/store`:
+
+| File | Line | Current Import | New Import |
+|------|------|---------------|------------|
+| `src/App.js` | 1 | `@/modules/store/stores.js` | `@/modules/store` |
+| `src/bootstrap.js` | 49 | `@/modules/store/stores.js` | `@/modules/store` |
+| `src/pages/auth/signout/SignoutPage.js` | 1 | `@/modules/store/stores.js` | `@/modules/store` |
+| `src/pages/auth/signout/hooks/useSignout.js` | 3 | `@/modules/store/stores.js` | `@/modules/store` |
+| `src/components/navbar/nav-menu/NavMenuFactory.js` | 4 | `@/modules/store/stores.js` | `@/modules/store` |
+| `src/components/shared/overlay-with-store/OverlayWithStoreFactory.js` | 4 | `@/modules/store/stores.js` | `@/modules/store` |
+| `src/services/hook/notification/notificationManager.js` | 4 | `@/modules/store/stores.js` | `@/modules/store` |
+| `src/services/hook/chat/chatSocketService.js` | 5 | `@/modules/store/stores.js` | `@/modules/store` |
+| `src/services/hook/chat/chatMessagingService.js` | 2 | `@/modules/store/stores.js` | `@/modules/store` |
+| `src/services/hook/chat/chatService.js` | 1 | `@/modules/store/stores.js` | `@/modules/store` |
+| `src/services/hook/chat/messageService.js` | 2 | `@/modules/store/stores.js` | `@/modules/store` |
+| `src/services/hook/chat/userStatusSocketService.js` | 3 | `@/modules/store/stores.js` | `@/modules/store` |
+| `src/services/hook/auth/tokenRefreshService.js` | 4 | `@/modules/store/stores.js` | `@/modules/store` |
+| `src/services/hook/auth/loginFormService.js` | 2 | `@/modules/store/stores.js` | `@/modules/store` |
+| `src/services/data/useChatData.js` | 3 | `@/modules/store/stores.js` | `@/modules/store` |
+| `src/services/data/useCommentData.js` | 9 | `@/modules/store/stores.js` | `@/modules/store` |
+| `src/services/data/useNotificationData.js` | 3 | `@/modules/store/stores.js` | `@/modules/store` |
+| `src/services/data/usePostData.js` | 23 | `@/modules/store/stores.js` | `@/modules/store` |
+| `src/services/data/useUserData.js` | 14 | `@/modules/store/stores.js` | `@/modules/store` |
+
+### 8c: Update 13 test files
+
+Change all `jest.unstable_mockModule('@/modules/store/stores.js', ...)` to `jest.unstable_mockModule('@/modules/store', ...)`:
+
+- `test/bootstrap.test.js`
+- `test/hook/chatServices.test.js`
+- `test/hook/notificationServices.test.js`
+- `test/services/StompService.test.js`
+- `test/services/authServices.test.js`
+- `test/services/chat.test.js`
+- `test/services/comment.test.js`
+- `test/services/notification.test.js`
+- `test/services/post.test.js`
+- `test/services/user.test.js`
+- Any other test files with `stores.js` mock paths
+
+### Verification
+
+```
+grep -r "modules/store/stores.js" src/ test/
+```
+
+Should return zero hits.
+
+---
+
+## Phase 9: Final Verification
+
+1. Run full test suite — confirm all tests pass
+2. Run lint — confirm zero errors
+3. Verify all 17 modules have: facade, register, createMock, default export, mock.js, types.js
+4. Verify no module `index.js` imports from `@/services/`, `@/api/`, `@/constants/`, or sibling modules
+5. Verify no `modules/store/stores.js` direct imports remain
+6. Verify no dead module directories remain (`modules/stomp/`, `modules/store/zustand/`, etc.)
 
 ---
 
@@ -239,12 +335,13 @@ grep -r "from.*services/socket/useSocket" src/
 
 | Phase | Scope | Files Changed | Files Created | Files Deleted | Risk |
 |-------|-------|---------------|---------------|---------------|------|
-| 1 | validation mock | 1 | 1 | 0 | Zero |
-| 2 | Legacy facades | 3 | 6 | 0 | Low |
-| 3 | Store re-exports | 2 | 0 | 0 | Low |
-| 4 | Consolidate stores | 21 | 0 | 1 | Medium-High |
-| 5 | Websocket extraction | 3 | 0 | 1 | Medium |
-| 6 | Notification refactor | 4 | 0 | 0 | Medium |
-| 7 | Utils filter cleanup | 1 | 0 | 0 | Low |
-| 8 | Delete legacy | 0 | 0 | 4-5 | Medium |
-| 9 | Verification | 0 | 0 | 0 | Zero |
+| 1 | Delete dead code | 0 | 0 | 9 | Zero |
+| 2 | Error mock/types | 2 | 0 | 0 | Zero |
+| 3 | Router mock/types | 2 | 0 | 0 | Zero |
+| 4 | Validation types | 1 | 0 | 0 | Low |
+| 5 | Fetch constants | 1 | 0 | 0 | Zero |
+| 6 | Result normalizeError | 2 | 1 | 0 | Low |
+| 7 | Notification DI | 2 | 0 | 0 | Medium |
+| 8 | Store facade bypass | 32 | 0 | 0 | Medium-High |
+| 9 | Final verification | 0 | 0 | 0 | Zero |
+| **Total** | | **~42** | **1** | **9** | |
