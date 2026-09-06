@@ -68,15 +68,6 @@ export const StoreService = {
 
 export default StoreService;
 
-export {
-    useAuthStore,
-    useChatStore,
-    useNotificationStore,
-    useStompStore,
-    useThemeStore,
-    viewStore,
-} from './stores.js';
-
 /**
  * Register StoreService with the ServiceRegistry.
  * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry
