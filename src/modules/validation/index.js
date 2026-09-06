@@ -1,4 +1,5 @@
 import { schemas } from './schemas/index.js';
+import { createMockValidationService } from './mock.js';
 
 /**
  * @typedef {Object} ValidationResult
@@ -283,6 +284,7 @@ export const ValidationService = {
   validateAll,
   validateFields,
   createSchemaValidator,
+  createMock: createMockValidationService,
 
   /**
    * Validate data using a named schema.
@@ -307,6 +309,7 @@ export const ValidationService = {
   },
 };
 
+export { createMockValidationService };
 export default ValidationService;
 
 /**
