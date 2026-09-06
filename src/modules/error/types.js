@@ -6,5 +6,13 @@
  * @property {function(Object, Object=): void} destroyComponentPair - Safely destroy presenter + view
  * @property {function(Object=): Object|null} mountFallbackUI - Mount error fallback UI
  * @property {function(): void} initErrorHandling - Register global error handlers
+ * @property {function(): void} errorReporter - Report errors to external service
+ * @property {function(string, Function): void} registerErrorHandler - Register an error handler
+ * @property {function(string): Function|null} getErrorHandler - Get registered error handler
+ * @property {function(string): void} removeErrorHandler - Remove registered error handler
+ * @property {function(Error, Object=): void} handleError - Handle an error with registered handlers
+ * @property {function(Error): string} classifyError - Classify error into category
+ * @property {function(Error): string} getUserMessage - Get user-friendly error message
+ * @property {function(Error): string} getSeverity - Get error severity level
  * @property {function(): ErrorService} createMock - Create mock instance
  */

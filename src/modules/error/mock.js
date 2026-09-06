@@ -11,6 +11,14 @@ export function createMockErrorService(overrides = {}) {
     destroyComponentPair: vi.fn(),
     mountFallbackUI: vi.fn(() => ({ destroy: vi.fn() })),
     initErrorHandling: vi.fn(),
+    errorReporter: vi.fn(),
+    registerErrorHandler: vi.fn(),
+    getErrorHandler: vi.fn(),
+    removeErrorHandler: vi.fn(),
+    handleError: vi.fn(),
+    classifyError: vi.fn(),
+    getUserMessage: vi.fn(),
+    getSeverity: vi.fn(),
     ...overrides,
   };
 }
