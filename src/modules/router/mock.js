@@ -13,6 +13,10 @@ export function createMockRouterService(overrides = {}) {
       use: vi.fn(),
     })),
     navigatePath: vi.fn(),
+    goBack: vi.fn(),
+    goForward: vi.fn(),
+    go: vi.fn(),
+    replacePath: vi.fn(),
     ...overrides,
   };
 }

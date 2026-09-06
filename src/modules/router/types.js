@@ -25,5 +25,9 @@
  * @typedef {Object} RouterService
  * @property {function(Object): RouterInstance} createRouter - Create a router instance
  * @property {function(string): void} navigatePath - Navigate via History API + EventBus
+ * @property {function(): void} goBack - Navigate back in history
+ * @property {function(): void} goForward - Navigate forward in history
+ * @property {function(number): void} go - Navigate n steps in history
+ * @property {function(string): void} replacePath - Replace current path without adding to history
  * @property {function(): RouterService} createMock - Create mock instance
  */
