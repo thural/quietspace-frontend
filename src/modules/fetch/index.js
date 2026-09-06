@@ -1,13 +1,12 @@
-import { DEFAULT_PAGE_SIZE } from '@/constants/params';
 import { createMockFetchUtils } from './mock.js';
 
 /**
  * Builds a query string for pagination parameters.
  * @param {number} pageNumber - The page number
- * @param {number} [pageSize=DEFAULT_PAGE_SIZE] - The page size
+ * @param {number} [pageSize=9] - The page size
  * @returns {string} The pagination query string
  */
-export const buildPageParams = (pageNumber, pageSize = DEFAULT_PAGE_SIZE) => (
+export const buildPageParams = (pageNumber, pageSize = 9) => (
     `?page-number=${pageNumber}&page-size=${pageSize}`
 );
 
