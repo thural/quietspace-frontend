@@ -20,10 +20,11 @@ import { createMockWebSocketService } from './mock.js';
 export const WebSocketService = {
   /**
    * Establish WebSocket connection.
+   * @param {{ authToken?: string }} [options]
    * @returns {Promise<void>}
    */
-  async connect() {
-    return StompService.connect();
+  async connect({ authToken } = {}) {
+    return StompService.connect({ authToken });
   },
 
   /**
@@ -71,7 +72,6 @@ export const WebSocketService = {
 export default WebSocketService;
 
 export { StompService } from './stomp.js';
-export { default as useChatSocket } from './useChatSocket.js';
 
 /**
  * Register WebSocketService with the ServiceRegistry.

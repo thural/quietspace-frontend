@@ -1,7 +1,6 @@
 import SockJS from 'sockjs-client';
 import { over } from 'stompjs';
 import { emit, EVENT } from '@/core/EventBus';
-import { useAuthStore } from '@/modules/store/stores.js';
 import { OfflineQueue, MUTATION_TYPE } from './offline-queue.js';
 
 /**
@@ -56,6 +55,7 @@ class StompServiceImpl {
     this._subscriptions = new Map();
     this._onConnectCallbacks = [];
     this._onDisconnectCallbacks = [];
+    this._authToken = null;
   }
 
   /** @returns {number} Number of reconnect attempts since last successful connect */
@@ -109,13 +109,13 @@ class StompServiceImpl {
 
   /**
    * Connect to the STOMP server.
-   * @param {{ headers?: object }} [options]
+   * @param {{ headers?: object, authToken?: string }} [options]
    */
-  connect({ headers } = {}) {
+  connect({ headers, authToken } = {}) {
     if (this._state === STATE.CONNECTED || this._state === STATE.CONNECTING) return;
 
-    const { isAuthenticated } = useAuthStore.getState();
-    if (!isAuthenticated) return;
+    if (authToken) this._authToken = authToken;
+    if (!headers && !this._authToken) return;
 
     this._explicitDisconnect = false;
     this._setState(STATE.CONNECTING);
@@ -126,9 +126,8 @@ class StompServiceImpl {
       this._client.heartbeat.outgoing = stompConfig.heartbeatClient;
       this._client.heartbeat.incoming = stompConfig.heartbeatServer;
 
-      const authData = useAuthStore.getState().data;
       const resolvedHeaders = headers || {
-        Authorization: `Bearer ${authData?.accessToken}`,
+        Authorization: `Bearer ${this._authToken}`,
       };
 
       this._client.connect(

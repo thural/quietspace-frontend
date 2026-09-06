@@ -7,7 +7,7 @@ import { ConnectivityService, registerConnectivityService } from './modules/conn
 import { PersistenceService, registerPersistenceService } from './modules/persistence/index.js';
 import { ConfigService, registerConfigService } from './modules/config/index.js';
 import { userStatusSocketService } from './services/hook/chat/userStatusSocketService.js';
-import { useChatSocket } from './modules/websocket/useChatSocket.js';
+import { useChatSocket } from './services/hook/chat/chatSocketService.js';
 import { NetworkService, registerNetworkService } from '@/modules/network';
 import { WebSocketService, registerWebSocketService } from '@/modules/websocket';
 import { CacheService, registerCacheService } from '@/modules/cache';
@@ -46,12 +46,15 @@ import { getSignedUser } from './api/queries/useUserQueryCache.js';
 import { createProfileSettings } from './services/hook/profile/profileSettingsService.js';
 import { uploadProfilePhoto } from './services/data/useUserData.js';
 import { toggleFollow } from './services/data/useUserData.js';
-import { useThemeStore, viewStore } from '@/modules/store/stores.js';
+import { useAuthStore, useThemeStore, viewStore } from '@/modules/store/stores.js';
 
 const SERVICE_REGISTRY = [
   {
     name: 'websocket',
-    init: () => WebSocketService.connect(),
+    init: () => {
+      const { isAuthenticated, data } = useAuthStore.getState();
+      if (isAuthenticated) WebSocketService.connect({ authToken: data?.accessToken });
+    },
     destroy: () => WebSocketService.disconnect(),
   },
   {

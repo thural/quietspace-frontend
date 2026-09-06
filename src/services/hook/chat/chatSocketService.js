@@ -1,9 +1,9 @@
-import chatHandler from "../hook/chat/chatHandler";
+import chatHandler from "@/services/hook/chat/chatHandler";
 import { getSignedUser } from "@/api/queries/useUserQueryCache";
 import { ChatEventSchema, MessageResponseSchema } from "@/api/schemas/chat";
 import { SocketEventType } from "@/api/schemas/websocket";
 import { useChatStore } from "@/modules/store/stores.js";
-import { StompService } from "@/services/socket/StompService.js";
+import { WebSocketService } from "@/modules/websocket";
 import { STOMP_DESTINATIONS } from "@/constants/stompPaths";
 import { ZodError } from "zod";
 import { fromZodError } from 'zod-validation-error';
@@ -62,9 +62,8 @@ const onSubscribe = (message) => {
 };
 
 export const sendChatMessage = (inputData) => {
-    StompService.sendMessage(STOMP_DESTINATIONS.CHAT_SEND, inputData);
+    WebSocketService.send(STOMP_DESTINATIONS.CHAT_SEND, inputData);
     emit(EVENT.CHAT_MESSAGE, { message: inputData, sentAt: Date.now() });
-    // Optimistic UI: the local panel updates immediately for the sender.
     emit(EVENT.CHAT_MESSAGE_RECEIVED, { message: { ...inputData, isSelf: true }, receivedAt: Date.now() });
 };
 
@@ -80,20 +79,20 @@ export const setOnlineStatus = (status) => {
         username: user.username,
     };
 
-    StompService.sendMessage(STOMP_DESTINATIONS.USER_SET_STATUS, userRep);
+    WebSocketService.send(STOMP_DESTINATIONS.USER_SET_STATUS, userRep);
 };
 
 export const fetchOnlineUsers = () => {
-    StompService.sendMessage(STOMP_DESTINATIONS.USER_ONLINE_USERS, {});
+    WebSocketService.send(STOMP_DESTINATIONS.USER_ONLINE_USERS, {});
 };
 
 export const deleteChatMessage = (messageId) => {
-    StompService.sendMessage(`${STOMP_DESTINATIONS.CHAT_DELETE}/${messageId}`, messageId);
+    WebSocketService.send(`${STOMP_DESTINATIONS.CHAT_DELETE}/${messageId}`, messageId);
     emit(EVENT.CHAT_MESSAGE_DELETED, { messageId, isSelf: true });
 };
 
 export const setMessageSeen = (messageId) => {
-    StompService.sendMessage(`${STOMP_DESTINATIONS.CHAT_SEEN}/${messageId}`, messageId);
+    WebSocketService.send(`${STOMP_DESTINATIONS.CHAT_SEEN}/${messageId}`, messageId);
 };
 
 export const joinChat = (chatId) => {
@@ -103,7 +102,7 @@ export const joinChat = (chatId) => {
         chatId: chatId,
         actorId: user?.id,
     };
-    StompService.sendMessage(STOMP_DESTINATIONS.CHAT_JOIN, chatEvent);
+    WebSocketService.send(STOMP_DESTINATIONS.CHAT_JOIN, chatEvent);
     emit(EVENT.CHAT_OPENED, { chatId, joinedAt: Date.now() });
 };
 
@@ -114,17 +113,17 @@ export const leaveChat = (chatId) => {
         chatId: chatId,
         actorId: user?.id,
     };
-    StompService.sendMessage(STOMP_DESTINATIONS.CHAT_LEAVE, chatEvent);
+    WebSocketService.send(STOMP_DESTINATIONS.CHAT_LEAVE, chatEvent);
 };
 
 const setup = () => {
-    if (!StompService.isConnected) return;
+    if (!WebSocketService.isConnected) return;
     const user = getSignedUser();
     if (!user) return;
 
-    StompService.subscribe(STOMP_DESTINATIONS.SUB_CHAT_EVENT(user.id), onSubscribe);
-    StompService.subscribe(STOMP_DESTINATIONS.SUB_CHAT_MESSAGE(user.id), onSubscribe);
-    StompService.subscribe(STOMP_DESTINATIONS.SUB_ERROR(user.id), onErrorSubscribe);
+    WebSocketService.subscribe(STOMP_DESTINATIONS.SUB_CHAT_EVENT(user.id), onSubscribe);
+    WebSocketService.subscribe(STOMP_DESTINATIONS.SUB_CHAT_MESSAGE(user.id), onSubscribe);
+    WebSocketService.subscribe(STOMP_DESTINATIONS.SUB_ERROR(user.id), onErrorSubscribe);
 
     const clientMethods = {
         sendChatMessage,
@@ -139,9 +138,21 @@ const setup = () => {
     useChatStore.getState().setClientMethods(clientMethods);
 };
 
-StompService.onConnect(setup);
+WebSocketService.onConnectionChange(setup);
 
-export const useChatSocket = {
+/**
+ * @typedef {Object} ChatSocketService
+ * @property {function} sendChatMessage
+ * @property {function} deleteChatMessage
+ * @property {function} setMessageSeen
+ * @property {function} joinChat
+ * @property {function} leaveChat
+ * @property {function} setOnlineStatus
+ * @property {function} fetchOnlineUsers
+ * @property {function} setup
+ */
+
+const useChatSocket = {
     sendChatMessage,
     deleteChatMessage,
     setMessageSeen,
@@ -151,3 +162,6 @@ export const useChatSocket = {
     fetchOnlineUsers,
     setup
 };
+
+export { useChatSocket };
+export default useChatSocket;

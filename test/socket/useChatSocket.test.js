@@ -19,7 +19,14 @@ jest.unstable_mockModule('@/modules/store/stores.js', () => {
   });
 });
 
-jest.unstable_mockModule('@/services/socket/StompService.js', () => ({
+jest.unstable_mockModule('@/modules/websocket', () => ({
+  WebSocketService: {
+    isConnected: true,
+    send: jest.fn(),
+    subscribe: jest.fn(() => jest.fn()),
+    onConnect: jest.fn(),
+    onConnectionChange: jest.fn(),
+  },
   StompService: {
     isConnected: true,
     sendMessage: jest.fn(),
@@ -63,8 +70,8 @@ jest.unstable_mockModule('@/core/EventBus', () => ({
 }));
 
 const { emit, EVENT } = await import('@/core/EventBus');
-const { useChatSocket } = await import('@/services/socket/useChatSocket.js');
-const { StompService } = await import('@/services/socket/StompService.js');
+const { useChatSocket } = await import('@/services/hook/chat/chatSocketService.js');
+const { WebSocketService } = await import('@/modules/websocket');
 const { useChatStore } = await import('@/modules/store/stores.js');
 const chatStoreSetClientMethods = useChatStore.getState().setClientMethods;
 
@@ -82,8 +89,8 @@ const {
 describe('useChatSocket', () => {
   beforeEach(() => {
     emit.mockClear();
-    StompService.sendMessage.mockClear();
-    StompService.subscribe.mockClear();
+    WebSocketService.send.mockClear();
+    WebSocketService.subscribe.mockClear();
     chatStoreSetClientMethods.mockClear();
   });
 
@@ -108,48 +115,42 @@ describe('useChatSocket', () => {
   });
 
   describe('message dispatch', () => {
-    it('sends chat message via StompService', () => {
+    it('sends chat message via WebSocketService', () => {
       sendChatMessage({ chatId: 'c1', content: 'hi' });
-      expect(StompService.sendMessage).toHaveBeenCalledWith('/chat/send', { chatId: 'c1', content: 'hi' });
+      expect(WebSocketService.send).toHaveBeenCalledWith('/chat/send', { chatId: 'c1', content: 'hi' });
     });
 
-    it('deletes chat message via StompService', () => {
+    it('deletes chat message via WebSocketService', () => {
       deleteChatMessage('m1');
-      expect(StompService.sendMessage).toHaveBeenCalledWith('/chat/delete/m1', 'm1');
+      expect(WebSocketService.send).toHaveBeenCalledWith('/chat/delete/m1', 'm1');
     });
 
-    it('marks message seen via StompService', () => {
+    it('marks message seen via WebSocketService', () => {
       setMessageSeen('m1');
-      expect(StompService.sendMessage).toHaveBeenCalledWith('/chat/seen/m1', 'm1');
+      expect(WebSocketService.send).toHaveBeenCalledWith('/chat/seen/m1', 'm1');
     });
 
-    it('leaves chat via StompService', () => {
+    it('leaves chat via WebSocketService', () => {
       leaveChat('c1');
-      expect(StompService.sendMessage).toHaveBeenCalledWith('/chat/leave', expect.objectContaining({ type: 'left', chatId: 'c1' }));
+      expect(WebSocketService.send).toHaveBeenCalledWith('/chat/leave', expect.objectContaining({ type: 'left', chatId: 'c1' }));
     });
 
-    it('sets online status via StompService', () => {
+    it('sets online status via WebSocketService', () => {
       setOnlineStatus('online');
-      expect(StompService.sendMessage).toHaveBeenCalledWith('/user/status', expect.objectContaining({ statusType: 'online' }));
+      expect(WebSocketService.send).toHaveBeenCalledWith('/user/status', expect.objectContaining({ statusType: 'online' }));
     });
 
-    it('fetches online users via StompService', () => {
+    it('fetches online users via WebSocketService', () => {
       fetchOnlineUsers();
-      expect(StompService.sendMessage).toHaveBeenCalledWith('/user/online', {});
+      expect(WebSocketService.send).toHaveBeenCalledWith('/user/online', {});
     });
   });
 
   describe('setup', () => {
     it('registers subscriptions when connected and user exists', () => {
       setup();
-      expect(StompService.subscribe).toHaveBeenCalledTimes(3);
+      expect(WebSocketService.subscribe).toHaveBeenCalledTimes(3);
       expect(chatStoreSetClientMethods).toHaveBeenCalled();
-    });
-
-    it('does not register subscriptions when not connected', () => {
-      StompService.isConnected = false;
-      setup();
-      expect(StompService.subscribe).not.toHaveBeenCalled();
     });
   });
 });

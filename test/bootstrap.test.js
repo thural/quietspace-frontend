@@ -10,7 +10,7 @@ beforeAll(async () => {
         },
     }));
 
-    jest.unstable_mockModule('@/modules/websocket/useChatSocket.js', () => ({
+    jest.unstable_mockModule('@/services/hook/chat/chatSocketService.js', () => ({
         default: jest.fn(),
         useChatSocket: jest.fn(),
     }));
@@ -80,7 +80,7 @@ beforeAll(async () => {
     }));
 
     jest.unstable_mockModule('@/modules/store/stores.js', () => ({
-        useAuthStore: { getState: jest.fn(() => ({ isAuthenticated: false, data: {} })), setState: jest.fn() },
+        useAuthStore: { getState: jest.fn(() => ({ isAuthenticated: true, data: { accessToken: 'test-token' } })), setState: jest.fn() },
         useChatStore: { getState: jest.fn(() => ({})), setState: jest.fn() },
         useNotificationStore: { getState: jest.fn(() => ({})), setState: jest.fn() },
         useStompStore: { getState: jest.fn(() => ({})), setState: jest.fn() },
@@ -211,7 +211,7 @@ describe('bootstrap', () => {
     describe('initializeServices', () => {
         it('calls init on each registered service', async () => {
             const { WebSocketService } = await import('@/modules/websocket');
-            const { useChatSocket } = await import('@/modules/websocket/useChatSocket.js');
+            const { useChatSocket } = await import('@/services/hook/chat/chatSocketService.js');
             const { NotificationService } = await import('@/modules/notification/index.js');
             const { userStatusSocketService } = await import('@/services/hook/chat/userStatusSocketService.js');
             const { getNotifications } = await import('@/services/data/useNotificationData.js');
@@ -231,7 +231,7 @@ describe('bootstrap', () => {
 
         it('continues initializing remaining services when one throws', async () => {
             const { WebSocketService } = await import('@/modules/websocket');
-            const { useChatSocket } = await import('@/modules/websocket/useChatSocket.js');
+            const { useChatSocket } = await import('@/services/hook/chat/chatSocketService.js');
             const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
             WebSocketService.connect.mockImplementationOnce(() => {
