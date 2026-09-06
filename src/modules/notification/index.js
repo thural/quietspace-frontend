@@ -1,5 +1,5 @@
-import notificationManager from './manager.js';
-import notificationDisplay from './display.js';
+import { notificationManager } from '@/services/hook/notification/notificationManager.js';
+import { notificationDisplay } from '@/services/hook/notification/notificationDisplay.js';
 import { createMockNotificationService } from './mock.js';
 
 /**

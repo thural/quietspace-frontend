@@ -27,8 +27,12 @@ jest.unstable_mockModule('@/modules/websocket', () => ({
     onConnect: jest.fn((cb) => cb()),
   },
   WebSocketService: {
+    isConnected: true,
     connect: jest.fn(),
     disconnect: jest.fn(),
+    send: jest.fn(),
+    subscribe: jest.fn(),
+    onConnectionChange: jest.fn((cb) => cb()),
   },
   registerWebSocketService: jest.fn(),
 }));
@@ -48,8 +52,8 @@ jest.unstable_mockModule('@/services/data/useNotificationData', () => ({
 const stompServiceMock = await import('@/modules/websocket');
 const notificationDataMock = await import('@/services/data/useNotificationData');
 
-const { default: notificationSocketService } = await import('@/modules/notification/manager.js');
-const { default: notificationService } = await import('@/modules/notification/display.js');
+const { default: notificationSocketService } = await import('@/services/hook/notification/notificationManager.js');
+const { default: notificationService } = await import('@/services/hook/notification/notificationDisplay.js');
 
 describe('notificationSocketService', () => {
   it('should return setNotificationSeen and isClientConnected', () => {
@@ -58,10 +62,11 @@ describe('notificationSocketService', () => {
     expect(result.isClientConnected).toBe(true);
   });
 
-  it('setNotificationSeen should call StompService.sendMessage', () => {
+  it('setNotificationSeen should call WebSocketService.send', () => {
     const result = notificationSocketService();
     result.setNotificationSeen('notif-1');
-    expect(stompServiceMock.StompService.sendMessage).toHaveBeenCalled();
+    const { WebSocketService } = stompServiceMock;
+    expect(WebSocketService.send).toHaveBeenCalled();
   });
 });
 
