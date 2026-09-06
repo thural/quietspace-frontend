@@ -65,23 +65,52 @@ Forbidden: importing `src/services/*`, `src/components/*/`, `src/api/*`,
 `src/pages/*`; any `document.querySelector` (use `this.$`).
 
 ---
-
+ 
 ## Module Facades (`src/modules/`) — Cross-Cutting Layer
-
+ 
 These modules extract cross-cutting concerns from `src/utils/`, `src/api/`, `src/core/`, and `src/services/`
 into isolated, facade-pattern modules. Each module exports a single stable API object, registers with
 `ServiceRegistry` for DI, provides test mocks, and uses JSDoc for types (no TypeScript).
-
+ 
 ### Module Categories
-
+ 
 | Category | Modules | Purpose |
 |----------|---------|---------|
 | **Infrastructure** | `network`, `websocket`, `cache`, `store` | HTTP, real-time, caching, state primitives |
 | **Cross-Cutting** | `validation`, `error`, `auth`, `logging`, `connectivity`, `persistence`, `config`, `notification` | App-wide concerns with swappable implementations |
 | **Platform** | `pwa`, `router` | PWA/offline, navigation |
 | **Utilities** | `utils/` (date, string, storage, type, data, enum, assertion, notification, random) | Pure helper functions, no side effects |
-
-### Module Facade Contract (Enforced)
+ 
+### The WebSocket Boundary (Critical)
+ 
+The **websocket module** (`WebSocketService`) sits in the **Infrastructure** category and must remain **strictly domain-agnostic**. It provides only raw transport primitives:
+ 
+| Primitive | Purpose |
+|-----------|---------|
+| `connect()` / `disconnect()` | Raw WebSocket/STOMP connection lifecycle |
+| `subscribe(topic, callback)` | Generic STOMP subscription, returns unsubscribe function |
+| `send(destination, message)` | Raw STOMP frame send |
+| `onConnectionChange(cb)` | Connection state notifications (connected/disconnected/reconnecting) |
+| `offlineQueue.enqueue(mutation)` | Generic offline mutation queuing |
+ 
+**Forbidden in the websocket module:**
+- Domain-specific STOMP destination constants (e.g., `SUB_CHAT_EVENT`, `SUB_NOTIFICATIONS`)
+- Domain event schemas (`ChatEventSchema`, `NotificationEventSchema`)
+- Application event emissions (`EVENT.CHAT_MESSAGE`, `EVENT.NOTIFICATION_RECEIVED`)
+- Business logic for message routing, seen-state handling, etc.
+ 
+**L2 `StompService` (in `src/services/socket/StompService.js`)** owns the domain layer:
+- Singleton with lazy init, exponential backoff, heartbeat handling
+- Knows domain-specific STOMP destinations (`STOMP_DESTINATIONS.SUB_CHAT_EVENT`, etc.)
+- Parses domain event schemas (`ChatEventSchema`, `NotificationEventSchema`)
+- Emits domain events (`EVENT.CHAT_MESSAGE`, `EVENT.NOTIFICATION_RECEIVED`)
+- Handles application-specific logic: seen-state, message deduplication, optimistic UI updates
+ 
+**Rule**: The websocket module knows **nothing** about `/topic/feed`, `/user/queue/chat`, `ChatEventSchema`, or `EVENT.CHAT_MESSAGE`. The L2 `StompService` is the **sole domain manager** that consumes the websocket module's primitives to implement application-specific logic.
+ 
+---
+ 
+## Module Facade Contract (Enforced)
 
 Every module **MUST** provide:
 
