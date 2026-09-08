@@ -36,12 +36,16 @@ export class EmojiInputView extends BaseView {
     const textarea = this.$('.emoji-input__textarea');
 
     if (this.props.onChange) {
-      textarea.addEventListener('input', (e) => this.props.onChange(e.target.value));
+      const inputHandler = (e) => this.props.onChange(e.target.value);
+      textarea.addEventListener('input', inputHandler);
+      this.autoDispose(() => textarea.removeEventListener('input', inputHandler));
     }
     if (this.props.onEnter) {
-      textarea.addEventListener('keydown', (e) => {
+      const keydownHandler = (e) => {
         if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); this.props.onEnter(); }
-      });
+      };
+      textarea.addEventListener('keydown', keydownHandler);
+      this.autoDispose(() => textarea.removeEventListener('keydown', keydownHandler));
     }
   }
 }

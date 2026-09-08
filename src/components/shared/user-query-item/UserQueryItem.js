@@ -64,9 +64,11 @@ export class UserQueryItemView extends BaseView {
   }
 
   bindEvents() {
-    this.element.addEventListener('click', (event) => {
+    const clickHandler = (event) => {
       this.presenter.onClick(event);
-    });
+    };
+    this.element.addEventListener('click', clickHandler);
+    this.autoDispose(() => this.element.removeEventListener('click', clickHandler));
   }
 }
 

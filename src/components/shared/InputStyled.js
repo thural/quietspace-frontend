@@ -18,10 +18,26 @@ export class InputStyledView extends BaseView {
 
   bindEvents() {
     const input = this.$('.input-styled__input');
-    if (this.props.onKeyDown) input.addEventListener('keydown', (e) => this.props.onKeyDown(e.key, e.target.value));
-    if (this.props.onFocus) input.addEventListener('focus', (e) => this.props.onFocus(e.target.value));
-    if (this.props.onChange) input.addEventListener('change', (e) => this.props.onChange(e.target.value));
-    if (this.props.onBlur) input.addEventListener('blur', (e) => this.props.onBlur(e.target.value));
+    if (this.props.onKeyDown) {
+      const keydownHandler = (e) => this.props.onKeyDown(e.key, e.target.value);
+      input.addEventListener('keydown', keydownHandler);
+      this.autoDispose(() => input.removeEventListener('keydown', keydownHandler));
+    }
+    if (this.props.onFocus) {
+      const focusHandler = (e) => this.props.onFocus(e.target.value);
+      input.addEventListener('focus', focusHandler);
+      this.autoDispose(() => input.removeEventListener('focus', focusHandler));
+    }
+    if (this.props.onChange) {
+      const changeHandler = (e) => this.props.onChange(e.target.value);
+      input.addEventListener('change', changeHandler);
+      this.autoDispose(() => input.removeEventListener('change', changeHandler));
+    }
+    if (this.props.onBlur) {
+      const blurHandler = (e) => this.props.onBlur(e.target.value);
+      input.addEventListener('blur', blurHandler);
+      this.autoDispose(() => input.removeEventListener('blur', blurHandler));
+    }
   }
 }
 

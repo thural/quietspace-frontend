@@ -49,7 +49,9 @@ export class VirtualListView extends BaseView {
   }
 
   bindEvents() {
-    this._scrollContainer.addEventListener('scroll', () => this._renderVisibleItems(), { passive: true });
+    const scrollHandler = () => this._renderVisibleItems();
+    this._scrollContainer.addEventListener('scroll', scrollHandler, { passive: true });
+    this.autoDispose(() => this._scrollContainer.removeEventListener('scroll', scrollHandler));
   }
 
   _getTotalHeight() {
@@ -112,6 +114,7 @@ export class VirtualListView extends BaseView {
       () => this._renderVisibleItems(),
       { root: this._scrollContainer, threshold: 0 }
     );
+    this.autoDispose(() => this._observer.disconnect());
   }
 
   _destroyAllInstances() {

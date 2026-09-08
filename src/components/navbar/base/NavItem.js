@@ -23,11 +23,14 @@ export class NavItemView extends BaseView {
   }
 
   bindEvents() {
-    this.element.querySelector('a').addEventListener('click', (e) => {
+    const anchor = this.element.querySelector('a');
+    const clickHandler = (e) => {
       e.preventDefault();
       window.history.pushState({}, '', this.props.linkTo);
       emit(EVENT.ROUTE_NAVIGATE, this.props.linkTo);
-    });
+    };
+    anchor.addEventListener('click', clickHandler);
+    this.autoDispose(() => anchor.removeEventListener('click', clickHandler));
   }
 }
 

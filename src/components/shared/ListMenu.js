@@ -56,6 +56,12 @@ export class ListMenuView extends BaseView {
     iconEl.addEventListener('click', toggleDisplay);
     overlay.addEventListener('click', hideMenu);
     list.addEventListener('click', hideMenu);
+
+    this.autoDispose(() => {
+      iconEl.removeEventListener('click', toggleDisplay);
+      overlay.removeEventListener('click', hideMenu);
+      list.removeEventListener('click', hideMenu);
+    });
   }
 }
 

@@ -67,11 +67,13 @@ export class UserCardView extends BaseView {
   }
 
   bindEvents() {
-    this.element.addEventListener('click', () => {
+    const clickHandler = () => {
       if (this.presenter) {
         this.presenter.onClick();
       }
-    });
+    };
+    this.element.addEventListener('click', clickHandler);
+    this.autoDispose(() => this.element.removeEventListener('click', clickHandler));
   }
 }
 
