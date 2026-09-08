@@ -1,6 +1,6 @@
 /**
  * Factory function to create View + Presenter pairs.
- * Ensures clean lifecycle management.
+ * Ensures clean lifecycle management with error boundaries.
  *
  * @param {Function} ViewClass - The View class
  * @param {Function} PresenterClass - The Presenter class
@@ -14,7 +14,16 @@ export function createViewPresenterFactory(ViewClass, PresenterClass, services =
 
     presenter.injectServices(services);
 
-    if (presenter.onInit) presenter.onInit(props);
+    if (presenter.onInit) {
+      try {
+        presenter.onInit(props);
+      } catch (error) {
+        console.error(`[ErrorBoundary] Presenter onInit failed:`, error);
+        presenter.destroy();
+        view.destroy();
+        throw error;
+      }
+    }
 
     return {
       mount(container) {

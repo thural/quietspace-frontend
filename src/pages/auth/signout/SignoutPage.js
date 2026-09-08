@@ -1,5 +1,4 @@
-import { useAuthStore } from '@/modules/store/stores.js';
-import { createSignout } from './hooks/useSignout.js';
+import { createSignoutService } from '@/services/hook/auth/signoutService.js';
 import LoaderStyled from '@/components/shared/LoaderStyled.js';
 import Typography from '@/components/shared/Typography.js';
 
@@ -13,10 +12,7 @@ export function SignoutPage() {
 
   return {
     mount(container) {
-      const { setIsAuthenticated } = useAuthStore.getState();
-      setIsAuthenticated(false);
-
-      const { isLoading, isError, error } = createSignout();
+      const { isLoading, isError, error } = createSignoutService();
 
       root = document.createElement('div');
 
