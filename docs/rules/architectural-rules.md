@@ -1,0 +1,149 @@
+# Architectural Rules
+
+## Overview
+
+This document defines the enforced architectural rules for the QuietSpace frontend codebase. All contributions must comply with these rules.
+
+## Layered System
+
+The codebase is organized into strict layers. Dependencies must flow strictly downward.
+
+### Layer Reference
+
+```
+L5  App Composition (Routes, Pages)
+L4  Platform (PWA / Realtime Infra)
+L3  MVP Components
+  L3a Views
+  L3b Presenters
+  L3c Factories
+L2  Services
+L1  Global State / Data Access
+L0  Core Foundations (EventBus, BaseView, BasePresenter)
+Module Facades (src/modules/*)
+```
+
+### Dependency Flow
+
+```
+L5 -> L3c -> { L3a, L3b } -> L2 -> L1 -> Module Facades -> L0
+```
+
+**Rule:** Dependencies must strictly flow downward. L4 and L2 may communicate only across a defined platform API boundary.
+
+---
+
+## L0 Core Foundations
+
+**Rule:** L0 must have zero application dependencies.
+
+- **Forbidden:** Importing from `src/services/*`, `src/components/*`, `src/api/*`, or `src/pages/*`
+- **Forbidden:** Direct use of `document.querySelector` — must use scoped `this.$` (provided by `BaseView`)
+
+L0 provides: `EventBus`, `BaseView`, `BasePresenter`, `ServiceRegistry`, `RouterService` interface
+
+---
+
+## L1 Global State / Data Access
+
+**Rule:** L1 must own all shared client state and expose subscribe/get/mutate APIs.
+
+- **Forbidden:** Direct DOM access
+- **Forbidden:** View imports
+- **Forbidden:** STOMP lifecycle management
+
+L1 provides: Stores (Zustand), data hooks (`usePostData`, `useCommentData`, etc.), API query utilities
+
+---
+
+## L2 Services
+
+**Rule:** Services contain business logic only. They must be registered once in `bootstrap.js` and injected into Presenters via Factories.
+
+- **StompService:** Must act as a singleton, managing the WebSocket lifecycle (lazy init, exponential backoff) and serving as the sole domain manager that parses schemas and emits domain events
+- **Validation:** Logic must be extracted from Presenters and centralized in a dedicated L2 Validation Service
+- **OfflineQueue:** Must utilize a formal, deterministic merging strategy with explicit conflict precedence rules and idempotent mutation markers
+- **Forbidden:**
+  - DOM access, touching `this.element`, calling `view.*` methods
+  - Importing Views, Presenters, or Factories
+  - `alert()` — use `emit(EVENT.ERROR, ...)` or return error objects
+  - `window.location.href` — use `RouterService.navigatePath()`
+
+---
+
+## L3 MVP Components
+
+### L3a Views
+
+**Rule:** Views are dumb UI components that handle only DOM rendering and event binding.
+
+- Updates must be incremental using `patchProps`; `render()` is reserved for mount or structural changes
+- Event listeners must be handled via `this.delegate()` or paired with `autoDispose` if using raw `addEventListener`
+- **Sibling Views must not import each other** — use factory injection (`createXxxView` props)
+- **Forbidden:**
+  - Service/store imports
+  - `fetch`, STOMP subscriptions
+  - EventBus subscriptions for business logic
+  - Business state
+  - `document.querySelector`
+
+### L3b Presenters
+
+**Rule:** Presenters handle pure JavaScript logic with no DOM interaction. They drive the View through its narrow update API.
+
+- Must derive domain state directly from L1 Stores; creating isolated, divergent local caches of domain data is prohibited
+- **Forbidden:**
+  - Use of `document`, `this.element`, `querySelector`
+  - Importing Views, Factories, or Router directly (use `injectServices` for navigation)
+
+### L3c Factories
+
+**Rule:** Factories are the sole constructor of View+Presenter pairs, handling DI wiring and returning `mount()` and `destroy()` methods.
+
+- Must inject all child View factories into parent Views via props
+- Must inject all L2 services into Presenters via `injectServices()`
+- **Forbidden:** Business logic and DOM building
+
+---
+
+## L4 Platform (PWA / Realtime Infra)
+
+**Rule:** L4 handles platform concerns only.
+
+- **Forbidden:** Importing application Views or Presenters
+- **Forbidden:** Housing business logic in the Service Worker beyond cache routing and queue flushing
+
+---
+
+## L5 App Composition
+
+**Rule:** L5 wires the application together. Routes must map to factory functions, never directly to View classes.
+
+- Pages must call `instance.destroy()` upon route navigation to clean up children and disposers
+- Presenter `onInit` and data parsing must be wrapped in try/catch error boundaries to prevent routing layer crashes
+- **Forbidden:**
+  - Directly instantiating views (`new XxxView()`)
+  - Directly instantiating services in routes
+  - Placing business logic in pages
+
+---
+
+## Cross-Cutting UI / Performance Rules
+
+1. **Animations:** Must solely use `transform` and `opacity` (with `will-change`). Loops manipulating `top`, `left`, or `height` are prohibited.
+
+2. **Web Workers:** Heavy operations (large STOMP payloads, image compression) must be offloaded to Web Workers, keeping the UI thread unblocked.
+
+3. **Virtualization:** Rendering large lists requires virtualization (IntersectionObserver). Holding thousands of nodes in the DOM is not allowed.
+
+4. **EventBus:** The L0 EventBus is limited to transient, app-wide signals (like offline status). Passing heavy data payloads through the EventBus is forbidden.
+
+5. **Module Facades:** Cross-module imports are forbidden. Use `@/modules/utils` unified facade instead of direct sub-module paths.
+
+---
+
+## Enforcement
+
+- **Test Suite:** 144 test suites / 1233 tests must pass
+- **Lint:** `npx eslint .` must pass
+- **Step-by-Step:** Each architectural fix must be self-contained: fix + test + commit
