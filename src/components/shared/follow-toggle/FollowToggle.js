@@ -1,13 +1,12 @@
 import { BaseView } from '@/core/BaseView';
-import { LightButtonView } from '../buttons/LightButton.js';
 
 /**
  * FollowToggleView - Follow/unfollow toggle button (dumb view)
  * All business logic handled by FollowTogglePresenter.
  */
 export class FollowToggleView extends BaseView {
-  constructor({ user = null } = {}) {
-    super({ user });
+  constructor({ user = null, createLightButton = null } = {}) {
+    super({ user, createLightButton });
     this._user = null;
   }
 
@@ -37,18 +36,20 @@ export class FollowToggleView extends BaseView {
 
     const followStatus = this._user.isFollowing ? 'unfollow' : 'follow';
 
-    const button = new LightButtonView({
-      name: followStatus,
-      handleClick: (event) => {
-        event.stopPropagation();
-        event.preventDefault();
-        if (this.presenter) {
-          this.presenter.onToggleFollow();
-        }
-      },
-    });
-    this.element.appendChild(button.render());
-    this.children.push(button);
+    if (this.props.createLightButton) {
+      const button = this.props.createLightButton({
+        name: followStatus,
+        handleClick: (event) => {
+          event.stopPropagation();
+          event.preventDefault();
+          if (this.presenter) {
+            this.presenter.onToggleFollow();
+          }
+        },
+      });
+      button.mount(this.element);
+      this.children.push(button);
+    }
   }
 }
 

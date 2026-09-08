@@ -1,22 +1,18 @@
 import { BaseView } from '@/core/BaseView';
-import { TypographyView } from '@/components/shared/Typography.js';
-import { SwitchStyledView } from '@/components/shared/SwitchStyled.js';
-import { SettingsPanelView } from '../SettingsPanel.js';
-import { ProfilePhotoModifierView } from '../profile-photo-modifier/ProfilePhotoModifier.js';
 
 const PRIVACY_DESCRIPTION = 'When enabled, only approved followers can see your posts.';
 
 const SETTINGS_TAB_REGISTRY = {
   profile: {
     label: 'Profile',
-    render: (data, instances, view) => {
+    render: (data, instances, view, factories) => {
       const fragment = document.createDocumentFragment();
-      const photoModifier = new ProfilePhotoModifierView();
-      fragment.appendChild(photoModifier.render());
+      const photoModifier = factories.createProfilePhotoModifier();
+      photoModifier.mount(fragment);
       instances.push(photoModifier);
 
-      const bioLabel = new TypographyView({ type: 'h4', textContent: 'Bio' });
-      fragment.appendChild(bioLabel.render());
+      const bioLabel = factories.createTypography({ type: 'h4', textContent: 'Bio' });
+      bioLabel.mount(fragment);
       instances.push(bioLabel);
 
       const bioInput = document.createElement('textarea');
@@ -32,18 +28,18 @@ const SETTINGS_TAB_REGISTRY = {
   },
   privacy: {
     label: 'Privacy',
-    render: (data, instances) => {
+    render: (data, instances, view, factories) => {
       const fragment = document.createDocumentFragment();
-      const privacyPanel = new SettingsPanelView({ label: 'Privacy Settings', isPending: data.isPending, handleSubmit: data.handleSubmit });
-      fragment.appendChild(privacyPanel.render());
+      const privacyPanel = factories.createSettingsPanel({ label: 'Privacy Settings', isPending: data.isPending, handleSubmit: data.handleSubmit });
+      privacyPanel.mount(fragment);
       instances.push(privacyPanel);
 
-      const toggle = new SwitchStyledView({
+      const toggle = factories.createSwitchStyled({
         checked: data.settings?.isPrivateAccount || false,
         handleChange: data.handleSwitchChange,
         label: PRIVACY_DESCRIPTION,
       });
-      fragment.appendChild(toggle.render());
+      toggle.mount(fragment);
       instances.push(toggle);
       return fragment;
     },
@@ -87,13 +83,19 @@ const SETTINGS_TAB_REGISTRY = {
 };
 
 export class SettingContainerView extends BaseView {
-  constructor({ tabRegistry = SETTINGS_TAB_REGISTRY } = {}) {
-    super({ tabRegistry });
+  constructor({ tabRegistry = SETTINGS_TAB_REGISTRY, createTypography = null, createSettingsPanel = null, createSwitchStyled = null, createProfilePhotoModifier = null } = {}) {
+    super({ tabRegistry, createTypography, createSettingsPanel, createSwitchStyled, createProfilePhotoModifier });
     this._error = null;
     this._currentTab = 'profile';
     this._panelInstances = [];
     this._tabRegistry = tabRegistry;
     this._settingsData = null;
+    this._factories = {
+      createTypography: createTypography,
+      createSettingsPanel: createSettingsPanel,
+      createSwitchStyled: createSwitchStyled,
+      createProfilePhotoModifier: createProfilePhotoModifier,
+    };
   }
 
   template() {
@@ -128,9 +130,13 @@ export class SettingContainerView extends BaseView {
 
     const { settings, isPending, handleChange, handleSwitchChange, handleSubmit } = this._settingsData;
 
-    const heading = new TypographyView({ type: 'h2', textContent: 'settings' });
-    this.element.insertBefore(heading.render(), this.$('.tab-bar'));
-    this.children.push(heading);
+    if (this._factories.createTypography) {
+      const heading = this._factories.createTypography({ type: 'h2', textContent: 'settings' });
+      const headingWrapper = document.createElement('div');
+      heading.mount(headingWrapper);
+      this.element.insertBefore(headingWrapper, this.$('.tab-bar'));
+      this.children.push(heading);
+    }
 
     const tabBar = this.$('.tab-bar');
     const content = this.$('.settings-content');
@@ -146,7 +152,7 @@ export class SettingContainerView extends BaseView {
 
       const tabEntry = this._tabRegistry[this._currentTab];
       if (tabEntry) {
-        const panelContent = tabEntry.render({ settings, isPending, handleChange, handleSwitchChange, handleSubmit }, this._panelInstances, this);
+        const panelContent = tabEntry.render({ settings, isPending, handleChange, handleSwitchChange, handleSubmit }, this._panelInstances, this, this._factories);
         panel.appendChild(panelContent);
       }
 
@@ -201,8 +207,8 @@ export class SettingContainerView extends BaseView {
   }
 }
 
-export function SettingContainer() {
-  const instance = new SettingContainerView();
+export function SettingContainer(props) {
+  const instance = new SettingContainerView(props);
   return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
 }
 export default SettingContainer;

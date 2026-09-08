@@ -1,22 +1,17 @@
 import { BaseView } from '@/core/BaseView';
-import { TypographyView } from '../shared/Typography.js';
-import { LoginFormView } from './login-form/LoginForm.js';
-import { SignupFormView } from './signup-form/SignupForm.js';
-import { ActivationFormView } from './activation-form/ActivationForm.js';
 import { AuthPages } from '@/constants/domainTypes';
 
-const AUTH_FORM_REGISTRY = {
-  [AuthPages.LOGIN]: (setAuthState, authState) => new LoginFormView({ setAuthState, authState }),
-  [AuthPages.SIGNUP]: (setAuthState, authState) => new SignupFormView({ setAuthState, authState }),
-  [AuthPages.ACTIVATION]: (setAuthState, authState) => new ActivationFormView({ setAuthState, authState }),
-};
 
 export class AuthContainerView extends BaseView {
-  constructor({ formRegistry = AUTH_FORM_REGISTRY } = {}) {
-    super({ formRegistry });
+  constructor({ createLoginForm = null, createSignupForm = null, createActivationForm = null, createTypography = null } = {}) {
+    super({ createLoginForm, createSignupForm, createActivationForm, createTypography });
     this._authState = { page: AuthPages.LOGIN, formData: { email: '', password: '' } };
     this._currentForm = null;
-    this._formRegistry = formRegistry;
+    this._formFactories = {
+      [AuthPages.LOGIN]: createLoginForm,
+      [AuthPages.SIGNUP]: createSignupForm,
+      [AuthPages.ACTIVATION]: createActivationForm,
+    };
   }
 
   template() {
@@ -28,17 +23,20 @@ export class AuthContainerView extends BaseView {
 
   mountChildren() {
     const greeting = this.$('.greeting-text');
-    const h1 = new TypographyView({ type: 'h1', textContent: 'QuietSpace', style: { fontSize: '4rem' } });
-    greeting.appendChild(h1.render());
-    this.children.push(h1);
 
-    const sub1 = new TypographyView({ textContent: 'social media without distraction', style: { fontSize: '1.5rem' } });
-    greeting.appendChild(sub1.render());
-    this.children.push(sub1);
+    if (this.props.createTypography) {
+      const h1 = this.props.createTypography({ type: 'h1', textContent: 'QuietSpace', style: { fontSize: '4rem' } });
+      h1.mount(greeting);
+      this.children.push(h1);
 
-    const sub2 = new TypographyView({ textContent: 'where free speech and privacy is the priority' });
-    greeting.appendChild(sub2.render());
-    this.children.push(sub2);
+      const sub1 = this.props.createTypography({ textContent: 'social media without distraction', style: { fontSize: '1.5rem' } });
+      sub1.mount(greeting);
+      this.children.push(sub1);
+
+      const sub2 = this.props.createTypography({ textContent: 'where free speech and privacy is the priority' });
+      sub2.mount(greeting);
+      this.children.push(sub2);
+    }
 
     this._renderForm();
   }
@@ -58,20 +56,20 @@ export class AuthContainerView extends BaseView {
     if (!formContainer) return;
     formContainer.textContent = '';
 
-    const factory = this._formRegistry[this._authState.page];
+    const factory = this._formFactories[this._authState.page];
     if (factory) {
       this._currentForm = factory((s) => this._setAuthState(s), this._authState);
     }
 
     if (this._currentForm) {
-      formContainer.appendChild(this._currentForm.render());
+      this._currentForm.mount(formContainer);
       this.children.push(this._currentForm);
     }
   }
 }
 
-export function AuthContainer() {
-  const instance = new AuthContainerView();
+export function AuthContainer(props) {
+  const instance = new AuthContainerView(props);
   return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
 }
 export default AuthContainer;
