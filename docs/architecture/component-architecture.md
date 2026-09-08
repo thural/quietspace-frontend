@@ -11,6 +11,30 @@ L3b — Presenter (business logic + state mgmt)  ← Tier 1 utils; Tier 3 facade
 L3c — Factory (View + Presenter lifecycle wiring)  ← Tier 1 utils direct; Tier 2/3 via DI
 ```
 
+### File Size Limits (Hard Limits)
+
+Enforceable per-file line limits to prevent bloat and enforce layer responsibility:
+
+| Component Sub-layer | Target Size | Hard Limit | Signal You Exceeded the Limit |
+|---------------------|-------------|------------|------------------------------|
+| **L3c Factory** | 30–60 lines | **100 lines** | Writing inline DOM assembly or business logic inside the factory instead of pure wiring |
+| **L3a View** | 100–200 lines | **300 lines** | Template string is massive, or you are managing complex sub-view lifecycles manually |
+| **L3b Presenter** | 120–220 lines | **300 lines** | Presenter is handling domain validation, payload transformation, or orchestrating too many sub-views |
+
+**L3c Factory Limit Breakdown (Max 100 lines)**
+Factories are thin lifecycle glue. They should only resolve dependencies from `ServiceRegistry`, instantiate the View/Presenter pair, and expose `mount()`/`destroy()` hooks. If a factory exceeds 100 lines, service initialization or mock setups are leaking into the instantiation pipeline.
+
+**L3a View Limit Breakdown (Max 300 lines)**
+Views are "dumb" rendering engines. If a View exceeds 300 lines:
+- **Extract child views:** Break large HTML templates into nested, reusable View instances
+- **Offload transformations:** Pure formatting logic (e.g., date parsing, currency formatting) should be moved to Tier 1 `@/modules/utils/*` functions rather than computed inline
+
+**L3b Presenter Limit Breakdown (Max 300 lines)**
+Because Presenters own state management, event listeners, and view driving, they are at highest risk of file bloat. When a Presenter crosses 300 lines:
+- **Move logic to L2 Services:** Move heavy domain workflows, multi-step retries, or payload normalization into dedicated Layer 2 Services
+- **Move rules to L2 Validation:** Delegate complex inputs and cross-field checks to an L2 Validation Service
+- **Decompose into Sub-MVP Triads:** Break a parent component into child MVP components (e.g., split a `FeedPresenter` into `FeedContainer`, `PostCard`, and `CommentSection` triads)
+
 ### Module Tiering & Component Imports
 
 To maintain strict layer boundaries and avoid unnecessary boilerplate, components interact with modules according to the 3-Tier Module Categorization Model[cite: 13]:
@@ -70,6 +94,7 @@ Every component follows this structure:
 - **Unidirectional flow:** If a post is liked, the Presenter must immediately dispatch the mutation to L1 Global State. All relevant Presenters should derive their state from L1 — never maintain isolated, divergent copies of domain data.
 - **EventBus scope:** Limit the L0 `EventBus` to transient, app-wide signals (e.g., `APP_OFFLINE`, `WS_RECONNECTING`). Do not pass heavy data payloads through the EventBus; this creates invisible dependencies and race conditions that bypass L1 entirely.
 - **State derivation rule:** Presenters must read domain data from L1 Stores, not from sibling Views or local `this.state` caches that can drift out of sync.
+- **UI state ownership:** UI state (`loading`, `isEditing`, `error`, form dirty flags) lives in the Presenter — not extracted to a separate file.
 
 ### Dedicated Validation & Error Isolation
 
@@ -109,12 +134,14 @@ Views are **dumb render engines** that:
 
 Presenters are **pure JS objects with no DOM access** that:
 
-- ✅ **Own component state**: `this.state = { ... }`
+- ✅ **Own component state & UI presentation logic**: `this.state = { ... }` — the Presenter is the single owner of UI state (`loading`, `isEditing`, `error`) and presentation logic (deriving view state from L1 Stores, mapping user actions to L2 Service calls)
 - ✅ **Call L2 Services + L1 Stores**: API calls, payload transforms, validation
 - ✅ **Subscribe to EventBus**: `on(EVENT.EVENT_NAME, handler)` with `autoDispose()` cleanup
 - ✅ **Drive View via update API**: `onStateChange(prev, next)` calls `view.updateXxx()`
 - ✅ **No DOM access**: No `document`, no `this.element`, no `querySelector`
 - ✅ **No View imports**: Presenters don't import Views or other Components
+
+**Critical: Do not extract UI presentation logic into a separate file.** The Presenter's explicit role in the MVP triad *is* to own UI presentation logic and component state. Splitting UI logic out of the Presenter creates the Hollow Presenter Anti-Pattern — the Presenter becomes a hollow pass-through proxy, adding unnecessary indirection (View → UiLogic → Presenter → Service → Store) and file explosion (4 files per component instead of 3).
 
 **Forbidden in Presenters:**
 - ❌ `document` access
@@ -132,6 +159,63 @@ Presenters are **pure JS objects with no DOM access** that:
 - ✅ `setState(partialState)` — merges state and triggers `onStateChange`
 - ✅ `autoDispose(cleanupFn)` — registers cleanup callbacks (unsubscribes, timers)
 - ✅ `destroy()` — runs all disposers, cleans up subscriptions
+
+---
+
+### UI Logic Extraction Anti-Pattern (Why Not a 4th File)
+
+The MVP triad already cleanly divides UI responsibilities across three distinct files:
+
+| Sub-layer | Role | What "UI Logic" Lives Here |
+|-----------|------|----------------------------|
+| **L3a View** | **Dumb Render Engine** | DOM/Render Logic: HTML template string creation, raw DOM event delegation, CSS toggling, DOM element updating (e.g., `view.updatePosts()`) |
+| **L3b Presenter** | **UI State & Business Orchestrator** | Presentation Logic: UI state management (`loading`, `isEditing`, `error`), deriving view state from L1 Stores, mapping user actions to L2 Service calls |
+| **L3c Factory** | **Lifecycle & DI Wiring** | Instantiation Logic: Creates View and Presenter instances, injects L2 Services, wires `mount`/`destroy` lifecycles |
+
+Extracting a 4th "UI Logic" file is an anti-pattern because:
+
+1. **Hollow Presenter Anti-Pattern:** If a separate `UiLogic.js` handles UI states and formatting, the Presenter is left doing nothing except forwarding calls between `UiLogic` and L2 Services.
+2. **Unnecessary Indirection:** A simple user action requires jumping through four files (`View` → `UiLogic` → `Presenter` → `Service` → `Store`).
+3. **File Explosion:** Every UI component would require four files (`WidgetView.js`, `WidgetPresenter.js`, `WidgetFactory.js`, `WidgetUiLogic.js`), drastically increasing cognitive overhead.
+
+#### What to Do When a Presenter Gets Too Large
+
+If a Presenter feels bloated with "UI logic," it usually indicates a boundary violation or poor component sizing — not a need for a fourth file. Apply these refactorings instead:
+
+| Refactoring | When to Apply | How |
+|-------------|---------------|-----|
+| **Extract Pure UI Transformations to Tier 1 Utils** | Stateless UI data formatting (relative dates, string truncation, currency) | Move to `@/modules/utils/*` pure functions |
+| **Delegate Domain Logic to L2 Services** | Complex business orchestration, multi-step API retries, heavy payload mapping | Move logic down to an L2 Domain Service |
+| **Decompose into Sub-MVP Triads** | Component handles multiple distinct features (e.g., feed + post editing + comments) | Break into parent/child MVP components: `FeedContainer`, `PostCard`, `CommentSection` |
+
+---
+
+### L2/L3 Boundary: What Belongs Where
+
+The boundary between Layer 2 Services and Layer 3b Presenters is defined by strictly separating **UI view state and presentation decisions** from **domain business orchestration and transport I/O**.
+
+#### Code That Should NEVER Be in Service Files (L2)
+
+Services must remain pure domain logic with zero UI coupling:
+
+- **UI Component State:** Local display flags and component-specific UI state (e.g., `isModalOpen`, `isEditing`, active tab selections, dropdown toggles)
+- **UI Navigation & Flow Decisions:** Code that decides page redirects, route navigation, or modal toggles based on workflow results
+- **DOM Operations & Markup:** Any usage of `document`, `window`, direct element references, or HTML component markup
+- **Component Layer Imports:** Imports of Views, Presenters, Factories, or Router pages
+- **Direct View Updates:** Invocations that drive UI View updates (e.g., `view.updatePosts()`, `view.showEditForm()`)
+
+#### Code That Should NEVER Be in Presenter Files (L3b) — Move to L2 Services
+
+Presenters must not contain raw infrastructure or domain orchestration logic:
+
+- **Raw Network I/O:** Direct `fetch()`, `axios`, or raw HTTP transport calls
+- **Payload Normalization:** Logic that transforms raw server responses or JSON responses into clean domain objects before updating stores
+- **Complex Domain & Multi-Entity Validation:** Multi-field business validation rules, session authorization checks, or cross-entity rules
+- **Realtime Protocol Handling:** WebSocket connections, STOMP subscription management, frame parsing, and socket heartbeats
+- **Offline Queuing & Conflict Resolution:** Enqueuing offline mutations (`OfflineQueue`), deduplication handling (`idempotentKey`), and conflict strategies (`serverTimestamp > clientTimestamp`)
+- **Resilience & Retry Logic:** Network retry routines, backoff reconnection algorithms, and standard domain error mapping
+
+---
 
 **Required Service Injection Pattern:**
 ```javascript

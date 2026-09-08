@@ -57,7 +57,30 @@ Services are the primary translator for infrastructure modules. Direct consumpti
 
 ---
 
-## Rule 4: Standard Service Contract & Interface
+## Rule 4: L2/L3 Boundary — What Belongs Where
+
+The boundary between Layer 2 Services and Layer 3b Presenters is defined by strictly separating **UI view state and presentation decisions** from **domain business orchestration and transport I/O**.
+
+### Code That Must NEVER Be in Service Files (L2)
+
+- ❌ **UI Component State:** Local display flags (`isModalOpen`, `isEditing`, active tabs, dropdown toggles)
+- ❌ **UI Navigation & Flow Decisions:** Page redirects, route navigation, modal toggles
+- ❌ **DOM Operations & Markup:** `document`, `window`, element references, HTML markup
+- ❌ **Component Layer Imports:** Views, Presenters, Factories, Router pages
+- ❌ **Direct View Updates:** `view.updatePosts()`, `view.showEditForm()`, etc.
+
+### Code That Must NEVER Be in Presenter Files (L3b) — Move to L2 Services
+
+- ❌ **Raw Network I/O:** `fetch()`, `axios`, raw HTTP calls
+- ❌ **Payload Normalization:** Transforming raw server responses into domain objects
+- ❌ **Complex Domain & Multi-Entity Validation:** Cross-field rules, session auth checks, cross-entity rules
+- ❌ **Realtime Protocol Handling:** WebSocket connections, STOMP subscriptions, frame parsing, heartbeats
+- ❌ **Offline Queuing & Conflict Resolution:** `OfflineQueue`, `idempotentKey`, conflict strategies
+- ❌ **Resilience & Retry Logic:** Retry routines, backoff algorithms, domain error mapping
+
+---
+
+## Rule 5: Standard Service Contract & Interface
 
 Every service file must export a clean, mockable unit with an explicit contract.
 
@@ -79,7 +102,7 @@ Every service file must export a clean, mockable unit with an explicit contract.
 
 ---
 
-## Rule 5: Service Implementation Architecture
+## Rule 6: Service Implementation Architecture
 
 ### Dependency Access
 
@@ -97,7 +120,7 @@ Network and validation errors must be caught, mapped to domain error schemas, an
 
 ---
 
-## Rule 6: Data Flow & Store Interaction Matrix
+## Rule 7: Data Flow & Store Interaction Matrix
 
 This matrix defines allowed touchpoints to prevent unregulated mutations.
 
@@ -111,7 +134,7 @@ This matrix defines allowed touchpoints to prevent unregulated mutations.
 
 ---
 
-## Rule 7: Offline & Realtime Processing Engine
+## Rule 8: Offline & Realtime Processing Engine
 
 ### Offline Queue (`OfflineQueue`)
 
@@ -135,7 +158,7 @@ This matrix defines allowed touchpoints to prevent unregulated mutations.
 
 ---
 
-## Rule 8: Service Consumption & Dependency Injection Pipeline
+## Rule 9: Service Consumption & Dependency Injection Pipeline
 
 To maintain complete decoupling, `L2` Services are registered centrally and injected into `L3` Presenters via Dependency Injection (`ServiceRegistry` IoC container).
 
@@ -152,7 +175,7 @@ L5 Bootstrap -> L0 ServiceRegistry -> L3c Component Factory -> L3b Presenter
 
 ---
 
-## Rule 9: Testing & Mocking Specification
+## Rule 10: Testing & Mocking Specification
 
 Every `L2` service must provide a standardized mock contract so Presenters and Factories can be unit-tested without complex module stubbing.
 
@@ -191,15 +214,17 @@ Before committing any service file, verify:
 - [ ] No `document`, `window`, View, Presenter, Factory, or Router imports (`Rule 2`).
 - [ ] No UI routing or modal logic; only domain results returned (`Rule 2`).
 - [ ] Tier 2 modules consumed only through service encapsulation; `L3` uses `this.services.*` (`Rule 3`).
-- [ ] Normalized return types used; `DomainErrorCode` enum set on every error (`Rule 4`).
-- [ ] `createMock<ServiceName>` exported (`Rule 4`).
-- [ ] `destroy()` implemented for lifecycle cleanup (`Rule 4`).
-- [ ] Downward mutations go through `L1` Stores only; upward communication uses async values / `EventBus` (`Rule 5`).
-- [ ] Raw network errors mapped to domain schemas (`Rule 5`).
-- [ ] Offline mutations use `mutationId` + `idempotentKey`; `OfflineQueue` uses `CONFLICT_STRATEGY` (`Rule 7`).
-- [ ] `StompService` does not expose raw STOMP frames (`Rule 7`).
-- [ ] Services registered in `ServiceRegistry`; Presenters receive via `injectServices()` (`Rule 8`).
-- [ ] Mock contract exported and integration pipeline tested (`Rule 9`).
+- [ ] **L2/L3 Boundary:** No UI state, navigation, DOM, component imports, or view updates in services (`Rule 4`).
+- [ ] **L2/L3 Boundary:** No raw I/O, payload normalization, domain validation, realtime protocols, offline queuing, retry logic in Presenters (`Rule 4`).
+- [ ] Normalized return types used; `DomainErrorCode` enum set on every error (`Rule 5`).
+- [ ] `createMock<ServiceName>` exported (`Rule 5`).
+- [ ] `destroy()` implemented for lifecycle cleanup (`Rule 5`).
+- [ ] Downward mutations go through `L1` Stores only; upward communication uses async values / `EventBus` (`Rule 6`).
+- [ ] Raw network errors mapped to domain schemas (`Rule 6`).
+- [ ] Offline mutations use `mutationId` + `idempotentKey`; `OfflineQueue` uses `CONFLICT_STRATEGY` (`Rule 8`).
+- [ ] `StompService` does not expose raw STOMP frames (`Rule 8`).
+- [ ] Services registered in `ServiceRegistry`; Presenters receive via `injectServices()` (`Rule 9`).
+- [ ] Mock contract exported and integration pipeline tested (`Rule 10`).
 
 ---
 

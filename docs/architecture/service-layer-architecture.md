@@ -28,6 +28,32 @@ The Service Layer operates as the domain logic engine of the architecture, sitti
 - **No DOM Operations:** Never reference `document`, `window` UI elements, or touch component markup.
 - **No Component Imports:** Strictly forbidden from importing Views, Presenters, Factories, or Router pages.
 - **No UI Flow Logic:** Must not decide UI routing or modal states; return domain results/errors and let L3 Presenters decide how to update views.
+- **Presenter Delegation Signal:** If a Presenter accumulates complex business orchestration, multi-step API retries, or heavy payload mapping, that logic belongs in an L2 Service — not in the Presenter or a separate UI logic file. See `component-architecture.md → "UI Logic Extraction Anti-Pattern → Delegate Domain Logic to L2 Services"`.
+
+### L2/L3 Boundary: What Belongs Where
+
+The boundary between Layer 2 Services and Layer 3b Presenters is defined by strictly separating **UI view state and presentation decisions** from **domain business orchestration and transport I/O**.
+
+#### Code That Should NEVER Be in Service Files (L2)
+
+Services must remain pure domain logic with zero UI coupling:
+
+- **UI Component State:** Local display flags and component-specific UI state (e.g., `isModalOpen`, `isEditing`, active tab selections, dropdown toggles)
+- **UI Navigation & Flow Decisions:** Code that decides page redirects, route navigation, or modal toggles based on workflow results
+- **DOM Operations & Markup:** Any usage of `document`, `window`, direct element references, or HTML component markup
+- **Component Layer Imports:** Imports of Views, Presenters, Factories, or Router pages
+- **Direct View Updates:** Invocations that drive UI View updates (e.g., `view.updatePosts()`, `view.showEditForm()`)
+
+#### Code That Should NEVER Be in Presenter Files (L3b) — Move to L2 Services
+
+Presenters must not contain raw infrastructure or domain orchestration logic:
+
+- **Raw Network I/O:** Direct `fetch()`, `axios`, or raw HTTP transport calls
+- **Payload Normalization:** Logic that transforms raw server responses or JSON responses into clean domain objects before updating stores
+- **Complex Domain & Multi-Entity Validation:** Multi-field business validation rules, session authorization checks, or cross-entity rules
+- **Realtime Protocol Handling:** WebSocket connections, STOMP subscription management, frame parsing, and socket heartbeats
+- **Offline Queuing & Conflict Resolution:** Enqueuing offline mutations (`OfflineQueue`), deduplication handling (`idempotentKey`), and conflict strategies (`serverTimestamp > clientTimestamp`)
+- **Resilience & Retry Logic:** Network retry routines, backoff reconnection algorithms, and standard domain error mapping
 
 ---
 
