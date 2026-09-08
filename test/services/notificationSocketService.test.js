@@ -2,6 +2,7 @@ import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 
 const onConnectCallbacks = [];
 const subscribeCallbacks = [];
+const mockParsePayload = jest.fn();
 
 jest.unstable_mockModule('@/api/queries/useNotificationQueryCache', () => ({
   handleReceivedNotifcation: jest.fn(),
@@ -42,66 +43,77 @@ jest.unstable_mockModule('@/constants/stompPaths', () => ({
   STOMP_DESTINATIONS: { SUB_NOTIFICATIONS: () => '/sub/n', SUB_NOTIFICATIONS_EVENT: () => '/sub/ne' },
 }));
 
- jest.unstable_mockModule('@/core/EventBus', () => ({
-   emit: jest.fn(),
-   on: jest.fn(),
-   EVENT: {
-     NOTIFICATION_RECEIVED: 'app:notification:received',
-     NOTIFICATION_READ: 'app:notification:read',
-     NOTIFICATION_SEEN_REQUESTED: 'app:notification:seenRequested',
-   },
- }));
+jest.unstable_mockModule('@/core/EventBus', () => ({
+  emit: jest.fn(),
+  on: jest.fn(),
+  EVENT: {
+    NOTIFICATION_RECEIVED: 'app:notification:received',
+    NOTIFICATION_READ: 'app:notification:read',
+    NOTIFICATION_SEEN_REQUESTED: 'app:notification:seenRequested',
+  },
+}));
+
+jest.unstable_mockModule('@/services/workers/payloadParserService', () => ({
+  parsePayload: mockParsePayload,
+}));
 
 const notificationCacheMock = await import('@/api/queries/useNotificationQueryCache');
-const schemaMock = await import('@/api/schemas/notification');
 const { emit, on, EVENT } = await import('@/core/EventBus');
-const { default: notificationSocketService } = await import('@/services/hook/notification/notificationManager.js');
 
 describe('notificationSocketService EventBus broadcasts', () => {
   beforeEach(() => {
     emit.mockClear();
+    on.mockClear();
     onConnectCallbacks.length = 0;
     subscribeCallbacks.length = 0;
     notificationCacheMock.handleReceivedNotifcation.mockClear();
     notificationCacheMock.handleSeenNotification.mockClear();
-    schemaMock.NotificationEventSchema.safeParse.mockReset();
+    mockParsePayload.mockReset();
   });
 
-  it('emits NOTIFICATION_RECEIVED for a non-event notification message', () => {
-    schemaMock.NotificationEventSchema.safeParse.mockReturnValue({ success: false });
+  it('subscribes to NOTIFICATION_SEEN_REQUESTED to mark a card seen', async () => {
+    const { default: notificationSocketService } = await import('@/services/hook/notification/notificationManager.js');
+    notificationSocketService();
 
+    const seenHandler = on.mock.calls.find((c) => c[0] === EVENT.NOTIFICATION_SEEN_REQUESTED)?.[1];
+    expect(seenHandler).toBeDefined();
+    expect(() => seenHandler({ detail: { notificationId: 'n3' } })).not.toThrow();
+  });
+
+  it('emits NOTIFICATION_RECEIVED for a non-event notification message', async () => {
+    const body = { id: 'n1', content: 'hello' };
+    mockParsePayload.mockResolvedValue({
+      parsed: body,
+      results: { notificationEvent: { success: false } },
+    });
+
+    const { default: notificationSocketService } = await import('@/services/hook/notification/notificationManager.js');
     notificationSocketService();
     onConnectCallbacks.forEach(cb => cb());
     const onSubscribe = subscribeCallbacks[0];
     expect(onSubscribe).toBeDefined();
 
-    const body = { id: 'n1', content: 'hello' };
-    onSubscribe({ body: JSON.stringify(body) });
+    await onSubscribe({ body: JSON.stringify(body) });
 
     expect(notificationCacheMock.handleReceivedNotifcation).toHaveBeenCalledWith(body);
     expect(emit).toHaveBeenCalledWith(EVENT.NOTIFICATION_RECEIVED, expect.objectContaining({ notification: body }));
   });
 
-  it('emits NOTIFICATION_READ for a seen-notification event', () => {
-    schemaMock.NotificationEventSchema.safeParse.mockReturnValue({ success: true });
+  it('emits NOTIFICATION_READ for a seen-notification event', async () => {
+    const body = { id: 'n2', seen: true };
+    mockParsePayload.mockResolvedValue({
+      parsed: body,
+      results: { notificationEvent: { success: true } },
+    });
 
+    const { default: notificationSocketService } = await import('@/services/hook/notification/notificationManager.js');
     notificationSocketService();
     onConnectCallbacks.forEach(cb => cb());
     const onSubscribe = subscribeCallbacks[0];
 
-    const body = { id: 'n2', seen: true };
-    onSubscribe({ body: JSON.stringify(body) });
+    await onSubscribe({ body: JSON.stringify(body) });
 
     expect(notificationCacheMock.handleSeenNotification).toHaveBeenCalledWith(body);
     expect(emit).toHaveBeenCalledWith(EVENT.NOTIFICATION_READ, expect.objectContaining({ notification: body }));
-  });
-
-  it('subscribes to NOTIFICATION_SEEN_REQUESTED to mark a card seen', () => {
-    notificationSocketService();
-
-    const seenHandler = on.mock.calls.find((c) => c[0] === EVENT.NOTIFICATION_SEEN_REQUESTED)?.[1];
-    expect(seenHandler).toBeDefined();
-    // Should not throw and should not call emit for an unknown id
-    expect(() => seenHandler({ detail: { notificationId: 'n3' } })).not.toThrow();
   });
 });

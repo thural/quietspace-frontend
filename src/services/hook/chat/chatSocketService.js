@@ -1,6 +1,5 @@
 import chatHandler from "@/services/hook/chat/chatHandler";
 import { getSignedUser } from "@/api/queries/useUserQueryCache";
-import { ChatEventSchema, MessageResponseSchema } from "@/api/schemas/chat";
 import { SocketEventType } from "@/api/schemas/websocket";
 import { useChatStore } from "@/modules/store/stores.js";
 import { WebSocketService } from "@/modules/websocket";
@@ -8,6 +7,7 @@ import { STOMP_DESTINATIONS } from "@/constants/stompPaths";
 import { ZodError } from "zod";
 import { fromZodError } from 'zod-validation-error';
 import { emit, EVENT } from "@/core/EventBus";
+import { parsePayload } from "@/services/workers/payloadParserService";
 
 const {
     hadnleRecievedMessage,
@@ -37,21 +37,25 @@ const onErrorSubscribe = (message) => {
     handleChatException(chatEvent);
 };
 
-const onSubscribe = (message) => {
-    const messageBody = JSON.parse(message.body);
-
-    if (MessageResponseSchema.safeParse(messageBody).success) {
-        return hadnleRecievedMessage(messageBody);
-    }
-
+const onSubscribe = async (message) => {
     try {
-        const chatEvent = ChatEventSchema.parse(messageBody);
-        const handler = EVENT_HANDLER_REGISTRY[chatEvent.type];
+        const { parsed, results } = await parsePayload(message.body, [
+            'messageResponse',
+            'chatEvent',
+        ]);
 
-        if (handler) {
-            return handler(chatEvent);
+        if (results.messageResponse?.success) {
+            return hadnleRecievedMessage(parsed);
         }
-        throw new Error("(!) ChatEventType value is unknown");
+
+        if (results.chatEvent?.success) {
+            const chatEvent = results.chatEvent.data;
+            const handler = EVENT_HANDLER_REGISTRY[chatEvent.type];
+            if (handler) return handler(chatEvent);
+            throw new Error("(!) ChatEventType value is unknown");
+        }
+
+        console.error("No schema matched the incoming chat payload");
     } catch (err) {
         if (err instanceof ZodError) {
             console.error(fromZodError(err).message);

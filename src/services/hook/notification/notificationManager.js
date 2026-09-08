@@ -1,10 +1,10 @@
 import { handleReceivedNotifcation, handleSeenNotification } from "@/api/queries/useNotificationQueryCache";
 import { getSignedUser } from "@/api/queries/useUserQueryCache";
-import { NotificationEventSchema } from "@/api/schemas/notification";
 import { useNotificationStore } from "@/modules/store/stores.js";
 import { WebSocketService } from "@/modules/websocket";
 import { STOMP_DESTINATIONS } from "@/constants/stompPaths";
 import { emit, EVENT, on } from "@/core/EventBus";
+import { parsePayload } from "@/services/workers/payloadParserService";
 
 let _seenListenerRegistered = false;
 
@@ -16,17 +16,24 @@ export const notificationManager = () => {
     const user = getSignedUser();
     const { setClientMethods } = useNotificationStore();
 
-    const onSubscribe = (message) => {
-        const messageBody = JSON.parse(message.body);
-        if (NotificationEventSchema.safeParse(messageBody).success) {
-            handleSeenNotification(messageBody);
-            emit(EVENT.NOTIFICATION_READ, { notification: messageBody });
-        } else {
-            handleReceivedNotifcation(messageBody);
-            emit(EVENT.NOTIFICATION_RECEIVED, {
-                notification: messageBody,
-                receivedAt: Date.now(),
-            });
+    const onSubscribe = async (message) => {
+        try {
+            const { parsed, results } = await parsePayload(message.body, [
+                'notificationEvent',
+            ]);
+
+            if (results.notificationEvent?.success) {
+                handleSeenNotification(parsed);
+                emit(EVENT.NOTIFICATION_READ, { notification: parsed });
+            } else {
+                handleReceivedNotifcation(parsed);
+                emit(EVENT.NOTIFICATION_RECEIVED, {
+                    notification: parsed,
+                    receivedAt: Date.now(),
+                });
+            }
+        } catch (err) {
+            console.error("Error parsing notification payload:", err.message);
         }
     };
 
