@@ -56,7 +56,9 @@ Each step is self-contained: fix + test + commit.
 **Status:** DEFERRED — ~20 Views import sibling Views; requires deep refactoring of component composition patterns
 
 ### Step 11: Add Web Worker for STOMP payload parsing
-**Status:** DEFERRED — Large structural change; low priority
+**Files:** `src/services/workers/payloadParser.worker.js` (new), `src/services/workers/payloadParserService.js` (new), `chatSocketService.js`, `notificationManager.js`
+**Status:** ✅ DONE
+**Fix:** Created web worker for JSON.parse + Zod validation; modified consumers to use async worker-based parsing
 
 ### Step 12: Fix virtualization gaps (MessageList, NotificationList)
 **Status:** DEFERRED — Requires full list component rewrites
@@ -66,4 +68,4 @@ Each step is self-contained: fix + test + commit.
 
 ## Execution Order
 
-Steps 1-3 (L2 fixes) → Steps 4-5 (L3 Presenter fixes) → Step 6 (L5 fixes) → Step 7 (event cleanup) → Steps 8-9 (L1/animation) → Steps 10-13 (larger refactors, deferred)
+Steps 1-3 (L2 fixes) → Steps 4-5 (L3 Presenter fixes) → Step 6 (L5 fixes) → Step 7 (event cleanup) → Steps 8-9 (L1/animation) → Step 11 (web worker) → Steps 10, 12-13 (larger refactors, deferred)
