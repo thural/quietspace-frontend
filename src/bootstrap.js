@@ -3,9 +3,9 @@ import { getChats } from './services/data/useChatData.js';
 import { getNotifications } from './services/data/useNotificationData.js';
 import { NotificationService, registerNotificationService, registerNotificationProviders } from './modules/notification/index.js';
 import { LoggerService, registerLoggerService } from './modules/logging/index.js';
-import { ConnectivityService, registerConnectivityService } from './modules/connectivity/index.js';
-import { PersistenceService, registerPersistenceService } from './modules/persistence/index.js';
-import { ConfigService, registerConfigService } from './modules/config/index.js';
+import { registerConnectivityService } from './modules/connectivity/index.js';
+import { registerPersistenceService } from './modules/persistence/index.js';
+import { registerConfigService } from './modules/config/index.js';
 import { userStatusSocketService } from './services/hook/chat/userStatusSocketService.js';
 import { useChatSocket } from './services/hook/chat/chatSocketService.js';
 import { NetworkService, registerNetworkService } from '@/modules/network';
@@ -166,9 +166,6 @@ export function initializeServices() {
   ServiceRegistry.register('notificationService', NotificationService.createBadgeService);
   ServiceRegistry.register('themeStore', useThemeStore);
   ServiceRegistry.register('viewStore', viewStore);
-  ServiceRegistry.register('connectivity', ConnectivityService);
-  ServiceRegistry.register('persistence', PersistenceService);
-  ServiceRegistry.register('config', ConfigService);
 }
 
 /**
