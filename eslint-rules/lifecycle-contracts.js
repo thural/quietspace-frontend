@@ -25,9 +25,11 @@ export default {
         if (methodName !== 'destroy' && methodName !== 'setState') return;
 
         // Check if this is inside a class that likely extends BasePresenter
-        // We check the class body for extends clause or constructor super call
         const classNode = node.parent?.parent;
-        if (!classNode || classNode.type !== 'ClassDeclaration' && classNode.type !== 'ClassExpression') return;
+        if (!classNode || (classNode.type !== 'ClassDeclaration' && classNode.type !== 'ClassExpression')) return;
+
+        // Ensure the class actually extends a base class (e.g., BasePresenter) to avoid false positives
+        if (!classNode.superClass) return;
 
         // Look for super call inside method body
         let hasSuperCall = false;

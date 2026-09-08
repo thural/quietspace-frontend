@@ -26,11 +26,11 @@ export default [
     },
     settings: {
       'boundaries/elements': [
-        { type: 'L0_Core', pattern: 'src/core/*', capture: ['path'] },
-        { type: 'L1_State', pattern: 'src/services/store/*', capture: ['path'] },
-        { type: 'L2_Services', pattern: 'src/services/*', capture: ['path'] },
-        { type: 'L3_MVP', pattern: 'src/components/*', capture: ['path'] },
-        { type: 'L4_Platform', pattern: 'public/*', capture: ['path'] },
+        { type: 'L0_Core', pattern: 'src/core/**', capture: ['path'] },
+        { type: 'L1_State', pattern: 'src/services/store/**', capture: ['path'] },
+        { type: 'L2_Services', pattern: 'src/services/**', capture: ['path'] },
+        { type: 'L3_MVP', pattern: 'src/components/**', capture: ['path'] },
+        { type: 'L4_Platform', pattern: 'public/**', capture: ['path'] },
         { type: 'L5_App', pattern: 'src/bootstrap.js', capture: ['path'] },
       ],
     },
@@ -54,14 +54,21 @@ export default [
       'no-restricted-imports': [
         'error',
         {
-          paths: [
-            { name: 'src/modules/websocket', message: 'L3 must consume websocket via L2 Services (DI)' },
-            { name: 'src/modules/network/client', message: 'L3 must consume network via L2 Services (DI)' },
-            { name: 'src/modules/cache', message: 'L3 must consume cache via L2 Services (DI)' },
-            { name: 'src/modules/store', message: 'L3 must consume store via L2 Services (DI)' },
-          ],
           patterns: [
-            { group: ['src/services/**'], message: 'Presenters must use this.services.* (DI), never direct imports', allowTypeImports: false },
+            {
+              group: [
+                '**/modules/websocket/**',
+                '**/modules/network/**',
+                '**/modules/cache/**',
+                '**/modules/store/**',
+              ],
+              message: 'L3 Components must consume Tier 2 infrastructure modules exclusively via injected L2 Services (DI).',
+            },
+            {
+              group: ['**/services/**'],
+              message: 'Presenters must consume operations via this.services.* (DI), never direct static imports.',
+              allowTypeImports: false,
+            },
           ],
         },
       ],
@@ -81,23 +88,6 @@ export default [
 
       // Custom lifecycle contracts: LSP contracts for Presenters (destroy/setState super calls)
       'lifecycle/contracts': 'error',
-
-      // Prevent direct DOM selectors in service and presenter files
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: 'CallExpression[callee.name="querySelector"]',
-          message: 'Direct querySelector forbidden — use scoped this.$() or EventBus',
-        },
-        {
-          selector: 'CallExpression[callee.name="getElementById"]',
-          message: 'Direct getElementById forbidden — use scoped this.$()',
-        },
-        {
-          selector: 'MemberExpression[object.name="document"][property.name="body"]',
-          message: 'document.body access forbidden',
-        },
-      ],
     },
   },
   {
@@ -107,6 +97,21 @@ export default [
         'error',
         { name: 'document', message: 'Presenters and Services must not reference document directly' },
         { name: 'window', message: 'Presenters and Services must not reference window directly' },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'CallExpression[callee.name="querySelector"]',
+          message: 'Direct querySelector forbidden in Presenters/Services — use scoped view methods',
+        },
+        {
+          selector: 'CallExpression[callee.name="getElementById"]',
+          message: 'Direct getElementById forbidden in Presenters/Services',
+        },
+        {
+          selector: 'MemberExpression[object.name="document"][property.name="body"]',
+          message: 'document.body access forbidden in Presenters/Services',
+        },
       ],
     },
   },

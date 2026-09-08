@@ -1,7 +1,7 @@
 /**
  * Dependency Cruiser — Architecture Graph Validation
  */
-module.exports = {
+export default {
   forbidden: [
     {
       name: 'no-import-L0-to-upper',
