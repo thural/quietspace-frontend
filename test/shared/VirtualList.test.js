@@ -8,7 +8,7 @@ class MockIntersectionObserver {
 }
 globalThis.IntersectionObserver = MockIntersectionObserver;
 
-import { VirtualList } from '@/components/shared/VirtualList';
+import { VirtualList, VirtualListView } from '@/components/shared/VirtualList';
 
 describe('VirtualList (factory wrapper)', () => {
   let container;
@@ -109,5 +109,55 @@ describe('VirtualList (factory wrapper)', () => {
     list.mount(container);
     expect(container.firstChild).toBeInstanceOf(HTMLElement);
     list.destroy();
+  });
+});
+
+describe('VirtualListView pagination', () => {
+  let container;
+
+  beforeEach(() => {
+    container = document.createElement('div');
+    container.style.height = '500px';
+    document.body.appendChild(container);
+  });
+
+  afterEach(() => {
+    container.remove();
+  });
+
+  it('should not call fetchNextPage when hasNextPage is false', () => {
+    const items = Array.from({ length: 20 }, (_, i) => ({ id: i }));
+    const renderItem = jest.fn(() => ({ mount: jest.fn(), destroy: jest.fn() }));
+    const fetchNextPage = jest.fn();
+
+    const list = VirtualList({
+      items,
+      renderItem,
+      itemHeight: 50,
+      hasNextPage: false,
+      isFetchingNextPage: false,
+      fetchNextPage,
+    });
+    list.mount(container);
+
+    expect(fetchNextPage).not.toHaveBeenCalled();
+  });
+
+  it('should not call fetchNextPage when isFetchingNextPage is true', () => {
+    const items = Array.from({ length: 20 }, (_, i) => ({ id: i }));
+    const renderItem = jest.fn(() => ({ mount: jest.fn(), destroy: jest.fn() }));
+    const fetchNextPage = jest.fn();
+
+    const list = VirtualList({
+      items,
+      renderItem,
+      itemHeight: 50,
+      hasNextPage: true,
+      isFetchingNextPage: true,
+      fetchNextPage,
+    });
+    list.mount(container);
+
+    expect(fetchNextPage).not.toHaveBeenCalled();
   });
 });
