@@ -1,18 +1,20 @@
 import { BaseView } from '@/core/BaseView';
-import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
-import { PostSkeletonView } from '@/components/shared/PostSkeleton';
-import { UserDetailsView } from '@/components/shared/UserDetails';
-import { UserAvatarPhotoView } from '@/components/shared/user-avatar-photo/UserAvatarPhoto';
-import { PostMenuView } from '@/components/feed/post-menu/PostMenu';
-import { PostCardView } from '@/components/feed/post-card/PostCard';
 
-/**
- * RepostCardView - Repost card component (dumb view)
- * All business logic handled by RepostCardPresenter.
- */
 export class RepostCardView extends BaseView {
-  constructor({ post = null, isPostsLoading = false } = {}) {
-    super({ post, isPostsLoading });
+  constructor({
+    post = null, isPostsLoading = false,
+    createErrorComponent = null,
+    createPostSkeleton = null,
+    createUserDetails = null,
+    createUserAvatarPhoto = null,
+    createPostMenu = null,
+    createPostCard = null,
+  } = {}) {
+    super({
+      post, isPostsLoading,
+      createErrorComponent, createPostSkeleton, createUserDetails,
+      createUserAvatarPhoto, createPostMenu, createPostCard,
+    });
     this._user = null;
     this._data = null;
     this._post = null;
@@ -25,18 +27,22 @@ export class RepostCardView extends BaseView {
   setLoading(isLoading) {
     if (isLoading) {
       this.element.textContent = '';
-      const skeleton = new PostSkeletonView();
-      this.element.appendChild(skeleton.render());
-      this.children.push(skeleton);
+      if (this.props.createPostSkeleton) {
+        const skeleton = this.props.createPostSkeleton();
+        skeleton.mount(this.element);
+        this.children.push(skeleton);
+      }
     }
   }
 
   setError(error) {
     if (error) {
       this.element.textContent = '';
-      const err = new ErrorComponentView({ message: error.message || error.message });
-      this.element.appendChild(err.render());
-      this.children.push(err);
+      if (this.props.createErrorComponent) {
+        const err = this.props.createErrorComponent({ message: error.message || error.message });
+        err.mount(this.element);
+        this.children.push(err);
+      }
     }
   }
 
@@ -46,9 +52,11 @@ export class RepostCardView extends BaseView {
     this._post = post;
 
     if (!user || !this._data) {
-      const skeleton = new PostSkeletonView();
-      this.element.appendChild(skeleton.render());
-      this.children.push(skeleton);
+      if (this.props.createPostSkeleton) {
+        const skeleton = this.props.createPostSkeleton();
+        skeleton.mount(this.element);
+        this.children.push(skeleton);
+      }
       return;
     }
 
@@ -56,26 +64,32 @@ export class RepostCardView extends BaseView {
     headline.style.cssText = 'display:flex;align-items:center;gap:0.5rem;';
 
     const repostIcon = document.createElement('div');
-    repostIcon.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>';
+    repostIcon.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1 4 4H3"/></svg>';
     headline.appendChild(repostIcon);
 
-    const avatar = new UserAvatarPhotoView({ userId: user.id, size: '2rem' });
-    headline.appendChild(avatar.render());
-    this.children.push(avatar);
+    if (this.props.createUserAvatarPhoto) {
+      const avatar = this.props.createUserAvatarPhoto({ userId: user.id, size: '2rem' });
+      avatar.mount(headline);
+      this.children.push(avatar);
+    }
 
     const userDetailsWrapper = document.createElement('div');
-    const details = new UserDetailsView({ user, scale: 5, isDisplayEmail: false });
-    userDetailsWrapper.appendChild(details.render());
+    if (this.props.createUserDetails) {
+      const details = this.props.createUserDetails({ user, scale: 5, isDisplayEmail: false });
+      details.mount(userDetailsWrapper);
+      this.children.push(details);
+    }
     headline.appendChild(userDetailsWrapper);
-    this.children.push(details);
 
     const repostedText = document.createElement('span');
     repostedText.textContent = 'reposted';
     headline.appendChild(repostedText);
 
-    const menu = new PostMenuView({ postId: post.repost.id, isRepost: true, ...userData });
-    headline.appendChild(menu.render());
-    this.children.push(menu);
+    if (this.props.createPostMenu) {
+      const menu = this.props.createPostMenu({ postId: post.repost.id, isRepost: true, ...userData });
+      menu.mount(headline);
+      this.children.push(menu);
+    }
 
     this.element.appendChild(headline);
 
@@ -84,9 +98,11 @@ export class RepostCardView extends BaseView {
     textEl.style.cssText = 'margin:0.5rem 0;font-size:0.875rem;';
     this.element.appendChild(textEl);
 
-    const postCard = new PostCardView({ post, isMenuHidden: true });
-    this.element.appendChild(postCard.render());
-    this.children.push(postCard);
+    if (this.props.createPostCard) {
+      const postCard = this.props.createPostCard({ post, isMenuHidden: true });
+      postCard.mount(this.element);
+      this.children.push(postCard);
+    }
   }
 
   render() {

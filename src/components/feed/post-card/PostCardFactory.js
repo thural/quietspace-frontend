@@ -12,4 +12,5 @@ export function createPostCardFactory() {
   );
 }
 
+export const PostCardFactory = createPostCardFactory;
 export default createPostCardFactory;
