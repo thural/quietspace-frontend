@@ -1,6 +1,4 @@
 import { BaseView } from '@/core/BaseView';
-import { PhotoDisplayView } from '@/components/shared/PhotoDisplay';
-import { PollBoxView } from '../poll-item/Poll';
 
 const DEFAULT_CONTENT_BLOCKS = [
   {
@@ -13,32 +11,11 @@ const DEFAULT_CONTENT_BLOCKS = [
       return textEl;
     },
   },
-  {
-    key: 'photo',
-    test: (post) => !!post?.photo,
-    render: (post, children) => {
-      const photo = new PhotoDisplayView({ photoResponse: post.photo });
-      children.push(photo);
-      return photo.render();
-    },
-  },
-  {
-    key: 'poll',
-    test: (post) => !!post?.poll,
-    render: (post, children) => {
-      const poll = new PollBoxView({ postId: post.id, pollData: post.poll });
-      children.push(poll);
-      return poll.render();
-    },
-  },
 ];
 
-/**
- * PostContentView - Post content with text, photo, and poll
- */
 export class PostContentView extends BaseView {
-  constructor({ post = null, handleContentClick = null, contentBlocks = DEFAULT_CONTENT_BLOCKS } = {}) {
-    super({ post, handleContentClick, contentBlocks });
+  constructor({ post = null, handleContentClick = null, contentBlocks = DEFAULT_CONTENT_BLOCKS, createPhotoDisplay = null, createPollBox = null } = {}) {
+    super({ post, handleContentClick, contentBlocks, createPhotoDisplay, createPollBox });
   }
 
   template() {
@@ -56,7 +33,7 @@ export class PostContentView extends BaseView {
   mountChildren() {
     this.props.contentBlocks.forEach(({ test, render }) => {
       if (test(this.props.post)) {
-        const el = render(this.props.post, this.children);
+        const el = render(this.props.post, this.children, this.props);
         if (el) this.element.appendChild(el);
       }
     });

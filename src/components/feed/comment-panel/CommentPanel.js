@@ -1,31 +1,26 @@
 import { BaseView } from '@/core/BaseView';
-import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
-import { LoaderStyledView } from '@/components/shared/LoaderStyled';
-import { CommentBoxView } from '../comment-item/Comment';
-import { CommentReplyView } from '../comment-reply/CommentReply';
 
-const COMMENT_RENDERERS = {
+const DEFAULT_COMMENT_RENDERERS = {
   root: {
     test: (comment) => !comment.parentId,
-    render: (comment) => new CommentBoxView({ comment }),
+    render: (comment, allComments, props) => {
+      if (props.createCommentBox) return props.createCommentBox({ comment });
+      return null;
+    },
   },
   reply: {
     test: (comment) => !!comment.parentId,
-    render: (comment, allComments) => {
+    render: (comment, allComments, props) => {
       const repliedComment = allComments.find(c => c.id === comment.parentId);
-      return new CommentReplyView({ comment, repliedComment });
+      if (props.createCommentReply) return props.createCommentReply({ comment, repliedComment });
+      return null;
     },
   },
 };
 
-/**
- * CommentPanelView - Panel displaying comments for a post
- * Dumb UI view that only handles DOM rendering.
- * Business logic is delegated to CommentPanelPresenter.
- */
 export class CommentPanelView extends BaseView {
-  constructor({ postId = null, commentRenderers = COMMENT_RENDERERS } = {}) {
-    super({ postId, commentRenderers });
+  constructor({ postId = null, commentRenderers = DEFAULT_COMMENT_RENDERERS, createErrorComponent = null, createLoaderStyled = null } = {}) {
+    super({ postId, commentRenderers, createErrorComponent, createLoaderStyled });
     this._comments = null;
     this._error = null;
     this._postId = postId;
@@ -37,24 +32,29 @@ export class CommentPanelView extends BaseView {
 
   mountChildren() {
     if (this._error) {
-      const err = new ErrorComponentView({ message: 'could not load comments' });
-      this.element.appendChild(err.render());
-      this.children.push(err);
+      if (this.props.createErrorComponent) {
+        const err = this.props.createErrorComponent({ message: 'could not load comments' });
+        err.mount(this.element);
+        this.children.push(err);
+      }
       return;
     }
 
     if (!this._comments) return;
 
     if (this._comments.isLoading) {
-      const loader = new LoaderStyledView();
-      this.element.appendChild(loader.render());
-      this.children.push(loader);
+      if (this.props.createLoaderStyled) {
+        const loader = this.props.createLoaderStyled();
+        loader.mount(this.element);
+        this.children.push(loader);
+      }
     } else if (this._comments.isError) {
-      const err = new ErrorComponentView({ message: 'could not load comments' });
-      this.element.appendChild(err.render());
-      this.children.push(err);
+      if (this.props.createErrorComponent) {
+        const err = this.props.createErrorComponent({ message: 'could not load comments' });
+        err.mount(this.element);
+        this.children.push(err);
+      }
     } else if (this._comments.data?.page.totalElements === 0) {
-      // No comments to display
     } else {
       const allComments = this._comments.data?.content || [];
       const renderers = Object.values(this.props.commentRenderers);
@@ -62,9 +62,11 @@ export class CommentPanelView extends BaseView {
       allComments.forEach(comment => {
         const renderer = renderers.find(r => r.test(comment));
         if (renderer) {
-          const view = renderer.render(comment, allComments);
-          this.element.appendChild(view.render());
-          this.children.push(view);
+          const view = renderer.render(comment, allComments, this.props);
+          if (view) {
+            view.mount(this.element);
+            this.children.push(view);
+          }
         }
       });
     }
