@@ -1,19 +1,6 @@
 import { BasePresenter } from '@/core/BasePresenter';
 import { emit, EVENT, createScopedEmitter } from '@/core/EventBus';
-
-function createMenuLink(to, text) {
-  const link = document.createElement('a');
-  link.href = to;
-  link.setAttribute('data-path', to);
-  link.style.cssText = 'display:block;padding:1.25rem;text-decoration:none;color:inherit;';
-  link.textContent = text;
-  link.addEventListener('click', (e) => {
-    e.preventDefault();
-    window.history.pushState({}, '', to);
-    emit(EVENT.ROUTE_NAVIGATE, to);
-  });
-  return link;
-}
+import { navigatePath } from '@/modules/router/index.js';
 
 export class NavMenuPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -38,28 +25,25 @@ export class NavMenuPresenter extends BasePresenter {
 
   getMenuLinks() {
     return [
-      createMenuLink('/saved', 'Saved'),
-      createMenuLink('/activity', 'Activity'),
-      createMenuLink('/settings', 'Settings'),
-      createMenuLink('/signout', 'Logout'),
+      { to: '/saved', text: 'Saved' },
+      { to: '/activity', text: 'Activity' },
+      { to: '/settings', text: 'Settings' },
+      { to: '/signout', text: 'Logout' },
     ];
   }
 
+  onNavigate(path) {
+    navigatePath(path);
+  }
+
   getThemeToggle() {
-    const themeToggle = document.createElement('div');
-    themeToggle.style.cssText = 'padding:1rem 0.5rem;display:flex;align-items:center;gap:0.5rem;cursor:pointer;';
-    const themeLabel = document.createElement('span');
-    themeLabel.textContent = 'Dark mode';
-    const themeSwitch = document.createElement('input');
-    themeSwitch.type = 'checkbox';
-    themeSwitch.checked = this.services.themeStore.getState().isDarkMode;
-    themeSwitch.addEventListener('change', (e) => {
-      this.services.themeStore.getState().setThemeMode(e.target.checked);
-      emit(EVENT.THEME_CHANGE, { theme: e.target.checked ? 'dark' : 'light' });
-    });
-    themeToggle.appendChild(themeSwitch);
-    themeToggle.appendChild(themeLabel);
-    return themeToggle;
+    return {
+      isDarkMode: this.services.themeStore.getState().isDarkMode,
+      onToggle: (isDark) => {
+        this.services.themeStore.getState().setThemeMode(isDark);
+        emit(EVENT.THEME_CHANGE, { theme: isDark ? 'dark' : 'light' });
+      },
+    };
   }
 
   destroy() {

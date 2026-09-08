@@ -31,10 +31,10 @@ export class ProfilePhotoModifierPresenter extends BasePresenter {
     this.view.refreshOverlay();
   }
 
-  onFileChange(e) {
-    if (!e.target.files) return;
+  onFileChange(files) {
+    if (!files || !files.length) return;
     const formData = new FormData();
-    formData.append('image', e.target.files[0]);
+    formData.append('image', files[0]);
     this.services.uploadProfilePhoto(formData);
   }
 

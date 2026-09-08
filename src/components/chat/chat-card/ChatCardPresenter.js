@@ -1,6 +1,6 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { emit, EVENT } from '@/core/EventBus';
 import { StringUtils } from '@/modules/utils/string';
+import { navigatePath } from '@/modules/router/index.js';
 
 export class ChatCardPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -23,7 +23,7 @@ export class ChatCardPresenter extends BasePresenter {
       const username = props.chat.members.find(member => member.id !== user.id)?.username || '';
       const recentText = StringUtils.processRecentText(props.chat.recentMessage ? props.chat.recentMessage.text : 'chat is empty');
       const isNotseen = !props.chat?.recentMessage?.isSeen && props.chat?.recentMessage?.senderId !== user.id;
-      const isSelected = window.location.pathname.endsWith(`/${props.chat.id}`);
+      const isSelected = (this.options.props?.currentPathname ?? '').endsWith(`/${props.chat.id}`);
 
       this.setState({
         user, contactId, username, recentText, isNotseen, isSelected,
@@ -48,8 +48,7 @@ export class ChatCardPresenter extends BasePresenter {
   }
 
   onOpenChat(chatId) {
-    window.history.pushState({}, '', `/chat/${chatId}`);
-    emit(EVENT.ROUTE_NAVIGATE, `/chat/${chatId}`);
+    navigatePath(`/chat/${chatId}`);
   }
 }
 

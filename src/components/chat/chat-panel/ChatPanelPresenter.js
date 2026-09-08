@@ -1,13 +1,6 @@
 import { BasePresenter } from '@/core/BasePresenter';
 import { EVENT, createScopedEmitter } from '@/core/EventBus';
 
-function getChatIdFromUrl() {
-  const parts = window.location.pathname.split('/').filter(Boolean);
-  const chatIndex = parts.indexOf('chat');
-  if (chatIndex !== -1 && parts[chatIndex + 1]) return parts[chatIndex + 1];
-  return null;
-}
-
 /**
  * ChatPanelPresenter - Handles all business logic for the chat panel.
  * Pure JS object with no DOM access.
@@ -24,8 +17,8 @@ export class ChatPanelPresenter extends BasePresenter {
     this._scoped = null;
   }
 
-  onInit() {
-    const chatId = getChatIdFromUrl();
+  onInit(props) {
+    const chatId = props?.chatId ?? null;
     this.state.chatId = chatId;
 
     try {

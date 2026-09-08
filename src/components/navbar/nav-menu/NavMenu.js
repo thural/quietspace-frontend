@@ -19,8 +19,33 @@ export class NavMenuView extends BaseView {
     const menuIcon = document.createElement('div');
     menuIcon.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>';
 
-    const menuLinks = this.presenter.getMenuLinks();
-    const themeToggle = this.presenter.getThemeToggle();
+    const menuLinksData = this.presenter.getMenuLinks();
+    const menuLinks = menuLinksData.map(({ to, text }) => {
+      const link = document.createElement('a');
+      link.href = to;
+      link.setAttribute('data-path', to);
+      link.style.cssText = 'display:block;padding:1.25rem;text-decoration:none;color:inherit;';
+      link.textContent = text;
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        this.presenter.onNavigate(to);
+      });
+      return link;
+    });
+
+    const themeData = this.presenter.getThemeToggle();
+    const themeToggle = document.createElement('div');
+    themeToggle.style.cssText = 'padding:1rem 0.5rem;display:flex;align-items:center;gap:0.5rem;cursor:pointer;';
+    const themeLabel = document.createElement('span');
+    themeLabel.textContent = 'Dark mode';
+    const themeSwitch = document.createElement('input');
+    themeSwitch.type = 'checkbox';
+    themeSwitch.checked = themeData.isDarkMode;
+    themeSwitch.addEventListener('change', (e) => {
+      themeData.onToggle(e.target.checked);
+    });
+    themeToggle.appendChild(themeSwitch);
+    themeToggle.appendChild(themeLabel);
 
     const listMenu = new ListMenuView({
       menuIcon,

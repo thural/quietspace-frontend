@@ -86,16 +86,16 @@ describe('ChatPanelPresenter EventBus refresh', () => {
 
   it('calls chatService on initialization', () => {
     const presenter = new ChatPanelPresenter(mockView);
-    presenter.injectServices({ chat: chatService });
-    presenter.onInit();
-    expect(chatService).toHaveBeenCalled();
+    presenter.injectServices({ chat: chatService, validation: { validateRequired: jest.fn(() => ({ valid: true })) } });
+    presenter.onInit({ chatId: 'c1' });
+    expect(chatService).toHaveBeenCalledWith('c1');
     presenter.destroy();
   });
 
   it('re-renders when a matching CHAT_MESSAGE_RECEIVED fires', () => {
     const presenter = new ChatPanelPresenter(mockView);
-    presenter.injectServices({ chat: chatService });
-    presenter.onInit();
+    presenter.injectServices({ chat: chatService, validation: { validateRequired: jest.fn(() => ({ valid: true })) } });
+    presenter.onInit({ chatId: 'c1' });
     const initialCalls = chatService.mock.calls.length;
 
     const handler = scopedSubs.find(s => s.event === EVENT.CHAT_MESSAGE_RECEIVED)?.handler;
@@ -107,8 +107,8 @@ describe('ChatPanelPresenter EventBus refresh', () => {
 
   it('ignores CHAT_MESSAGE_RECEIVED for a different chat', () => {
     const presenter = new ChatPanelPresenter(mockView);
-    presenter.injectServices({ chat: chatService });
-    presenter.onInit();
+    presenter.injectServices({ chat: chatService, validation: { validateRequired: jest.fn(() => ({ valid: true })) } });
+    presenter.onInit({ chatId: 'c1' });
     const initialCalls = chatService.mock.calls.length;
 
     const handler = scopedSubs.find(s => s.event === EVENT.CHAT_MESSAGE_RECEIVED)?.handler;
@@ -120,8 +120,8 @@ describe('ChatPanelPresenter EventBus refresh', () => {
 
   it('re-renders when a matching CHAT_MESSAGE_DELETED fires', () => {
     const presenter = new ChatPanelPresenter(mockView);
-    presenter.injectServices({ chat: chatService });
-    presenter.onInit();
+    presenter.injectServices({ chat: chatService, validation: { validateRequired: jest.fn(() => ({ valid: true })) } });
+    presenter.onInit({ chatId: 'c1' });
     const initialCalls = chatService.mock.calls.length;
 
     const handler = scopedSubs.find(s => s.event === EVENT.CHAT_MESSAGE_DELETED)?.handler;

@@ -38,6 +38,11 @@ jest.unstable_mockModule('@/core/EventBus', () => ({
   EVENT: { ROUTE_NAVIGATE: 'app:route:navigate' },
 }));
 
+jest.unstable_mockModule('@/modules/router/index.js', () => ({
+  navigatePath: jest.fn(),
+  RouterService: { navigatePath: jest.fn() },
+}));
+
 jest.unstable_mockModule('@/components/shared/UserAvatar', () => ({
   UserAvatarView: class {
     constructor(props) {

@@ -48,26 +48,34 @@ jest.unstable_mockModule('@/core/EventBus', () => ({
   }),
 }));
 
+jest.unstable_mockModule('@/modules/router/index.js', () => ({
+  navigatePath: jest.fn(),
+  RouterService: { navigatePath: jest.fn() },
+}));
+
 const { useThemeStore } = await import('@/modules/store/stores.js');
 const { NavMenuPresenter } = await import('@/components/navbar/nav-menu/NavMenuPresenter.js');
 
 describe('NavMenuPresenter theme broadcast', () => {
-  it('exposes menu links', () => {
+  it('exposes menu links as data objects', () => {
     const presenter = new NavMenuPresenter({});
     presenter.injectServices({ themeStore: useThemeStore });
     const links = presenter.getMenuLinks();
     expect(links.length).toBe(4);
-    expect(links[0].getAttribute('data-path')).toBe('/saved');
+    expect(links[0]).toEqual({ to: '/saved', text: 'Saved' });
+    expect(links[1]).toEqual({ to: '/activity', text: 'Activity' });
+    expect(links[2]).toEqual({ to: '/settings', text: 'Settings' });
+    expect(links[3]).toEqual({ to: '/signout', text: 'Logout' });
     presenter.destroy();
   });
 
-  it('exposes theme toggle', () => {
+  it('exposes theme toggle as config object', () => {
     const presenter = new NavMenuPresenter({});
     presenter.injectServices({ themeStore: useThemeStore });
     const toggle = presenter.getThemeToggle();
     expect(toggle).toBeDefined();
-    const switchEl = toggle.querySelector('input[type="checkbox"]');
-    expect(switchEl).not.toBeNull();
+    expect(toggle.isDarkMode).toBe(false);
+    expect(typeof toggle.onToggle).toBe('function');
     presenter.destroy();
   });
 });

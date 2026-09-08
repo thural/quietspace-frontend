@@ -90,12 +90,12 @@ describe('ProfilePhotoModifierPresenter', () => {
 
   it('onFileChange calls uploadProfilePhoto', () => {
     const mockFile = { name: 'test.jpg' };
-    const mockEvent = { target: { files: [mockFile] } };
+    const mockFiles = [mockFile];
 
     const presenter = new ProfilePhotoModifierPresenter(mockView);
     presenter.injectServices({ getUserElseThrow: getSignedUserElseThrow, uploadProfilePhoto });
     presenter.onInit();
-    presenter.onFileChange(mockEvent);
+    presenter.onFileChange(mockFiles);
 
     expect(uploadProfilePhoto).toHaveBeenCalled();
     presenter.destroy();

@@ -67,7 +67,7 @@ export class ProfilePhotoModifierView extends BaseView {
       uploadClick.innerHTML = '<h4>upload photo</h4>';
 
       const fileInput = new HiddenFileInputView({
-        onFileChange: (e) => this.presenter.onFileChange(e),
+        onFileChange: (e) => this.presenter.onFileChange(e.target.files),
         Component: { mount: (c) => { c.appendChild(uploadClick); return uploadClick; }, destroy: () => {} }
       });
 

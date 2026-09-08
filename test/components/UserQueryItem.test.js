@@ -26,8 +26,14 @@ jest.unstable_mockModule('@/api/queries/useUserQueryCache.js', () => ({
 
 jest.unstable_mockModule('@/core/EventBus', () => ({
   emit: jest.fn(),
+  on: jest.fn(),
   EVENT: { ROUTE_NAVIGATE: 'app:route:navigate' },
   createScopedEmitter: () => ({ on: jest.fn(), destroy: jest.fn() }),
+}));
+
+jest.unstable_mockModule('@/modules/router/index.js', () => ({
+  navigatePath: jest.fn(),
+  RouterService: { navigatePath: jest.fn() },
 }));
 
 const { getSignedUser } = await import('@/api/queries/useUserQueryCache.js');
