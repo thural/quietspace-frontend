@@ -1,14 +1,12 @@
-# Architectural Rules
+# Layered Architecture Rules
+
+> **Reference:** For detailed layer descriptions, responsibilities, and dependency diagrams, see [`docs/architecture/layered-architecture.md`](./../architecture/layered-architecture.md).
 
 ## Overview
 
-This document defines the enforced architectural rules for the QuietSpace frontend codebase. All contributions must comply with these rules.
+This document is the **enforceable rules checklist** for the QuietSpace frontend codebase. All contributions must comply with these rules. For the full layer reference, responsibilities, and rationale, see the linked architecture document above.
 
-## Layered System
-
-The codebase is organized into strict layers. Dependencies must flow strictly downward.
-
-### Layer Reference
+## Layer Reference
 
 ```
 L5  App Composition (Routes, Pages)
