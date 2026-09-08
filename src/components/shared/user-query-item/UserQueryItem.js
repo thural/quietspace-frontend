@@ -1,16 +1,12 @@
 import { BaseView } from '@/core/BaseView';
-import { UserAvatarPhotoView } from '../user-avatar-photo/UserAvatarPhoto.js';
-import { UserDetailsView } from '../UserDetails.js';
-import { FollowToggleView } from '../follow-toggle/FollowToggle.js';
-import { ErrorComponentView } from '../errors/ErrorComponent.js';
 
 /**
  * UserQueryItemView - User list item with avatar, details, and follow toggle (dumb view)
  * All business logic handled by UserQueryItemPresenter.
  */
 export class UserQueryItemView extends BaseView {
-  constructor({ data = null, hasFollowToggle = true, handleItemClick = null } = {}) {
-    super({ data, hasFollowToggle, handleItemClick });
+  constructor({ data = null, hasFollowToggle = true, handleItemClick = null, createUserAvatarPhoto = null, createUserDetails = null, createFollowToggle = null, createErrorComponent = null } = {}) {
+    super({ data, hasFollowToggle, handleItemClick, createUserAvatarPhoto, createUserDetails, createFollowToggle, createErrorComponent });
     this._data = null;
     this._signedUser = null;
   }
@@ -31,9 +27,13 @@ export class UserQueryItemView extends BaseView {
   setError(error) {
     if (error) {
       this.element.textContent = '';
-      const err = new ErrorComponentView({ message: `error: ${error.message || error}` });
-      this.element.appendChild(err.render());
-      this.children.push(err);
+      const err = this.props.createErrorComponent
+        ? this.props.createErrorComponent({ message: `error: ${error.message || error}` })
+        : null;
+      if (err) {
+        err.mount(this.element);
+        this.children.push(err);
+      }
     }
   }
 
@@ -48,17 +48,21 @@ export class UserQueryItemView extends BaseView {
       padding: '0.5rem', borderRadius: '0.5rem', cursor: 'pointer',
     });
 
-    const avatar = new UserAvatarPhotoView({ userId: data.id, size: '2.5rem' });
-    this.element.appendChild(avatar.render());
-    this.children.push(avatar);
+    if (this.props.createUserAvatarPhoto) {
+      const avatar = this.props.createUserAvatarPhoto({ userId: data.id, size: '2.5rem' });
+      avatar.mount(this.element);
+      this.children.push(avatar);
+    }
 
-    const details = new UserDetailsView({ user: data, scale: 4 });
-    this.element.appendChild(details.render());
-    this.children.push(details);
+    if (this.props.createUserDetails) {
+      const details = this.props.createUserDetails({ user: data, scale: 4 });
+      details.mount(this.element);
+      this.children.push(details);
+    }
 
-    if (this.props.hasFollowToggle) {
-      const follow = new FollowToggleView({ user: data });
-      this.element.appendChild(follow.render());
+    if (this.props.hasFollowToggle && this.props.createFollowToggle) {
+      const follow = this.props.createFollowToggle({ user: data });
+      follow.mount(this.element);
       this.children.push(follow);
     }
   }

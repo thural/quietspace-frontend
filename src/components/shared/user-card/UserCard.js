@@ -1,14 +1,12 @@
 import { BaseView } from '@/core/BaseView';
-import { UserAvatarPhotoView } from '../user-avatar-photo/UserAvatarPhoto.js';
-import { UserDetailsView } from '../UserDetails.js';
 
 /**
  * UserCardView - User card with avatar and details (dumb view)
  * All business logic handled by UserCardPresenter.
  */
 export class UserCardView extends BaseView {
-  constructor({ userId = null, isDisplayEmail = false, isDisplayName = true, isIgnoreNavigation = false, children = [] } = {}) {
-    super({ userId, isDisplayEmail, isDisplayName, isIgnoreNavigation, children });
+  constructor({ userId = null, isDisplayEmail = false, isDisplayName = true, isIgnoreNavigation = false, children = [], createUserAvatarPhoto = null, createUserDetails = null } = {}) {
+    super({ userId, isDisplayEmail, isDisplayName, isIgnoreNavigation, children, createUserAvatarPhoto, createUserDetails });
     this._user = null;
     this._isLoading = true;
   }
@@ -46,17 +44,22 @@ export class UserCardView extends BaseView {
       padding: '0.5rem', borderRadius: '0.5rem', cursor: 'pointer',
     });
 
-    const avatar = new UserAvatarPhotoView({ userId: this.props.userId, size: '2.5rem' });
-    this.element.appendChild(avatar.render());
-    this.children.push(avatar);
+    if (this.props.createUserAvatarPhoto) {
+      const avatar = this.props.createUserAvatarPhoto({ userId: this.props.userId, size: '2.5rem' });
+      avatar.mount(this.element);
+      this.children.push(avatar);
+    }
 
     const detailsWrapper = document.createElement('div');
-    const details = new UserDetailsView({
-      user: this._user, scale: 5, isDisplayEmail: this.props.isDisplayEmail,
-      isDisplayName: this.props.isDisplayName,
-    });
-    detailsWrapper.appendChild(details.render());
-    this.children.push(details);
+
+    if (this.props.createUserDetails) {
+      const details = this.props.createUserDetails({
+        user: this._user, scale: 5, isDisplayEmail: this.props.isDisplayEmail,
+        isDisplayName: this.props.isDisplayName,
+      });
+      details.mount(detailsWrapper);
+      this.children.push(details);
+    }
 
     const childArray = Array.isArray(this.props.children) ? this.props.children : [this.props.children];
     childArray.forEach(child => {

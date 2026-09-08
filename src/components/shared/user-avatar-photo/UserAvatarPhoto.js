@@ -1,14 +1,13 @@
 import { BaseView } from '@/core/BaseView';
 import { DataUtils, StringUtils } from '@/modules/utils';
-import { UserAvatarView } from '../UserAvatar.js';
 
 /**
  * UserAvatarPhotoView - Displays user avatar (dumb view)
  * All business logic handled by UserAvatarPhotoPresenter.
  */
 export class UserAvatarPhotoView extends BaseView {
-  constructor({ userId, size = '2.5rem' } = {}) {
-    super({ userId, size });
+  constructor({ userId, size = '2.5rem', createUserAvatar = null } = {}) {
+    super({ userId, size, createUserAvatar });
     this._user = null;
   }
 
@@ -28,12 +27,15 @@ export class UserAvatarPhotoView extends BaseView {
   }
 
   _renderAvatar() {
-const photoData = this._user?.photo ? DataUtils.formatPhotoData(this._user.photo.type, this._user.photo.data) : '';
-const username = this._user ? StringUtils.toUpperFirstChar(this._user.username) : 'U';
-
-    const avatar = new UserAvatarView({ size: this.props.size, src: photoData, chars: username });
-    this.element.appendChild(avatar.render());
-    this.children.push(avatar);
+    const photoData = this._user?.photo ? DataUtils.formatPhotoData(this._user.photo.type, this._user.photo.data) : '';
+    const username = this._user ? StringUtils.toUpperFirstChar(this._user.username) : 'U';
+    const child = this.props.createUserAvatar
+      ? this.props.createUserAvatar({ size: this.props.size, src: photoData, chars: username })
+      : null;
+    if (child) {
+      child.mount(this.element);
+      this.children.push(child);
+    }
   }
 }
 
