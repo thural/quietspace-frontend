@@ -1,6 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { DataUtils } from '@/modules/utils/data';
-import { StringUtils } from '@/modules/utils/string';
+import { DataUtils, StringUtils } from '@/modules/utils';
 import { UserAvatarView } from '../UserAvatar.js';
 
 /**

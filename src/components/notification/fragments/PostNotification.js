@@ -1,5 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { NotificationUtils } from '@/modules/utils/notification';
+import { NotificationUtils } from '@/modules/utils';
 import { NotificationCardView } from '../base/NotificationCard.js';
 
 export class PostNotificationView extends BaseView {

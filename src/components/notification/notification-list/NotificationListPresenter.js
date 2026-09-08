@@ -1,5 +1,5 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { NotificationUtils } from '@/modules/utils/notification';
+import { NotificationUtils } from '@/modules/utils';
 import { NotificationType } from '@/api/schemas/notification.js';
 import { NotificationCategory } from '@/constants/domainTypes';
 

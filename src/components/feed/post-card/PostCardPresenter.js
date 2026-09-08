@@ -1,7 +1,7 @@
 import { BasePresenter } from '@/core/BasePresenter';
 import { ContentType } from '@/api/schemas/common';
 import { ReactionType } from '@/api/schemas/reaction';
-import { isRepost } from '@/modules/utils/type';
+import { TypeUtils } from '@/modules/utils';
 import { EVENT, on } from '@/core/EventBus';
 
 /**
@@ -33,7 +33,7 @@ export class PostCardPresenter extends BasePresenter {
       'postData',
       () => {
         // Delegate validation to L2 Validation Service
-        if (isRepost(post)) {
+        if (TypeUtils.isRepost(post)) {
           const validation = this.services.validation?.validateObject(post, 'post');
           if (validation && !validation.valid) {
             throw new TypeError(validation.errors[0]);

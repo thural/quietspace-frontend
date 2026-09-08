@@ -1,5 +1,5 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { DateUtils } from '@/modules/utils/date';
+import { DateUtils } from '@/modules/utils';
 
 export class PollPresenter extends BasePresenter {
   constructor(view, options = {}) {

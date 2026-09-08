@@ -1,5 +1,5 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { AssertionUtils } from '@/modules/utils/assertion';
+import { AssertionUtils } from '@/modules/utils';
 
 export class ChatQueryPresenter extends BasePresenter {
   constructor(view, options = {}) {

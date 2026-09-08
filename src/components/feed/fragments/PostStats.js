@@ -1,5 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { StringUtils } from '@/modules/utils/string';
+import { StringUtils } from '@/modules/utils';
 
 /**
  * PostStatsView - Displays post statistics

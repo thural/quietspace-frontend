@@ -1,7 +1,7 @@
 import { BaseView } from '@/core/BaseView';
 import { InfinateScrollContainerView } from '@/components/shared/InfinateScrollContainer.js';
 import { MessageBoxView } from '../message-box/MessageBox.js';
-import { StringUtils } from '@/modules/utils/string';
+import { StringUtils } from '@/modules/utils';
 
 const messageListStyles = { display: 'flex', padding: '0 4%', gridRow: '1/2', overflow: 'auto', flexDirection: 'column-reverse' };
 

@@ -1,5 +1,5 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { isRepost } from '@/modules/utils/type';
+import { TypeUtils } from '@/modules/utils';
 
 export class RepostCardPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -14,7 +14,7 @@ export class RepostCardPresenter extends BasePresenter {
 
   onInit(props) {
     try {
-      if (!props.post.repost || !isRepost(props.post.repost)) throw new TypeError('object is not repost');
+      if (!props.post.repost || !TypeUtils.isRepost(props.post.repost)) throw new TypeError('object is not repost');
       const data = this.services.repost(props.post.repost);
       const user = this.services.getUser(props.post.repost.userId);
 

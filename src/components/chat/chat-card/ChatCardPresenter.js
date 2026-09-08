@@ -1,5 +1,5 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { StringUtils } from '@/modules/utils/string';
+import { StringUtils } from '@/modules/utils';
 import { navigatePath } from '@/modules/router/index.js';
 
 export class ChatCardPresenter extends BasePresenter {
