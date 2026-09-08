@@ -1,12 +1,8 @@
 import { BaseView } from '@/core/BaseView';
-import { DarkButtonView } from '@/components/shared/buttons/DarkButton';
 
-/**
- * FormControlsView - Form controls with submit button
- */
 export class FormControlsView extends BaseView {
-  constructor({ isLoading = false, isDisabled = false, handleSubmit = null, children = [] } = {}) {
-    super({ isLoading, isDisabled, handleSubmit, children });
+  constructor({ isLoading = false, isDisabled = false, handleSubmit = null, children = [], createDarkButton = null } = {}) {
+    super({ isLoading, isDisabled, handleSubmit, children, createDarkButton });
   }
 
   template() {
@@ -19,12 +15,16 @@ export class FormControlsView extends BaseView {
       if (child instanceof HTMLElement) this.element.appendChild(child);
     });
 
-    const button = new DarkButtonView({
-      name: 'post',
-      handleClick: this.props.handleSubmit,
-    });
-    this.element.appendChild(button.render());
-    this.children.push(button);
+    if (this.props.createDarkButton) {
+      const button = this.props.createDarkButton({
+        name: 'post',
+        handleClick: this.props.handleSubmit,
+      });
+      const wrapper = document.createElement('div');
+      button.mount(wrapper);
+      this.element.appendChild(wrapper);
+      this.children.push(button);
+    }
   }
 }
 

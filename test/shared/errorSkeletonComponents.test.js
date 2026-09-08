@@ -63,8 +63,16 @@ describe('Error and Skeleton Components (BaseView classes)', () => {
   });
 
   describe('ErrorComponentView', () => {
+    const createErrorMessage = (props) => {
+      const instance = new ErrorMessageView(props);
+      return {
+        mount(container) { container.appendChild(instance.render()); return instance.element; },
+        destroy() { instance.destroy(); }
+      };
+    };
+
     it('should render error with icon and message', () => {
-      const view = new ErrorComponentView({ message: 'Failed to load' });
+      const view = new ErrorComponentView({ message: 'Failed to load', createErrorMessage });
       container.appendChild(view.render());
       expect(container.querySelector('.error-component')).not.toBeNull();
       expect(container.querySelector('svg')).not.toBeNull();
@@ -72,7 +80,7 @@ describe('Error and Skeleton Components (BaseView classes)', () => {
     });
 
     it('should destroy cleanly', () => {
-      const view = new ErrorComponentView({ message: 'Error' });
+      const view = new ErrorComponentView({ message: 'Error', createErrorMessage });
       container.appendChild(view.render());
       view.destroy();
       expect(container.children.length).toBe(0);

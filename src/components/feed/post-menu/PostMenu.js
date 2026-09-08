@@ -1,14 +1,9 @@
 import { BaseView } from '@/core/BaseView';
-import { ListMenuView } from '@/components/shared/ListMenu';
 import { createDelegationTracker } from '@/core/delegation';
 
-/**
- * PostMenuView - Post menu with edit, delete, save, report options (dumb view)
- * All business logic handled by PostMenuPresenter.
- */
 export class PostMenuView extends BaseView {
-  constructor({ postId, isMutable = false, isRepost = false } = {}) {
-    super({ postId, isMutable, isRepost });
+  constructor({ postId, isMutable = false, isRepost = false, createListMenu = null } = {}) {
+    super({ postId, isMutable, isRepost, createListMenu });
   }
 
   template() {
@@ -59,9 +54,15 @@ export class PostMenuView extends BaseView {
       menuChildren.push(reportWrapper);
     }
 
-    const menu = new ListMenuView({ menuIcon, children: menuChildren });
-    this.element.appendChild(menu.render());
-    this.children.push(menu);
+    if (this.props.createListMenu) {
+      const menu = this.props.createListMenu({ menuIcon, children: menuChildren });
+      if (menu.mount) {
+        menu.mount(this.element);
+      } else if (menu.render) {
+        this.element.appendChild(menu.render());
+      }
+      this.children.push(menu);
+    }
   }
 
   bindEvents() {

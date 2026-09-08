@@ -1,12 +1,8 @@
 import { BaseView } from '@/core/BaseView';
-import { ErrorMessageView } from './ErrorMessage.js';
 
-/**
- * ErrorComponentView - Error display with icon
- */
 export class ErrorComponentView extends BaseView {
-  constructor({ message = '' } = {}) {
-    super({ message });
+  constructor({ message = '', createErrorMessage = null } = {}) {
+    super({ message, createErrorMessage });
   }
 
   template() {
@@ -22,9 +18,13 @@ export class ErrorComponentView extends BaseView {
 
   mountChildren() {
     this.element.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:1rem;padding:2rem;';
-    const msg = new ErrorMessageView({ textContent: this.props.message });
-    this.$('.error-component__message').appendChild(msg.render());
-    this.children.push(msg);
+    if (this.props.createErrorMessage) {
+      const msg = this.props.createErrorMessage({ textContent: this.props.message });
+      const wrapper = document.createElement('div');
+      msg.mount(wrapper);
+      this.element.querySelector('.error-component__message').appendChild(wrapper);
+      this.children.push(msg);
+    }
   }
 }
 

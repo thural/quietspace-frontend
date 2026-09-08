@@ -1,5 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { navigatePath } from '@/modules/router/index.js';
 
 export class UserCardPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -27,10 +26,11 @@ export class UserCardPresenter extends BasePresenter {
   onClick() {
     const signedUser = this.services.getSignedUser();
     if (this.options.props?.isIgnoreNavigation) return;
+    const navigatePath = this.services.navigatePath;
     if (this.options.props?.userId === signedUser?.id) {
-      navigatePath('/profile');
+      navigatePath?.('/profile');
     } else {
-      navigatePath(`/profile/${this.options.props?.userId}`);
+      navigatePath?.(`/profile/${this.options.props?.userId}`);
     }
   }
 }

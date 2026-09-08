@@ -1,12 +1,8 @@
 import { BaseView } from '@/core/BaseView';
-import { TextAreaStyledView } from '@/components/shared/TextAreaStyled';
 
-/**
- * TextInputView - Text input field
- */
 export class TextInputView extends BaseView {
-  constructor({ name = 'text', value = '', handleChange = null } = {}) {
-    super({ name, value, handleChange });
+  constructor({ name = 'text', value = '', handleChange = null, createTextAreaStyled = null } = {}) {
+    super({ name, value, handleChange, createTextAreaStyled });
   }
 
   template() {
@@ -14,16 +10,18 @@ export class TextInputView extends BaseView {
   }
 
   mountChildren() {
-    const input = new TextAreaStyledView({
-      name: this.props.name,
-      value: this.props.value,
-      handleChange: this.props.handleChange,
-      placeholder: "what's on your mind?",
-      maxLength: 999,
-      minLength: 1,
-    });
-    this.element.appendChild(input.render());
-    this.children.push(input);
+    if (this.props.createTextAreaStyled) {
+      const input = this.props.createTextAreaStyled({
+        name: this.props.name,
+        value: this.props.value,
+        handleChange: this.props.handleChange,
+        placeholder: "what's on your mind?",
+        maxLength: 999,
+        minLength: 1,
+      });
+      input.mount(this.element);
+      this.children.push(input);
+    }
   }
 }
 

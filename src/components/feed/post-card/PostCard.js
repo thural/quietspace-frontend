@@ -1,21 +1,25 @@
 import { BaseView } from '@/core/BaseView';
-import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
-import { PostHeaderView } from '@/components/feed/fragments/PostHeader';
-import { PostContentView } from '@/components/feed/fragments/PostContent';
-import { PostInteractionsView } from '@/components/feed/fragments/PostInteractions';
-import { PostMenuView } from '@/components/feed/post-menu/PostMenu';
-import EditPostForm from '@/components/feed/edit-post-form/EditPostForm';
-import CreateCommentForm from '@/components/feed/create-comment-form/CreateCommentForm';
-import CreateRepostForm from '@/components/feed/create-repost-form/CreateRepostForm';
 
-/**
- * PostCardView - Full post card component
- * Dumb UI view that only handles DOM rendering.
- * Business logic is delegated to PostCardPresenter.
- */
 export class PostCardView extends BaseView {
-  constructor(props = {}) {
-    super(props);
+  constructor({
+    post = null, isBaseCard = false, isMenuHidden = false,
+    onToggleShareForm, onToggleCommentForm, onToggleRepostForm, onPostClick,
+    createErrorComponent = null,
+    createPostHeader = null,
+    createPostContent = null,
+    createPostInteractions = null,
+    createPostMenu = null,
+    createEditPostForm = null,
+    createCreateCommentForm = null,
+    createCreateRepostForm = null,
+  } = {}) {
+    super({
+      post, isBaseCard, isMenuHidden,
+      onToggleShareForm, onToggleCommentForm, onToggleRepostForm, onPostClick,
+      createErrorComponent, createPostHeader, createPostContent,
+      createPostInteractions, createPostMenu, createEditPostForm,
+      createCreateCommentForm, createCreateRepostForm,
+    });
     this._postData = null;
     this._error = null;
     this._formState = {
@@ -33,9 +37,13 @@ export class PostCardView extends BaseView {
   render() {
     if (this._error) {
       this.element = document.createElement('div');
-      const err = new ErrorComponentView({ message: this._error.message });
-      this.element.appendChild(err.render());
-      this.children.push(err);
+      if (this.props.createErrorComponent) {
+        const err = this.props.createErrorComponent({ message: this._error.message });
+        const wrapper = document.createElement('div');
+        err.mount(wrapper);
+        this.element.appendChild(wrapper);
+        this.children.push(err);
+      }
       return this.element;
     }
     return super.render();
@@ -51,50 +59,52 @@ export class PostCardView extends BaseView {
     this.element.id = this.props.post.id;
 
     const headerWrapper = document.createElement('div');
-    const header = new PostHeaderView({ post: this.props.post });
-    headerWrapper.appendChild(header.render());
-    this.children.push(header);
+    if (this.props.createPostHeader) {
+      const header = this.props.createPostHeader({ post: this.props.post });
+      header.mount(headerWrapper);
+      this.children.push(header);
+    }
 
-    if (!this.props.isMenuHidden) {
-      const menu = new PostMenuView({
-        postId: this.props.post.id, isMutable,
-      });
-      headerWrapper.appendChild(menu.render());
+    if (!this.props.isMenuHidden && this.props.createPostMenu) {
+      const menu = this.props.createPostMenu({ postId: this.props.post.id, isMutable });
+      menu.mount(headerWrapper);
       this.children.push(menu);
     }
 
     this.element.appendChild(headerWrapper);
 
-    const content = new PostContentView({ post: this.props.post, handleContentClick: handleNavigation });
-    this.element.appendChild(content.render());
-    this.children.push(content);
+    if (this.props.createPostContent) {
+      const content = this.props.createPostContent({ post: this.props.post, handleContentClick: handleNavigation });
+      content.mount(this.element);
+      this.children.push(content);
+    }
 
-    if (!this.props.isBaseCard) {
-      const interactions = new PostInteractionsView({
+    if (!this.props.isBaseCard && this.props.createPostInteractions) {
+      const interactions = this.props.createPostInteractions({
         post: this.props.post, commentCount, hasCommented,
         toggleShareForm: () => this.props.onToggleShareForm?.(),
         toggleCommentForm: () => this.props.onToggleCommentForm?.(),
         toggleRepostForm: () => this.props.onToggleRepostForm?.(),
       });
-      this.element.appendChild(interactions.render());
+      interactions.mount(this.element);
       this.children.push(interactions);
     }
 
-    if (this._formState.showEditForm) {
-      const editForm = new EditPostForm({ postId: this.props.post.id });
-      this.element.appendChild(editForm.render());
+    if (this._formState.showEditForm && this.props.createEditPostForm) {
+      const editForm = this.props.createEditPostForm({ postId: this.props.post.id });
+      editForm.mount(this.element);
       this.children.push(editForm);
     }
 
-    if (this._formState.showCommentForm) {
-      const commentForm = new CreateCommentForm({ postItem: this.props.post });
-      this.element.appendChild(commentForm.render());
+    if (this._formState.showCommentForm && this.props.createCreateCommentForm) {
+      const commentForm = this.props.createCreateCommentForm({ postItem: this.props.post });
+      commentForm.mount(this.element);
       this.children.push(commentForm);
     }
 
-    if (this._formState.showRepostForm) {
-      const repostForm = new CreateRepostForm({ post: this.props.post });
-      this.element.appendChild(repostForm.render());
+    if (this._formState.showRepostForm && this.props.createCreateRepostForm) {
+      const repostForm = this.props.createCreateRepostForm({ post: this.props.post });
+      repostForm.mount(this.element);
       this.children.push(repostForm);
     }
   }
@@ -135,7 +145,11 @@ export class PostCardView extends BaseView {
       }
       slot.textContent = '';
       const child = createFn();
-      slot.appendChild(child.render());
+      if (child && child.mount) {
+        child.mount(slot);
+      } else if (child && child.render) {
+        slot.appendChild(child.render());
+      }
       this.children.push(child);
       return slot;
     };
@@ -143,26 +157,26 @@ export class PostCardView extends BaseView {
     const removeSlot = (selector) => {
       const slot = this.element.querySelector(selector);
       if (slot) {
-        const childViews = this.children.filter(c => slot.contains(c.element));
-        childViews.forEach(c => { c.destroy(); this.children = this.children.filter(v => v !== c); });
+        const childViews = this.children.filter(c => slot.contains(c.element || slot));
+        childViews.forEach(c => { if (c.destroy) c.destroy(); this.children = this.children.filter(v => v !== c); });
         slot.remove();
       }
     };
 
     if (this._formState.showEditForm) {
-      ensureSlot('[data-slot="edit-form"]', () => new EditPostForm({ postId: this.props.post.id }));
+      ensureSlot('[data-slot="edit-form"]', () => this.props.createEditPostForm?.({ postId: this.props.post.id }));
     } else {
       removeSlot('[data-slot="edit-form"]');
     }
 
     if (this._formState.showCommentForm) {
-      ensureSlot('[data-slot="comment-form"]', () => new CreateCommentForm({ postItem: this.props.post }));
+      ensureSlot('[data-slot="comment-form"]', () => this.props.createCreateCommentForm?.({ postItem: this.props.post }));
     } else {
       removeSlot('[data-slot="comment-form"]');
     }
 
     if (this._formState.showRepostForm) {
-      ensureSlot('[data-slot="repost-form"]', () => new CreateRepostForm({ post: this.props.post }));
+      ensureSlot('[data-slot="repost-form"]', () => this.props.createCreateRepostForm?.({ post: this.props.post }));
     } else {
       removeSlot('[data-slot="repost-form"]');
     }
