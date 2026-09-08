@@ -1,17 +1,30 @@
 import { BaseView } from '@/core/BaseView';
-import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
-import { DefaultContainerView } from '@/components/shared/DefaultContainer.js';
-import { FollowToggleView } from '@/components/shared/follow-toggle/FollowToggle.js';
-import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
-import { UserConnectionsView } from '../connections/UserConnections.js';
-import { FollowSectionView } from '../follow-section/FollowSection.js';
-import { ProfileControlsView } from '../profile-controls/ProfileControls.js';
-import { ProfileTabsView } from '../tabs/ProfileTabs.js';
-import { UserDetailsSectionView } from '../user-details/UserDetailsSection.js';
 
 export class ProfileContainerView extends BaseView {
-  constructor({ userId } = {}) {
-    super({ userId });
+  constructor({
+    userId,
+    createErrorComponent = null,
+    createDefaultContainer = null,
+    createFollowToggle = null,
+    createLoaderStyled = null,
+    createUserConnections = null,
+    createFollowSection = null,
+    createProfileControls = null,
+    createProfileTabs = null,
+    createUserDetailsSection = null,
+  } = {}) {
+    super({
+      userId,
+      createErrorComponent,
+      createDefaultContainer,
+      createFollowToggle,
+      createLoaderStyled,
+      createUserConnections,
+      createFollowSection,
+      createProfileControls,
+      createProfileTabs,
+      createUserDetailsSection,
+    });
     this._viewFollowers = false;
     this._viewFollowings = false;
     this._followingsOverlay = null;
@@ -22,19 +35,27 @@ export class ProfileContainerView extends BaseView {
 
   setLoading(isLoading) {
     if (isLoading) {
-      const loader = new LoaderStyledView();
       this.element.textContent = '';
-      this.element.appendChild(loader.render());
-      this.children.push(loader);
+      if (this.props.createLoaderStyled) {
+        const loader = this.props.createLoaderStyled();
+        const wrapper = document.createElement('div');
+        loader.mount(wrapper);
+        this.element.appendChild(wrapper);
+        this.children.push(loader);
+      }
     }
   }
 
   setError(error) {
     if (error) {
       this.element.textContent = '';
-      const err = new ErrorComponentView({ message: `error loading user profile data: ${error.message || error}` });
-      this.element.appendChild(err.render());
-      this.children.push(err);
+      if (this.props.createErrorComponent) {
+        const err = this.props.createErrorComponent({ message: `error loading user profile data: ${error.message || error}` });
+        const wrapper = document.createElement('div');
+        err.mount(wrapper);
+        this.element.appendChild(wrapper);
+        this.children.push(err);
+      }
     }
   }
 
@@ -50,18 +71,28 @@ export class ProfileContainerView extends BaseView {
 
     this.element.textContent = '';
 
-    const container = new DefaultContainerView();
-    this.element.appendChild(container.render());
-    this.children.push(container);
+    let containerEl = this.element;
+    if (this.props.createDefaultContainer) {
+      const container = this.props.createDefaultContainer();
+      const wrapper = document.createElement('div');
+      container.mount(wrapper);
+      this.element.appendChild(wrapper);
+      this.children.push(container);
+      containerEl = wrapper.firstElementChild || wrapper;
+    }
 
-    const details = new UserDetailsSectionView({ user });
-    container.element.appendChild(details.render());
-    this.children.push(details);
+    if (this.props.createUserDetailsSection) {
+      const details = this.props.createUserDetailsSection({ user });
+      const detailsEl = document.createElement('div');
+      details.mount(detailsEl);
+      containerEl.appendChild(detailsEl);
+      this.children.push(details);
+    }
 
     const toggleFollowers = () => {
       this._viewFollowers = !this._viewFollowers;
       if (this._viewFollowers && followersCount) {
-        this._showFollowersOverlay(followers, followersCount, container.element);
+        this._showFollowersOverlay(followers, followersCount, containerEl);
       } else {
         this._hideFollowersOverlay();
       }
@@ -70,28 +101,46 @@ export class ProfileContainerView extends BaseView {
     const toggleFollowings = () => {
       this._viewFollowings = !this._viewFollowings;
       if (this._viewFollowings && followingsCount) {
-        this._showFollowingsOverlay(followings, followingsCount, container.element);
+        this._showFollowingsOverlay(followings, followingsCount, containerEl);
       } else {
         this._hideFollowingsOverlay();
       }
     };
 
-    const follows = new FollowSectionView({ userId: this.props.userId, postsCount, followingsCount, followersCount, toggleFollowings, toggleFollowers });
-    container.element.appendChild(follows.render());
-    this.children.push(follows);
+    if (this.props.createFollowSection) {
+      const follows = this.props.createFollowSection({ userId: this.props.userId, postsCount, followingsCount, followersCount, toggleFollowings, toggleFollowers });
+      const followsEl = document.createElement('div');
+      follows.mount(followsEl);
+      containerEl.appendChild(followsEl);
+      this.children.push(follows);
+    }
 
-    const controls = new ProfileControlsView();
-    container.element.appendChild(controls.render());
-    this.children.push(controls);
+    if (this.props.createProfileControls) {
+      const controls = this.props.createProfileControls();
+      const controlsEl = document.createElement('div');
+      controls.mount(controlsEl);
+      containerEl.appendChild(controlsEl);
+      this.children.push(controls);
+    }
 
-    const followToggle = new FollowToggleView({ user });
-    controls.element.appendChild(followToggle.render());
-    this.children.push(followToggle);
+    if (this.props.createFollowToggle) {
+      const followToggle = this.props.createFollowToggle({ user });
+      const toggleEl = document.createElement('div');
+      followToggle.mount(toggleEl);
+      if (this.children[this.children.length - 1]) {
+        this.children[this.children.length - 1].element.appendChild(toggleEl);
+      }
+      this.children.push(followToggle);
+    }
 
     if (isHasAccess) {
-      const tabs = new ProfileTabsView({ userId: this.props.userId });
-      container.element.appendChild(tabs.render());
-      this.children.push(tabs);
+      if (this.props.createProfileTabs) {
+        const tabs = this.props.createProfileTabs({ userId: this.props.userId });
+        const tabsEl = document.createElement('div');
+        tabs.mount(tabsEl);
+        containerEl.appendChild(tabsEl);
+        this.children.push(tabs);
+      }
     } else {
       const privateBlock = document.createElement('div');
       privateBlock.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:1rem;padding:2rem;';
@@ -101,10 +150,14 @@ export class ProfileContainerView extends BaseView {
       const hint = document.createElement('p');
       hint.textContent = 'follow user to see their content';
       privateBlock.appendChild(hint);
-      const privateFollow = new FollowToggleView({ user });
-      privateBlock.appendChild(privateFollow.render());
-      this.children.push(privateFollow);
-      container.element.appendChild(privateBlock);
+      if (this.props.createFollowToggle) {
+        const privateFollow = this.props.createFollowToggle({ user });
+        const privateFollowEl = document.createElement('div');
+        privateFollow.mount(privateFollowEl);
+        privateBlock.appendChild(privateFollowEl);
+        this.children.push(privateFollow);
+      }
+      containerEl.appendChild(privateBlock);
     }
   }
 
@@ -129,13 +182,17 @@ export class ProfileContainerView extends BaseView {
 
   _showFollowingsOverlay(followingsFetch, count, parent) {
     if (this._followingsOverlay) return;
-    this._followingsOverlay = new UserConnectionsView({
-      userFetch: { isLoading: false, data: followingsFetch, pages: followingsFetch?.pages ?? [] },
-      title: 'followings',
-      toggleView: () => {}
-    });
-    parent.appendChild(this._followingsOverlay.render());
-    this.children.push(this._followingsOverlay);
+    if (this.props.createUserConnections) {
+      this._followingsOverlay = this.props.createUserConnections({
+        userFetch: { isLoading: false, data: followingsFetch, pages: followingsFetch?.pages ?? [] },
+        title: 'followings',
+        toggleView: () => {}
+      });
+      const overlayEl = document.createElement('div');
+      this._followingsOverlay.mount(overlayEl);
+      parent.appendChild(overlayEl);
+      this.children.push(this._followingsOverlay);
+    }
   }
 
   _hideFollowingsOverlay() {
@@ -148,13 +205,17 @@ export class ProfileContainerView extends BaseView {
 
   _showFollowersOverlay(followersFetch, count, parent) {
     if (this._followersOverlay) return;
-    this._followersOverlay = new UserConnectionsView({
-      userFetch: { isLoading: false, data: followersFetch, pages: followersFetch?.pages ?? [] },
-      title: 'followers',
-      toggleView: () => {}
-    });
-    parent.appendChild(this._followersOverlay.render());
-    this.children.push(this._followersOverlay);
+    if (this.props.createUserConnections) {
+      this._followersOverlay = this.props.createUserConnections({
+        userFetch: { isLoading: false, data: followersFetch, pages: followersFetch?.pages ?? [] },
+        title: 'followers',
+        toggleView: () => {}
+      });
+      const overlayEl = document.createElement('div');
+      this._followersOverlay.mount(overlayEl);
+      parent.appendChild(overlayEl);
+      this.children.push(this._followersOverlay);
+    }
   }
 
   _hideFollowersOverlay() {
@@ -170,4 +231,5 @@ export function ProfileContainer(props) {
   const instance = new ProfileContainerView(props);
   return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
 }
+
 export default ProfileContainer;
