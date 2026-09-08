@@ -64,7 +64,8 @@ Each step is self-contained: fix + test + commit.
 **Status:** DEFERRED — Requires full list component rewrites
 
 ### Step 13: Fix Module Facades (router cross-module import, utils unified facade)
-**Status:** DEFERRED — Requires coordination across module boundaries
+**Status:** ✅ DONE
+**Fix:** Removed `ErrorService` import from router.js (cross-module violation); inlined fallback UI + event emission instead. Updated 13 files to import from `@/modules/utils` facade instead of direct sub-module paths.
 
 ## Execution Order
 
