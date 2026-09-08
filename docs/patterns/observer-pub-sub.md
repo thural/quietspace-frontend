@@ -90,6 +90,165 @@ export const emit = (event, detail) => {
 };
 ```
 
+## State Derivation via L1 Stores (Unidirectional Flow)
+
+### The Rule: Presenters Derive State from L1, Not Siblings
+
+The Event Bus handles **transient signals** only. Domain state (posts, chats, notifications) must flow unidirectionally from **L1 Global State Stores** → **L2 Services** → **L3b Presenters** → **L3a Views**.
+
+```text
+L1 Store (zustand)
+    ↓ Presenter reads via this.services.* or store.subscribe()
+L3b Presenter
+    ↓ setState() → onStateChange()
+L3a View
+```
+
+**Never:**
+- ❌ Pass heavy data payloads through the Event Bus (creates invisible dependencies and race conditions)
+- ❌ Presenter maintains isolated copies of domain data that can drift from L1
+- ❌ Sibling Views communicate directly — use EventBus or parent-mediated props
+
+### `BasePresenter.deriveFromStore()` — Safe State Derivation
+
+```javascript
+// src/core/BasePresenter.js
+
+export class BasePresenter {
+  constructor(view, _options = {}) {
+    this.view = view;
+    this.services = {};
+    this.state = {};
+    this.disposers = [];
+    this._stateSources = {};  // Tracks derivation source per state key
+  }
+
+  deriveFromStore(key, deriveFn, defaultValue = undefined) {
+    try {
+      const value = deriveFn();
+      this._stateSources[key] = 'store';
+      this.setState({ [key]: value });
+      return value;
+    } catch (error) {
+      console.warn(`[BasePresenter] Failed to derive state for "${key}" from store:`, error);
+      this._stateSources[key] = 'store-fallback';
+      this.setState({ [key]: defaultValue });
+      return defaultValue;
+    }
+  }
+
+  isStateDerivedFromStore(key) {
+    return this._stateSources[key] === 'store';
+  }
+
+  getStateSource(key) {
+    return this._stateSources[key] || 'local';
+  }
+}
+```
+
+### Presenter Using Store-Driven State
+
+```javascript
+// ✅ Presenter derives post list from L1 store, not from sibling View
+export class FeedContainerPresenter extends BasePresenter {
+  onInit(props) {
+    this.deriveFromStore(
+      'posts',
+      () => this.services.feedStore.getPosts(),
+      []
+    );
+
+    // ✅ EventBus only for transient signals — not for data payloads
+    this.autoDispose(
+      on(EVENT.POST_CREATED, (e) => {
+        // Signal only — Presenter re-derives from L1
+        this.deriveFromStore('posts', () => this.services.feedStore.getPosts(), []);
+      })
+    );
+  }
+}
+```
+
+### ❌ Violation: EventBus Carries Heavy Data
+
+```javascript
+// ❌ Anti-pattern — EventBus carries full post payload
+emit(EVENT.POST_CREATED, { post: { id, content, author, likes, ... } });
+
+// ✅ Correct — EventBus carries signal only; Presenter re-derives from L1
+emit(EVENT.POST_CREATED, { postId, source });
+```
+
+### ❌ Violation: Presenter Maintains Isolated Domain Copy
+
+```javascript
+// ❌ Anti-pattern — Presenter caches domain data locally
+export class FeedContainerPresenter extends BasePresenter {
+  onInit(props) {
+    this._localPostsCache = []; // ❌ Can drift from L1
+    this._loadPosts();
+  }
+}
+
+// ✅ Correct — Presenter derives from L1 store
+export class FeedContainerPresenter extends BasePresenter {
+  onInit(props) {
+    this.deriveFromStore('posts', () => this.services.feedStore.getPosts(), []);
+  }
+}
+```
+
+---
+
+## Unidirectional Data Flow Rules
+
+### Allowed Flow Directions
+
+```text
+L1 (Store) ──────→ L2 (Service) ──────→ L3b (Presenter) ──────→ L3a (View)
+     ↑                   ↑                    ↑
+     │                   │                    │
+     └───────────────────┴────────────────────┘
+              (re-derivation on events)
+```
+
+### Communication Patterns
+
+#### Presenter → View (State Updates)
+```javascript
+// ✅ Presenter drives View via setState → onStateChange
+presenter.setState({ posts: derivedPosts });
+// onStateChange calls: this.view.updatePosts(this.state.posts);
+```
+
+#### View → Presenter (User Actions)
+```javascript
+// ✅ View forwards via props callbacks or EventBus signals
+this.props.onPostClick?.(postId);
+// OR
+emit(EVENT.POST_LIKE_CLICKED, { postId });
+```
+
+#### Presenter → Services (Data Access)
+```javascript
+// ✅ Presenter calls injected services
+const posts = this.services.feedStore.getPosts();
+const result = await this.services.network.get('/feed');
+```
+
+#### Sibling Components
+```javascript
+// ❌ NEVER: Direct sibling import
+import { OtherPresenter } from './OtherPresenter.js';
+
+// ✅ ALWAYS: EventBus signal or parent-mediated props
+emit(EVENT.SIGNAL_NAME, { key: value });
+// Parent View passes child callback via props
+```
+
+---
+
 ## autoDispose Pattern for Subscription Management
 
 ### Critical for Memory Leak Prevention
@@ -97,7 +256,6 @@ export const emit = (event, detail) => {
 ```javascript
 // ✅ Proper cleanup — autoDispose registers cleanup callback
 onInit(props) {
-  // ✅ Subscribe AND register for automatic cleanup
   this._unsubscribe = on(EVENT.POST_LIKE_CLICKED, (event) => {
     // ... business logic
   });
@@ -108,7 +266,6 @@ onInit(props) {
 destroy() {
   this.disposers.forEach(fn => fn());
   this.disposers = [];
-  // ✅ All EventBus subscriptions automatically removed
 }
 ```
 
