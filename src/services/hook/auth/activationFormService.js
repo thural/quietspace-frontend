@@ -3,7 +3,7 @@ import {activate} from './authActionsService';
 import {AuthPages} from '@/constants/domainTypes';
 
 const activationFormService = ({ setAuthState, authState }) => {
-    const activationNotice = (message) => alert(message);
+    let noticeMessage = '';
     let formData = { activationCode: '' };
 
     const calculateTimeLeft = (period) => {
@@ -48,7 +48,7 @@ const activationFormService = ({ setAuthState, authState }) => {
         const result = await activate(formData.activationCode);
 
         if (result.success) {
-            activationNotice('account has been activated, please login to continue');
+            noticeMessage = 'account has been activated, please login to continue';
             setAuthState({ ...authState, page: AuthPages.LOGIN });
         }
     };
@@ -61,6 +61,7 @@ const activationFormService = ({ setAuthState, authState }) => {
         formData,
         tokenTimer,
         authState,
+        noticeMessage,
         handleSubmit,
         handleChange,
         handleResendCode,

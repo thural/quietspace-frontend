@@ -24,7 +24,8 @@ const signupFormService = (setAuthState, authState) => {
         event.preventDefault();
 
         if (password !== confirmPassword) {
-            alert("Passwords don't match, please try again");
+            error = "Passwords don't match, please try again";
+            isError = true;
             formData = { ...formData, confirmPassword: '' };
         } else {
             isLoading = true;

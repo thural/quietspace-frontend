@@ -14,6 +14,11 @@ beforeAll(async () => {
     jest.unstable_mockModule('@/services/data/useUserData', () => ({
         queryUsers: jest.fn(),
     }));
+    jest.unstable_mockModule('@/modules/router/index.js', () => ({
+        RouterService: {
+            navigatePath: jest.fn(),
+        },
+    }));
 
     const mod = await import('@/services/hook/chat/chatQueryService.js');
     chatQueryService = mod.default;
@@ -59,6 +64,18 @@ describe('chatQueryService', () => {
             expect(insertMessageCache).toHaveBeenCalledTimes(1);
             expect(insertInitChatCache).toHaveBeenCalledTimes(1);
             expect(preventDefault).toHaveBeenCalled();
+        });
+
+        it('uses RouterService.navigatePath instead of window.location.href', async () => {
+            const { getChatsCache } = await import('@/api/queries/useChatQueryCache');
+            const { RouterService } = await import('@/modules/router/index.js');
+            getChatsCache.mockReturnValue([]);
+
+            const service = chatQueryService();
+            const preventDefault = jest.fn();
+            await service.handleChatCreation({ preventDefault }, { id: 'u2', username: 'bob' });
+
+            expect(RouterService.navigatePath).toHaveBeenCalledWith(expect.stringMatching(/^\/chat\//));
         });
     });
 

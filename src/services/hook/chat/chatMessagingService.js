@@ -2,6 +2,7 @@ import { updateInitChatCache } from "@/api/queries/useChatQueryCache";
 import { useAuthStore, useChatStore } from "@/modules/store/stores.js";
 import { createChat } from "@/services/data/useChatData";
 import { getChatsCache } from "@/api/queries/useChatQueryCache";
+import { RouterService } from "@/modules/router/index.js";
 
 export const chatMessagingService = ({ isGroupChat = false } = {}) => {
     const { data: { userId: senderId } } = useAuthStore.getState();
@@ -12,7 +13,7 @@ export const chatMessagingService = ({ isGroupChat = false } = {}) => {
     const onSuccess = (data) => {
         console.log("chat created successfully:", data);
         updateInitChatCache(data);
-        window.location.href = `/chat/${data.id}`;
+        RouterService.navigatePath(`/chat/${data.id}`);
     };
 
     const onError = (error) => {

@@ -1,6 +1,7 @@
 import { insertMessageCache, insertInitChatCache, getChatsCache } from "@/api/queries/useChatQueryCache";
 import { getSignedUserElseThrow } from "@/api/queries/useUserQueryCache";
 import { queryUsers } from "@/services/data/useUserData";
+import { RouterService } from "@/modules/router/index.js";
 
 const chatQueryService = () => {
     const user = getSignedUserElseThrow();
@@ -50,7 +51,7 @@ const chatQueryService = () => {
 
         insertMessageCache(newMessage);
         insertInitChatCache(newChat);
-        window.location.href = "-1";
+        RouterService.navigatePath(`/chat/${newChat.id}`);
     };
 
     const handleQuerySubmit = async (value) => {

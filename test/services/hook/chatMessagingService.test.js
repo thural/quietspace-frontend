@@ -25,6 +25,11 @@ beforeAll(async () => {
     jest.unstable_mockModule('@/services/data/useChatData', () => ({
         createChat: jest.fn(),
     }));
+    jest.unstable_mockModule('@/modules/router/index.js', () => ({
+        RouterService: {
+            navigatePath: jest.fn(),
+        },
+    }));
 
     const mod = await import('@/services/hook/chat/chatMessagingService.js');
     chatMessagingService = mod.chatMessagingService;
@@ -141,6 +146,26 @@ describe('chatMessagingService', () => {
 
             const { isClientConnected } = chatMessagingService();
             expect(isClientConnected).toBe(false);
+        });
+    });
+
+    describe('navigation', () => {
+        it('uses RouterService.navigatePath instead of window.location.href', async () => {
+            const { RouterService } = await import('@/modules/router/index.js');
+            const { getChatsCache } = await import('@/api/queries/useChatQueryCache');
+            const { createChat } = await import('@/services/data/useChatData');
+            getChatsCache.mockReturnValue([]);
+            createChat.mockImplementation((_body, callbacks) => {
+                if (callbacks && callbacks.onSuccess) {
+                    callbacks.onSuccess({ id: 'c-new' });
+                }
+                return Promise.resolve();
+            });
+
+            const { findOrCreateChat } = chatMessagingService();
+            findOrCreateChat('u2', 'hello');
+
+            expect(RouterService.navigatePath).toHaveBeenCalledWith('/chat/c-new');
         });
     });
 });
