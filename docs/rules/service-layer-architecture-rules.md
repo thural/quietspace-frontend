@@ -1,0 +1,210 @@
+# Service Layer Architecture Rules (L2)
+
+> **Reference:** For full responsibility descriptions, diagrams, and rationale, see [`docs/architecture/service-layer-architecture.md`](./../architecture/service-layer-architecture.md).
+
+---
+
+## Overview
+
+The Service Layer (L2) operates as the domain logic engine between low-level state/modules and upper-level UI components. It transforms raw infrastructure primitives into domain workflows and remains completely isolated from the DOM. All rules below are enforceable and must be satisfied by every service file.
+
+---
+
+## Rule 1: Service Classification & Taxonomy
+
+Every L2 service must belong to exactly one of the four standard classifications. Mixed-responsibility helpers are forbidden.
+
+| Classification | Examples | Enforceable Contract |
+|---|---|---|
+| **Domain Feature Services** | `feedService`, `chatService`, `postService` | Own domain operations, optimistic store updates, payload mapping, multi-step workflow coordination. |
+| **Realtime Orchestrator** | `StompService` | Sole manager translating generic STOMP frames into domain events; owns connection lifecycle (lazy init, reconnect, heartbeat, subscription routing). |
+| **Infrastructure Glue Services** | `pwaService`, `OfflineQueue` | Interface with browser APIs (`navigator`, ServiceWorker); handle background sync (`sync-queue`) and persistence layers only. |
+| **Cross-Cutting Services** | `validationService`, `errorService`, `authService` | Enforce multi-entity business rules, structured error logging, session checks, domain-level validation. |
+
+**Forbidden:** Creating unclassified helper files that combine domain logic with UI concerns or transport primitives outside these categories.
+
+---
+
+## Rule 2: Boundaries of Responsibility
+
+### Ownership Rules (Must Do)
+
+- **Domain Orchestration:** Coordinate multi-step API calls, payload normalization, and data validation.
+- **Realtime Domain Handling:** Translate generic WebSocket/STOMP frames into domain events (e.g., `/topic/feed` → domain event objects).
+- **Optimistic Updates & Resilience:** Manage optimistic store updates, error handling, and offline queueing (`OfflineQueue`).
+- **Service Lifecycle:** Provide state cleanup, backoff reconnects, and socket heartbeat management.
+
+### Forbidden Boundaries (Must Not Do)
+
+- **No DOM Operations:** Never reference `document`, `window`, UI elements, or component markup.
+- **No Component Imports:** Strictly forbidden to import Views (`L3a`), Presenters (`L3b`), Factories (`L3c`), or Router pages (`L5`).
+- **No UI Flow Logic:** Must not decide UI routing, modal states, or view updates. Return domain results/errors; let `L3` Presenters decide view changes.
+- **No Raw Response Leakage:** Services must never return raw HTTP bodies, DOM nodes, unstructured primitives, or unnormalized transport frames.
+
+---
+
+## Rule 3: Module Consumption (3-Tier Matrix)
+
+Services are the primary translator for infrastructure modules. Direct consumption of Tier 2 by `L3` components is prohibited.
+
+| Tier | Module Examples | Consumption Pattern |
+|---|---|---|
+| **Tier 1 (Utilities)** | `utils/date`, `utils/string`, `utils/type` | **Direct Static Import:** Used for pure data transformations and payload formatting within service methods. |
+| **Tier 2 (Infrastructure)** | `websocket`, `network`, `cache`, `persistence`, `pwa` | **Exclusive Encapsulator:** Services are the primary consumers. `StompService` wraps `websocket`; `feedService` wraps `network` and `cache`. `L3` must access transport/I/O strictly via DI (`this.services.*`). |
+| **Tier 3 (Facades)** | `validation`, `auth`, `logging`, `notification` | **Domain Logic Executor:** Consume facades for complex multi-entity validations, session checks, and structured error reporting. |
+
+**Forbidden Imports:** Direct `fetch()` or `XMLHttpRequest` calls inside services; direct Tier 2 module imports inside `L3` components; skipping Tier 3 cross-cutting checks (e.g., calling APIs without session validation).
+
+---
+
+## Rule 4: Standard Service Contract & Interface
+
+Every service file must export a clean, mockable unit with an explicit contract.
+
+### Implementation Requirements
+
+1. **Pure JS:** Concrete class or singleton object exportable without DOM dependencies.
+2. **Lifecycle Contracts:** Must expose initialization (`init()` or constructor) and `destroy()` for state cleanup, subscriber teardown, and socket disconnection.
+3. **Normalized Return Types:** All async operations must return standardized domain result objects — never raw API responses:
+   - `{ success: true, data: <normalizedPayload> }`
+   - `{ success: false, error: <DomainErrorSchema>, code: <errorCode> }`
+4. **Shared Domain Error Enum (`DomainErrorCode`):** The codebase exposes a standardized enum so Presenters handle errors deterministically. Every service error response must set `code` to one of:
+   - `NETWORK_ERROR`
+   - `VALIDATION_FAILED`
+   - `UNAUTHORIZED`
+   - `TIMEOUT`
+   - `OFFLINE`
+   - `SERVER_ERROR`
+5. **Clean Mock Contract:** Every service file must export a mock factory (e.g., `createMockFeedService(overrides = {})`) for instant Presenter testing.
+
+---
+
+## Rule 5: Service Implementation Architecture
+
+### Dependency Access
+
+- Services access `L1` Global Stores directly for reads and writes.
+- Services consume Tier 2 modules exclusively for transport/I/O.
+
+### Communication Directions
+
+- **Downward (to `L1` / Modules):** Mutate `L1` Stores, trigger HTTP calls, enqueue offline actions.
+- **Upward (to `L3` Presenters):** Communicate strictly via async return values, subscription callbacks, or lightweight `EventBus` signals.
+
+### Error Isolation
+
+Network and validation errors must be caught, mapped to domain error schemas, and returned via normalized promises or signals. Unhandled rejections or raw HTTP dumps are forbidden.
+
+---
+
+## Rule 6: Data Flow & Store Interaction Matrix
+
+This matrix defines allowed touchpoints to prevent unregulated mutations.
+
+| Direction | Source / Target | Allowed Operation | Forbidden Operation |
+|---|---|---|---|
+| **Read** | `L1` Global Stores | Derive domain state via store selectors; read auth/session state. | Direct mutation without domain validation. |
+| **Write** | `L1` Global Stores | Write normalized domain payloads through service actions; trigger optimistic updates. | Writing raw network responses without normalization. |
+| **Consume** | Tier 2 Module Facades | Call `network.get/post`, `cache.get/set`, `websocket.subscribe/send`. | Direct `fetch()` / `XMLHttpRequest` inside services. |
+| **Consume** | Tier 3 Facades | Execute `validation.validateAsync`, `auth.checkSession`, `logging.error`. | Skipping cross-cutting checks (e.g., unvalidated API calls). |
+| **Return** | `L3` Presenters | Return `{ success, data }` or `{ success, error }`; emit via `EventBus` for realtime events. | Returning raw HTTP bodies, DOM nodes, or unstructured primitives. |
+
+---
+
+## Rule 7: Offline & Realtime Processing Engine
+
+### Offline Queue (`OfflineQueue`)
+
+- **Deduplication Protocol:** Each mutation carries `mutationId` (unique) and `idempotentKey` (`type:key`).
+- **Idempotent Window:** `OfflineQueue.deduplicate()` drops duplicates within `dedupWindowMs`, keeping only the most recent mutation per key.
+- **Flush Ordering:** Mutations sorted by `clientTimestamp` before replay.
+
+### Realtime Translation (`StompService`)
+
+- Sole manager translating generic STOMP frames into domain events.
+- Subscribes to domain-specific destinations (`STOMP_DESTINATIONS.SUB_CHAT_EVENT`, `/topic/feed`).
+- Parses domain event schemas (`ChatEventSchema`, `NotificationEventSchema`).
+- Emits structured domain events (`EVENT.CHAT_MESSAGE`, `EVENT.NOTIFICATION_RECEIVED`).
+- **Forbidden:** Exposing raw STOMP frames to `L3`.
+
+### Conflict Resolution (`OfflineQueue.flush()`)
+
+- **Precedence Enum (`CONFLICT_STRATEGY`):** `SERVER_TIMESTAMP` | `CLIENT_OVERRIDE` | `LAST_WRITE`.
+- **Default Strategy:** `SERVER_TIMESTAMP`. If `serverTimestamp > clientTimestamp`, server state prevails; conflicting queued mutations for that entity are discarded.
+- **Idempotent Replay:** Before applying queued mutations, `OfflineQueue` verifies `idempotentKey` against server state to prevent double application.
+
+---
+
+## Rule 8: Service Consumption & Dependency Injection Pipeline
+
+To maintain complete decoupling, `L2` Services are registered centrally and injected into `L3` Presenters via Dependency Injection (`ServiceRegistry` IoC container).
+
+```text
+L5 Bootstrap -> L0 ServiceRegistry -> L3c Component Factory -> L3b Presenter
+```
+
+### Pipeline Steps
+
+1. **Registration (`L5`):** During `bootstrap.js`, services instantiated once and registered in `ServiceRegistry`.
+2. **Factory Wiring (`L3c`):** Component Factories pull required services from `ServiceRegistry.getAll()`.
+3. **Presenter Injection (`L3b`):** Factory passes services via `presenter.injectServices(services)` before `presenter.onInit()`.
+4. **Presenter Usage:** Access exclusively via `this.services.<serviceName>`. Direct static imports of `L2` Services inside Presenters or Views are strictly forbidden.
+
+---
+
+## Rule 9: Testing & Mocking Specification
+
+Every `L2` service must provide a standardized mock contract so Presenters and Factories can be unit-tested without complex module stubbing.
+
+### Mock Factory Requirements
+
+- `createMock<ServiceName>(overrides = {})`: Returns a mock instance that respects the service contract (same methods, same normalized return types).
+- **Default Behavior:** Mock instances return successful empty results (`{ success: true, data: null }`) unless overridden.
+- **Error Simulation:** Overrides must allow injecting failure states (`{ success: false, error: ... }`) for error-boundary testing.
+
+### Example Mock Contract
+
+```javascript
+export function createMockFeedService(overrides = {}) {
+  return {
+    load: async () => ({ success: true, data: [] }),
+    post: async () => ({ success: true, data: null }),
+    destroy: () => {},
+    ...overrides,
+  };
+}
+```
+
+### Testing Rules
+
+- **Presenter Tests:** Must inject mock services via `presenter.injectServices({ feed: createMockFeedService() })`. Never import real service instances.
+- **Service Tests:** Must test domain logic in isolation by mocking Tier 2 modules (`network`, `cache`) via their facade mocks, not by mocking global state directly.
+- **Integration Tests:** Must verify the full pipeline (`bootstrap` → `ServiceRegistry` → `Factory` → `Presenter`) to ensure DI contracts are preserved.
+
+---
+
+## Enforcement Checklist
+
+Before committing any service file, verify:
+
+- [ ] Service belongs to exactly one taxonomy category (`Rule 1`).
+- [ ] No `document`, `window`, View, Presenter, Factory, or Router imports (`Rule 2`).
+- [ ] No UI routing or modal logic; only domain results returned (`Rule 2`).
+- [ ] Tier 2 modules consumed only through service encapsulation; `L3` uses `this.services.*` (`Rule 3`).
+- [ ] Normalized return types used; `DomainErrorCode` enum set on every error (`Rule 4`).
+- [ ] `createMock<ServiceName>` exported (`Rule 4`).
+- [ ] `destroy()` implemented for lifecycle cleanup (`Rule 4`).
+- [ ] Downward mutations go through `L1` Stores only; upward communication uses async values / `EventBus` (`Rule 5`).
+- [ ] Raw network errors mapped to domain schemas (`Rule 5`).
+- [ ] Offline mutations use `mutationId` + `idempotentKey`; `OfflineQueue` uses `CONFLICT_STRATEGY` (`Rule 7`).
+- [ ] `StompService` does not expose raw STOMP frames (`Rule 7`).
+- [ ] Services registered in `ServiceRegistry`; Presenters receive via `injectServices()` (`Rule 8`).
+- [ ] Mock contract exported and integration pipeline tested (`Rule 9`).
+
+---
+
+## Related Documentation
+
+- [`docs/architecture/service-layer-architecture.md`](./../architecture/service-layer-architecture.md) — Canonical specification with full taxonomy, data flow matrix, and DI pipeline.
+- [`docs/architecture/layered-architecture.md`](./../architecture/layered-architecture.md) — Layer reference (`L0`–`L5`) and dependency direction rules.
+- [`docs/rules/layered-architecture-rules.md`](./layered-architecture-rules.md) — Enforceable rules for all architecture layers.
