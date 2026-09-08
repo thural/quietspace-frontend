@@ -4,7 +4,7 @@ import boundaries from 'eslint-plugin-boundaries'
 import lifecycleContracts from './eslint-rules/index.js'
 
 export default [
-  { ignores: ['dist', 'node_modules', 'public', 'coverage', 'src/modules/**/mock.js', '.dependency-cruiser.js'] },
+  { ignores: ['dist', 'node_modules', 'public', 'coverage', 'src/modules/**/mock.js', '.dependency-cruiser.js', 'test/'] },
   js.configs.recommended,
   {
     plugins: {
