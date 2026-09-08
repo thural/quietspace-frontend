@@ -7,7 +7,7 @@ beforeAll(async () => {
         fetchNotifications: jest.fn(),
         fetchCountOfPendingNotifications: jest.fn(),
     }));
-    jest.unstable_mockModule('@/modules/store', () => ({
+    jest.unstable_mockModule('@/modules/store/stores.js', () => ({
         useAuthStore: {
             getState: jest.fn(() => ({ isAuthenticated: true })),
         },
@@ -31,7 +31,7 @@ describe('useNotificationData', () => {
 
     describe('getNotifications', () => {
         it('returns undefined when not authenticated', async () => {
-            const { useAuthStore } = await import('@/modules/store');
+            const { useAuthStore } = await import('@/modules/store/stores.js');
             useAuthStore.getState.mockReturnValueOnce({ isAuthenticated: false });
 
             const result = await getNotifications();

@@ -4,6 +4,9 @@ import { on, EVENT, emit } from '@/core/EventBus';
 jest.unstable_mockModule('@/modules/auth', () => ({
   extractRefreshToken: jest.fn(() => 'refresh-token'),
   validateRefreshToken: jest.fn((token) => token),
+  clearAuthTokens: jest.fn(),
+  getRefreshToken: jest.fn(() => 'stored-refresh-token'),
+  setRefreshToken: jest.fn(),
 }));
 
 jest.unstable_mockModule('@/api/requests/authRequests', () => ({
@@ -13,12 +16,6 @@ jest.unstable_mockModule('@/api/requests/authRequests', () => ({
   fetchLogout: jest.fn(),
   fetchAccessToken: jest.fn(() => ({ data: 'access-token-data' })),
   fetchResendCode: jest.fn(),
-}));
-
-jest.unstable_mockModule('@/modules/auth/store', () => ({
-  clearAuthTokens: jest.fn(),
-  getRefreshToken: jest.fn(() => 'stored-refresh-token'),
-  setRefreshToken: jest.fn(),
 }));
 
 jest.unstable_mockModule('@/modules/result', () => ({
@@ -32,7 +29,7 @@ jest.unstable_mockModule('@/modules/result', () => ({
   }),
 }));
 
-jest.unstable_mockModule('@/modules/store', () => ({
+jest.unstable_mockModule('@/modules/store/stores.js', () => ({
   useAuthStore: {
     getState: jest.fn(() => ({
       isLoading: false,
@@ -48,8 +45,8 @@ jest.unstable_mockModule('@/modules/store', () => ({
 }));
 
 const authRequestsMock = await import('@/api/requests/authRequests');
-const authStoreUtilsMock = await import('@/modules/auth/store');
-const zustandMock = await import('@/modules/store');
+const authStoreUtilsMock = await import('@/modules/auth');
+const zustandMock = await import('@/modules/store/stores.js');
 
 const { authenticate, signup, activate, signout } = await import('@/services/hook/auth/authActionsService.js');
 const { tokenRefreshService } = await import('@/services/hook/auth/tokenRefreshService.js');

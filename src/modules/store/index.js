@@ -4,7 +4,6 @@ import { createMockStoreService } from './mock.js';
 /**
  * @typedef {Object} StoreService
  * @property {function(any): Store} createStore - Create a new store
- * @property {function(Store, function): any} useStore - Use values from a store
  * @property {function(any): Signal} signal - Create a signal
  * @property {function(function): Signal} computed - Create a computed value
  * @property {function(string, Store): void} persist - Persist store to localStorage
@@ -75,6 +74,3 @@ export default StoreService;
 export function registerStoreService(registry) {
   registry.register('store', StoreService);
 }
-
-// Re-export domain stores from L1 for consumer access via the facade
-export { useAuthStore, useChatStore, useNotificationStore, viewStore, useThemeStore, useStompStore } from './stores.js';

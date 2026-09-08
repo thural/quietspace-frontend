@@ -20,7 +20,7 @@ jest.unstable_mockModule('@/core/BasePresenter', () => ({
   },
 }));
 
-jest.unstable_mockModule('@/modules/store', () => ({
+jest.unstable_mockModule('@/modules/store/stores.js', () => ({
   useThemeStore: {
     getState: jest.fn(() => ({ isDarkMode: false, setThemeMode: jest.fn() })),
   },
@@ -48,7 +48,7 @@ jest.unstable_mockModule('@/core/EventBus', () => ({
   }),
 }));
 
-const { useThemeStore } = await import('@/modules/store');
+const { useThemeStore } = await import('@/modules/store/stores.js');
 const { NavMenuPresenter } = await import('@/components/navbar/nav-menu/NavMenuPresenter.js');
 
 describe('NavMenuPresenter theme broadcast', () => {

@@ -1,4 +1,4 @@
-import { useAuthStore } from '@/modules/store';
+import { useAuthStore } from '@/modules/store/stores.js';
 import { initializeServices, destroyServices } from './bootstrap.js';
 import { RouterService } from './modules/router/index.js';
 

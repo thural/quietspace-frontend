@@ -46,7 +46,7 @@ import { getSignedUser } from './api/queries/useUserQueryCache.js';
 import { createProfileSettings } from './services/hook/profile/profileSettingsService.js';
 import { uploadProfilePhoto } from './services/data/useUserData.js';
 import { toggleFollow } from './services/data/useUserData.js';
-import { useAuthStore, useThemeStore, viewStore } from '@/modules/store';
+import { useAuthStore, useThemeStore, viewStore } from '@/modules/store/stores.js';
 import { notificationManager } from './services/hook/notification/notificationManager.js';
 import { notificationDisplay } from './services/hook/notification/notificationDisplay.js';
 

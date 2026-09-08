@@ -2,8 +2,9 @@ import { describe, it, expect, jest } from '@jest/globals';
 
 globalThis.vi = { fn: jest.fn };
 
-const storeMod = await import('@/modules/store');
-const StoreService = storeMod.default;
+const facadeMod = await import('@/modules/store');
+const storesMod = await import('@/modules/store/stores.js');
+const StoreService = facadeMod.default;
 
 describe('StoreService facade contract', () => {
   it('exports a default StoreService object', () => {
@@ -18,29 +19,36 @@ describe('StoreService facade contract', () => {
     expect(keys).toContain('computed');
     expect(keys).toContain('persist');
     expect(keys).toContain('createMock');
-    // Domain stores are on the facade object itself (not nested under StoreService)
+    // Domain stores must NOT be on the facade
     expect(keys).not.toContain('useAuthStore');
     expect(keys).not.toContain('useChatStore');
   });
 
-  it('exports domain stores as named exports from the module', () => {
-    expect(storeMod.useAuthStore).toBeDefined();
-    expect(storeMod.useChatStore).toBeDefined();
-    expect(storeMod.useNotificationStore).toBeDefined();
-    expect(storeMod.useStompStore).toBeDefined();
-    expect(storeMod.useThemeStore).toBeDefined();
-    expect(storeMod.viewStore).toBeDefined();
+  it('does not export domain stores as named exports from facade', () => {
+    expect(facadeMod.useAuthStore).toBeUndefined();
+    expect(facadeMod.useChatStore).toBeUndefined();
+  });
+});
+
+describe('Domain stores (L1)', () => {
+  it('exports domain stores from stores.js', () => {
+    expect(storesMod.useAuthStore).toBeDefined();
+    expect(storesMod.useChatStore).toBeDefined();
+    expect(storesMod.useNotificationStore).toBeDefined();
+    expect(storesMod.useStompStore).toBeDefined();
+    expect(storesMod.useThemeStore).toBeDefined();
+    expect(storesMod.viewStore).toBeDefined();
   });
 });
 
 describe('StoreService registerStoreService', () => {
   it('is exported as a named function', () => {
-    expect(typeof storeMod.registerStoreService).toBe('function');
+    expect(typeof facadeMod.registerStoreService).toBe('function');
   });
 
   it('registers the facade on a mock registry', () => {
     const mockRegistry = { register: jest.fn() };
-    storeMod.registerStoreService(mockRegistry);
+    facadeMod.registerStoreService(mockRegistry);
     expect(mockRegistry.register).toHaveBeenCalledWith('store', StoreService);
   });
 });

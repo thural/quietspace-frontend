@@ -71,8 +71,6 @@ export const WebSocketService = {
 
 export default WebSocketService;
 
-export { StompService } from './stomp.js';
-
 /**
  * Register WebSocketService with the ServiceRegistry.
  * @param {import('@/core/ServiceRegistry').ServiceRegistry} registry

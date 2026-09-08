@@ -1,5 +1,5 @@
 import { getSignedUserElseThrow } from "@/api/queries/useUserQueryCache";
-import { useChatStore } from "@/modules/store";
+import { useChatStore } from "@/modules/store/stores.js";
 
 export const messageService = (message) => {
     const user = getSignedUserElseThrow();

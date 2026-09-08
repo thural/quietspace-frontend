@@ -1,4 +1,4 @@
-import { useAuthStore } from "@/modules/store";
+import { useAuthStore } from "@/modules/store/stores.js";
 import { getChatsCache } from "@/api/queries/useChatQueryCache";
 import { invalidateQueries } from "@/modules/cache";
 import { deleteChat } from "@/services/data/useChatData";

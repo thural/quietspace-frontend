@@ -96,6 +96,9 @@ beforeAll(async () => {
         StoreService: {},
         default: {},
         registerStoreService: jest.fn(),
+    }));
+
+    jest.unstable_mockModule('@/modules/store/stores.js', () => ({
         useAuthStore: { getState: jest.fn(() => ({ isAuthenticated: true, data: { accessToken: 'test-token' } })), setState: jest.fn() },
         useChatStore: { getState: jest.fn(() => ({})), setState: jest.fn() },
         useNotificationStore: { getState: jest.fn(() => ({})), setState: jest.fn() },

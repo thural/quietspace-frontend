@@ -1,7 +1,7 @@
 import { handleReceivedNotifcation, handleSeenNotification } from "@/api/queries/useNotificationQueryCache";
 import { getSignedUser } from "@/api/queries/useUserQueryCache";
 import { NotificationEventSchema } from "@/api/schemas/notification";
-import { useNotificationStore } from "@/modules/store";
+import { useNotificationStore } from "@/modules/store/stores.js";
 import { WebSocketService } from "@/modules/websocket";
 import { STOMP_DESTINATIONS } from "@/constants/stompPaths";
 import { emit, EVENT, on } from "@/core/EventBus";

@@ -1,5 +1,5 @@
 import { updateInitChatCache } from "@/api/queries/useChatQueryCache";
-import { useAuthStore, useChatStore } from "@/modules/store";
+import { useAuthStore, useChatStore } from "@/modules/store/stores.js";
 import { createChat } from "@/services/data/useChatData";
 import { getChatsCache } from "@/api/queries/useChatQueryCache";
 

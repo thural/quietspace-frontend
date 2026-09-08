@@ -7,7 +7,7 @@ jest.unstable_mockModule('@/modules/cache', () => ({
   removeQueryData: jest.fn(),
 }));
 
-jest.unstable_mockModule('@/modules/store', () => ({
+jest.unstable_mockModule('@/modules/store/stores.js', () => ({
   useAuthStore: {
     getState: jest.fn(() => ({ data: { userId: 'user-1' } })),
   },

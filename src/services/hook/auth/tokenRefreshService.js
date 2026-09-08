@@ -1,7 +1,6 @@
-import {validateRefreshToken} from '@/modules/auth';
+import {validateRefreshToken, getRefreshToken} from '@/modules/auth';
 import {fetchAccessToken} from '@/api/requests/authRequests';
-import {getRefreshToken} from '@/modules/auth/store';
-import {useAuthStore} from '@/modules/store';
+import {useAuthStore} from '@/modules/store/stores.js';
 import {toResult} from '@/modules/result';
 
 const tokenRefreshService = (refreshInterval = 490000) => {
