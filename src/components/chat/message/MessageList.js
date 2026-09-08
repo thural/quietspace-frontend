@@ -1,5 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { InfinateScrollContainerView } from '@/components/shared/InfinateScrollContainer.js';
+import { VirtualListView } from '@/components/shared/VirtualList.js';
 import { MessageBoxView } from '../message-box/MessageBox.js';
 import { StringUtils } from '@/modules/utils';
 
@@ -38,8 +38,9 @@ const MESSAGE_RENDERERS = [
 ];
 
 export class MessageListView extends BaseView {
-  constructor({ messages = [], signedUserId, isFetchingNextPage = false, hasNextPage = false, fetchNextPage = null, messageRenderers = MESSAGE_RENDERERS } = {}) {
-    super({ messages, signedUserId, isFetchingNextPage, hasNextPage, fetchNextPage, messageRenderers });
+  constructor({ items = [], signedUserId, hasNextPage = false, isFetchingNextPage = false, fetchNextPage = null, itemHeight = 60 } = {}) {
+    super({ items, signedUserId, hasNextPage, isFetchingNextPage, fetchNextPage, itemHeight });
+    this._virtualList = null;
   }
 
   template() { return `<div class="message-list"></div>`; }
@@ -47,23 +48,32 @@ export class MessageListView extends BaseView {
   mountChildren() {
     Object.assign(this.element.style, messageListStyles);
 
-    const messageEls = [];
-    this.props.messages.forEach((message) => {
-      const appliedStyle = getAppliedStyle(message.senderId, this.props.signedUserId);
-      const renderer = this.props.messageRenderers.find(r => r.test(message));
-      if (renderer) {
-        messageEls.push(renderer.render(message, appliedStyle, this.children));
-      }
+    const childRefs = [];
+
+    this._virtualList = new VirtualListView({
+      items: this.props.items || [],
+      itemHeight: this.props.itemHeight,
+      renderItem: (message, idx) => {
+        const appliedStyle = getAppliedStyle(message.senderId, this.props.signedUserId);
+        const renderer = MESSAGE_RENDERERS.find(r => r.test(message));
+        const wrapper = renderer.render(message, appliedStyle, childRefs);
+        return {
+          mount: (container) => { container.appendChild(wrapper); },
+          destroy: () => {
+            const msg = childRefs.find(r => r.element === wrapper);
+            msg?.destroy?.();
+          },
+        };
+      },
+      hasNextPage: this.props.hasNextPage,
+      isFetchingNextPage: this.props.isFetchingNextPage,
+      fetchNextPage: this.props.fetchNextPage,
+      scrollThreshold: 5,
+      bufferSize: 10,
     });
 
-    const scroll = new InfinateScrollContainerView({
-      isFetchingNextPage: this.props.isFetchingNextPage,
-      hasNextPage: this.props.hasNextPage,
-      fetchNextPage: this.props.fetchNextPage,
-      children: messageEls,
-    });
-    this.element.appendChild(scroll.render());
-    this.children.push(scroll);
+    this.element.appendChild(this._virtualList.render());
+    this.children.push(this._virtualList);
   }
 }
 

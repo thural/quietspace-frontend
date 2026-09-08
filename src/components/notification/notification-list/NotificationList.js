@@ -1,5 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { InfinateScrollContainerView } from '@/components/shared/InfinateScrollContainer.js';
+import { VirtualListView } from '@/components/shared/VirtualList.js';
 import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
 import { CommentNotificationView } from '@/components/notification/fragments/CommentNotification.js';
 import { FollowNotificationView } from '../follow-notification/FollowNotification.js';
@@ -11,14 +11,11 @@ const NOTIFICATION_CARD_VIEWS = {
   post: PostNotificationView,
 };
 
-/**
- * NotificationListView - List of notifications (dumb view)
- * All business logic handled by NotificationListPresenter.
- */
 export class NotificationListView extends BaseView {
-  constructor({ category = 'all' } = {}) {
-    super({ category });
+  constructor({ category = 'all', items = [], hasNextPage = false, isFetchingNextPage = false, fetchNextPage = null, itemHeight = 70 } = {}) {
+    super({ category, items, hasNextPage, isFetchingNextPage, fetchNextPage, itemHeight });
     this._category = category;
+    this._virtualList = null;
   }
 
   template() { return `<div class="notification-list"></div>`; }
@@ -61,27 +58,33 @@ export class NotificationListView extends BaseView {
     const filter = this.presenter.pickFilter();
     const filtered = content.filter(filter);
 
-    const childElements = [];
-    filtered.forEach(notification => {
-      const cardType = this.presenter.getNotificationCardType(notification);
-      const ViewClass = cardType ? NOTIFICATION_CARD_VIEWS[cardType] : null;
-      if (ViewClass) {
-        const card = new ViewClass({ notification });
-        const wrapper = document.createElement('div');
-        wrapper.appendChild(card.render());
-        this.children.push(card);
-        childElements.push(wrapper);
-      }
-    });
+    const childInstances = [];
 
-    const scroll = new InfinateScrollContainerView({
+    this._virtualList = new VirtualListView({
+      items: filtered,
+      itemHeight: this.props.itemHeight,
+      renderItem: (notification) => {
+        const cardType = this.presenter.getNotificationCardType(notification);
+        const ViewClass = cardType ? NOTIFICATION_CARD_VIEWS[cardType] : null;
+        if (!ViewClass) {
+          return { mount: () => {}, destroy: () => {} };
+        }
+        const card = new ViewClass({ notification });
+        childInstances.push(card);
+        return {
+          mount: (container) => { container.appendChild(card.render()); },
+          destroy: () => { card.destroy(); },
+        };
+      },
       hasNextPage: false,
       isFetchingNextPage: false,
       fetchNextPage: null,
-      children: childElements
+      scrollThreshold: 5,
+      bufferSize: 10,
     });
-    this.element.appendChild(scroll.render());
-    this.children.push(scroll);
+
+    this.element.appendChild(this._virtualList.render());
+    this.children.push(this._virtualList);
   }
 
   render() {

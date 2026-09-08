@@ -10,8 +10,12 @@ export class VirtualListView extends BaseView {
     itemHeight = 100,
     bufferSize = 5,
     onVisibleChange = null,
+    hasNextPage = false,
+    isFetchingNextPage = false,
+    fetchNextPage = null,
+    scrollThreshold = 5,
   } = {}) {
-    super({ items, renderItem, itemHeight, bufferSize, onVisibleChange });
+    super({ items, renderItem, itemHeight, bufferSize, onVisibleChange, hasNextPage, isFetchingNextPage, fetchNextPage, scrollThreshold });
     this._scrollContainer = null;
     this._spacerTop = null;
     this._spacerBottom = null;
@@ -20,6 +24,7 @@ export class VirtualListView extends BaseView {
     this._renderedInstances = new Map();
     this._visibleStart = 0;
     this._visibleEnd = 0;
+    this._fetching = false;
   }
 
   template() {
@@ -34,7 +39,7 @@ export class VirtualListView extends BaseView {
     `;
   }
 
-  mountChildren() {
+   mountChildren() {
     this.element.style.cssText = 'position:relative;overflow:hidden;';
 
     this._scrollContainer = this.$('.virtual-list__scroll');
@@ -46,6 +51,14 @@ export class VirtualListView extends BaseView {
 
     this._setupObserver();
     this._renderVisibleItems();
+
+    if (this.props.isFetchingNextPage) {
+      const loader = document.createElement('div');
+      loader.className = 'virtual-list__loader';
+      loader.style.cssText = 'padding:1rem;text-align:center;';
+      loader.textContent = 'Loading...';
+      this.element.appendChild(loader);
+    }
   }
 
   bindEvents() {
@@ -106,6 +119,19 @@ export class VirtualListView extends BaseView {
 
     if (this.props.onVisibleChange) {
       this.props.onVisibleChange({ start, end, total: this.props.items.length });
+    }
+
+    this._checkPagination(start, end);
+  }
+
+  _checkPagination(start, end) {
+    const { hasNextPage, isFetchingNextPage, fetchNextPage, scrollThreshold, items } = this.props;
+    if (!hasNextPage || isFetchingNextPage || !fetchNextPage || this._fetching) return;
+    if (end >= items.length - scrollThreshold) {
+      this._fetching = true;
+      Promise.resolve(fetchNextPage()).finally(() => {
+        this._fetching = false;
+      });
     }
   }
 
