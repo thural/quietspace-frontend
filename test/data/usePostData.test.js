@@ -57,6 +57,10 @@ jest.unstable_mockModule('@/core/EventBus', () => ({
   },
 }));
 
+jest.unstable_mockModule('@/modules/router/index.js', () => ({
+  RouterService: { navigatePath: jest.fn() },
+}));
+
 const postRequestsMock = await import('@/api/requests/postRequests');
 const { emit, EVENT } = await import('@/core/EventBus');
 const {

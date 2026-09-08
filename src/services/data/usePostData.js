@@ -23,6 +23,7 @@ import { setQueryData } from "@/modules/cache";
 import { useAuthStore } from "@/modules/store/stores.js";
 import { buildPageParams } from "@/modules/fetch";
 import { emit, EVENT } from "@/core/EventBus";
+import { RouterService } from "@/modules/router/index.js";
 
 
 export const getPagedPosts = async (pageParam = 0) => {
@@ -113,7 +114,7 @@ export const createRepost = async (repostData) => {
         return data;
     } catch (error) {
         console.log("error on repost: ", error.message);
-        alert("error on reposting, try again later");
+        return { error: error.message };
     }
 };
 
@@ -130,7 +131,7 @@ export const savePost = async (postId) => {
         return data;
     } catch (error) {
         console.log("error on repost: ", error.message);
-        alert("error on saving post, try again later");
+        return { error: error.message };
     }
 };
 
@@ -160,13 +161,13 @@ export const queryPosts = async (queryText, setPostQueryResult) => {
 };
 
 
-export const deletePost = async (postId, currentPostId, navigate) => {
+export const deletePost = async (postId, currentPostId) => {
     try {
         const data = await fetchDeletePost(postId);
         console.log("response data on post delete: ", data);
         deletePostCache(postId);
         emit(EVENT.POST_DELETED, { postId });
-        if (currentPostId === postId) navigate("/feed");
+        if (currentPostId === postId) RouterService.navigatePath("/feed");
         return data;
     } catch (error) {
         console.log("error on deleting post: ", `postId: ${postId}, error message: `, error.message);
