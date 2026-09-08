@@ -60,8 +60,10 @@ Each step is self-contained: fix + test + commit.
 **Status:** ✅ DONE
 **Fix:** Created web worker for JSON.parse + Zod validation; modified consumers to use async worker-based parsing
 
-### Step 12: Fix virtualization gaps (MessageList, NotificationList)
-**Status:** DEFERRED — Requires full list component rewrites
+### Step 12: Fix virtualization gaps
+**Files:** `src/components/shared/VirtualList.js`, `MessageList.js`, `NotificationList.js`
+**Status:** ✅ DONE
+**Fix:** Extended VirtualListView with infinite scroll props; replaced InfinateScrollContainer with VirtualListView in MessageList and NotificationList to limit DOM nodes
 
 ### Step 13: Fix Module Facades (router cross-module import, utils unified facade)
 **Status:** ✅ DONE
@@ -69,4 +71,4 @@ Each step is self-contained: fix + test + commit.
 
 ## Execution Order
 
-Steps 1-3 (L2 fixes) → Steps 4-5 (L3 Presenter fixes) → Step 6 (L5 fixes) → Step 7 (event cleanup) → Steps 8-9 (L1/animation) → Step 11 (web worker) → Steps 10, 12-13 (larger refactors, deferred)
+Steps 1-3 (L2 fixes) → Steps 4-5 (L3 Presenter fixes) → Step 6 (L5 fixes) → Step 7 (event cleanup) → Steps 8-9 (L1/animation) → Steps 11-13 (performance/module boundaries) → Step 10 (View-to-View cross-imports, deferred)
