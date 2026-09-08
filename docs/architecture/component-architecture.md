@@ -5,6 +5,22 @@ This document describes the UI component architecture following the Model-View-P
 
 The architecture is organized into three sub-layers within L3 (MVP Components):
 
+```text
+L3a — View (dumb render engine)       ← Tier 1 utils only; Tier 2/3 via L2 DI
+L3b — Presenter (business logic + state mgmt)  ← Tier 1 utils; Tier 3 facades cond.; Tier 2 via L2 DI
+L3c — Factory (View + Presenter lifecycle wiring)  ← Tier 1 utils direct; Tier 2/3 via DI
+```
+
+### Module Tiering & Component Imports
+
+To maintain strict layer boundaries and avoid unnecessary boilerplate, components interact with modules according to the 3-Tier Module Categorization Model[cite: 13]:
+
+| Component Layer | Tier 1 (Pure Utils) | Tier 2 (Infra/Transport) | Tier 3 (Cross-Cutting Facades) |
+|-----------------|----------------------|--------------------------|--------------------------------|
+| **L3a View**    | ✅ Direct import allowed (`@/modules/utils/*`) | ❌ FORBIDDEN — access via L2 Services (`this.services.*`) only | ⚠️ Conditional — Tier 3 facades only for UI state checks/navigation |
+| **L3b Presenter** | ✅ Direct import allowed | ❌ FORBIDDEN — must access transport/I/O via L2 DI (`this.services.*`) | ✅ Conditional — may use facade methods for UI checks (e.g., `validation.validate()`) |
+| **L3c Factory** | ✅ Direct import allowed | ❌ FORBIDDEN — no direct module consumption | ✅ Allowed — may reference facade APIs for wiring configuration |
+
 ```
 L3a — View (dumb render engine)
 L3b — Presenter (business logic + state management)
@@ -229,22 +245,28 @@ L0 Core Foundations       (BaseView, BasePresenter,
 
 ```text
 - Views (L3a) must NOT import:
-    • Services (L2)
+    • Services (L2) — transport/I/O must go through `this.services.*` DI
     • Stores (L1 beyond props)
     • Sibling Views
-    • document (use this.$() instead)
-    • EventBus on() for business logic
+    • document (use `this.$()` instead)
+    • EventBus `on()` for business logic
+    • ❌ Tier 2 Infrastructure modules directly (`websocket`, `network`, `pwa`, `persistence`)
+    • ❌ Tier 3 facades for business logic — only UI state checks/navigation
 
 - Presenters (L3b) must NOT touch:
     • DOM (no document, no this.element, no querySelector)
     • View imports
     • Factory imports
-    • Direct service imports (must use this.services.*)
+    • ❌ Direct service imports (must use `this.services.*` via DI)
+    • ❌ Tier 2 Infrastructure modules directly
+    • ❌ Tier 3 facades for business validation — use L2 Validation Service instead
+    • ✅ May conditionally use Tier 3 facades for UI state checks (e.g., `validation.validate()`)
 
 - Factories (L3c) must NOT contain:
     • Business logic
     • DOM building
-    • Service implementation
+    • ❌ Service implementation
+    • ❌ Direct module consumption — all services must come via DI or `ServiceRegistry.getAll()`
 
 - Services (L2) must NOT import:
     • Views
@@ -268,5 +290,7 @@ L0 Core Foundations       (BaseView, BasePresenter,
   never top/left/height loops;
   heavy work (large STOMP JSON, image compression, 
   search index) goes to Web Workers, never the UI thread
+
+- **Module Tier Compliance**: Views/Presenters/Factories must follow the 3-Tier Module Categorization Model — Tier 1 utilities may be imported directly; Tier 2 and Tier 3 modules must be accessed through appropriate layer boundaries (L2 DI for Tier 2, conditional facade usage for Tier 3 in UI contexts only).
 ```
 

@@ -165,6 +165,27 @@ L1 (`src/services/store/zustand.js`, now migrated to `src/modules/store/stores.j
 
 ---
 
+## Module Tiering & Consumer Matrix
+
+To maximize reusability while keeping UI components decoupled from transport and state primitives, modules follow a strict consumption matrix[cite: 13]:
+
+### Tier 1: Pure Stateless Utilities (`src/modules/utils/*`)
+- **Purpose**: Pure, side-effect-free helper functions (formatting, parsing, type guards, assertions)[cite: 13].
+- **Consumption**: Open to all layers (L1–L5) via direct static import[cite: 13].
+- **Rule**: Never wrap Tier 1 utilities inside L2 services; passing pure functions through L2 creates anti-pattern boilerplate[cite: 13].
+
+### Tier 2: Infrastructure & Transport (`websocket`, `network`, `pwa`, `persistence`, `cache`, `store`)
+- **Purpose**: Low-level platform transport, raw networking, storage primitives, and cache engines[cite: 13].
+- **Consumption**: Restricted exclusively to L1 Global State and L2 Services[cite: 13].
+- **Rule**: Components MUST NOT consume Tier 2 modules directly[cite: 13]. For instance, `websocket` primitives are consumed by L2 `StompService`, which exposes domain events to L3 Presenters via Dependency Injection (`this.services.stomp`)[cite: 13].
+
+### Tier 3: Cross-Cutting Facades (`validation`, `router`, `notification`, `logging`, `auth`, `config`)
+- **Purpose**: Application-wide infrastructure abstractions with unified APIs[cite: 13].
+- **Consumption**: L2 Services and L3 Components/Presenters[cite: 13].
+- **Rule**: L3 views/presenters may consume simple facade methods (e.g., UI navigation via `router.navigate()`, field-level UI check via `validation.validate()`)[cite: 13]. Heavy domain validation schemas and workflows must live in L2 Validation Services[cite: 13].
+
+---
+
 ## Design Principles
 
 | Principle | Implementation |

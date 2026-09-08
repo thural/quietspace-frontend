@@ -52,6 +52,16 @@ Cross-cutting: **Module Facades** (`src/modules/`) — 13 infrastructure + cross
 with stable facade interfaces, DI registration, and test mocks. Replace scattered primitives
 in L0/L1/L2 with unified, swappable abstractions.
 
+### Module Categorization & Consumption Rules
+
+Modules are categorized into three distinct tiers governing which layers may import them directly versus through L2 encapsulation[cite: 13]:
+
+| Tier | Category | Modules | Allowed Consumers | Access Pattern |
+| :--- | :--- | :--- | :--- | :--- |
+| **Tier 1** | **Pure Utilities** | `utils/*` (string, date, type, data, storage, etc.) | L1, L2, **L3**, L4, L5 | **Direct Import** (no L2 wrapper required) |
+| **Tier 2** | **Infrastructure & Transport** | `websocket`, `network`, `pwa`, `persistence`, `cache` | **L2 Services Only** | **Encapsulated by L2** (Injected into L3 via DI) |
+| **Tier 3** | **Cross-Cutting Facades** | `router`, `validation`, `notification`, `logging` | L2 Services, **L3 Components** | **Context-Dependent** (UI flow = L3; Domain rules = L2) |
+
 Testing / lint (`test/`, `npm run lint`, `NODE_OPTIONS=--experimental-vm-modules jest`).
 Baseline: 139 suites / 1171 tests green; keep green after each phase.
 
@@ -200,6 +210,12 @@ Module Facades (cross-cutting)
     |
     +-- L5 (App) registers: Module Facades + L2 in bootstrap.js
 ```
+
+- **L3 Component Module Imports**:
+  - **Allowed (Direct)**: May directly import Tier 1 Pure Utilities (`@/modules/utils/*`) for UI formatting/transformations[cite: 13].
+  - **Allowed (Conditional)**: May directly import Tier 3 Facades (`router`, `validation`) strictly for view navigation and UI state checks[cite: 13].
+  - **FORBIDDEN (Direct Infrastructure)**: MUST NOT directly import Tier 2 Infrastructure (`websocket`, `network`, `pwa`, `persistence`)[cite: 13]. L3 Presenters must access transport/I/O capabilities strictly via L2 Services injected via DI (`this.services.*`)[cite: 13].
+  - **FORBIDDEN (Direct State Mutations)**: MUST NOT import store primitives directly to mutate global state; Presenters must read via `deriveFromStore()` and dispatch mutations through L1/L2 actions[cite: 13].
 
 Forbidden: Module facades importing from L1-L5. They are the foundation for upper layers.
 
