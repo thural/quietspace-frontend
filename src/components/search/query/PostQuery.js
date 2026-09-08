@@ -1,10 +1,8 @@
 import { BaseView } from '@/core/BaseView';
-import { LoaderStyledView } from '../../shared/LoaderStyled.js';
-import { TypographyView } from '../../shared/Typography.js';
 
 export class PostQueryView extends BaseView {
-  constructor({ fetchPostQuery = {}, postQueryList = [] } = {}) {
-    super({ fetchPostQuery, postQueryList });
+  constructor({ fetchPostQuery = {}, postQueryList = [], createLoaderStyled = null, createTypography = null } = {}) {
+    super({ fetchPostQuery, postQueryList, createLoaderStyled, createTypography });
   }
 
   template() { return `<div class="post-query" style="display:flex;flex-direction:column;gap:1rem;"></div>`; }
@@ -13,13 +11,17 @@ export class PostQueryView extends BaseView {
     const { fetchPostQuery, postQueryList } = this.props;
 
     if (fetchPostQuery.isPending) {
-      const loader = new LoaderStyledView();
-      this.element.appendChild(loader.render());
-      this.children.push(loader);
+      if (this.props.createLoaderStyled) {
+        const loader = this.props.createLoaderStyled();
+        loader.mount(this.element);
+        this.children.push(loader);
+      }
     } else if (fetchPostQuery.isError) {
-      const err = new TypographyView({ type: 'h1', textContent: fetchPostQuery.error?.message || 'Error' });
-      this.element.appendChild(err.render());
-      this.children.push(err);
+      if (this.props.createTypography) {
+        const err = this.props.createTypography({ type: 'h1', textContent: fetchPostQuery.error?.message || 'Error' });
+        err.mount(this.element);
+        this.children.push(err);
+      }
     } else {
       (postQueryList || []).forEach(post => {
         const card = document.createElement('div');

@@ -1,10 +1,8 @@
 import { BaseView } from '@/core/BaseView';
-import { UserQueryItemView } from '../../shared/user-query-item/UserQueryItem.js';
-import { LoaderStyledView } from '../../shared/LoaderStyled.js';
 
 export class UserQueryView extends BaseView {
-  constructor({ fetchUserQuery = {}, userQueryList = [], style = {} } = {}) {
-    super({ fetchUserQuery, userQueryList, style });
+  constructor({ fetchUserQuery = {}, userQueryList = [], style = {}, createUserQueryItem = null, createLoaderStyled = null } = {}) {
+    super({ fetchUserQuery, userQueryList, style, createUserQueryItem, createLoaderStyled });
   }
 
   template() { return `<div class="user-query" style="display:flex;flex-direction:column;gap:0.5rem;"></div>`; }
@@ -14,16 +12,22 @@ export class UserQueryView extends BaseView {
     Object.assign(this.element.style, style);
 
     if (fetchUserQuery.isPending) {
-      const loader = new LoaderStyledView();
-      this.element.appendChild(loader.render());
-      this.children.push(loader);
+      if (this.props.createLoaderStyled) {
+        const loader = this.props.createLoaderStyled();
+        loader.mount(this.element);
+        this.children.push(loader);
+      }
     } else if (fetchUserQuery.isError) {
       this.element.textContent = fetchUserQuery.error?.message || 'Error loading users';
     } else {
       userQueryList.forEach(user => {
-        const item = new UserQueryItemView({ data: user });
-        this.element.appendChild(item.render());
-        this.children.push(item);
+        const item = this.props.createUserQueryItem
+          ? this.props.createUserQueryItem({ data: user })
+          : null;
+        if (item) {
+          item.mount(this.element);
+          this.children.push(item);
+        }
       });
     }
   }
