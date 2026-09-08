@@ -1,6 +1,4 @@
 import { BaseView } from '@/core/BaseView';
-import { NavItemView } from '../base/NavItem.js';
-import { NavMenuView } from '../nav-menu/NavMenu.js';
 
 const icons = {
   home: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
@@ -16,8 +14,8 @@ const icons = {
 };
 
 export class NavbarView extends BaseView {
-  constructor({ isAuthenticated = false } = {}) {
-    super({ isAuthenticated });
+  constructor({ isAuthenticated = false, createNavItem = null, createNavMenu = null } = {}) {
+    super({ isAuthenticated, createNavItem, createNavMenu });
   }
 
   template() {
@@ -69,18 +67,26 @@ export class NavbarView extends BaseView {
     ];
 
     items.forEach(item => {
-      const navItem = new NavItemView(item);
-      nav.appendChild(navItem.render());
-      this.children.push(navItem);
-      if (item.linkTo === '/notification/all') {
-        this.presenter.getBadge().mount(navItem.element);
+      if (this.props.createNavItem) {
+        const navItem = this.props.createNavItem(item);
+        const navEl = document.createElement('div');
+        navItem.mount(navEl);
+        nav.appendChild(navEl);
+        this.children.push(navItem);
+        if (item.linkTo === '/notification/all') {
+          this.presenter.getBadge().mount(navEl);
+        }
       }
     });
 
     const menuWrapper = this.element.querySelector('.menu');
-    const menu = new NavMenuView();
-    menuWrapper.appendChild(menu.render());
-    this.children.push(menu);
+    if (this.props.createNavMenu) {
+      const menu = this.props.createNavMenu();
+      const menuEl = document.createElement('div');
+      menu.mount(menuEl);
+      menuWrapper.appendChild(menuEl);
+      this.children.push(menu);
+    }
 
     this.mountChildren();
     this.bindEvents();
