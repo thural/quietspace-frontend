@@ -1,13 +1,9 @@
 import { BaseView } from '@/core/BaseView';
-import { ListMenuView } from '@/components/shared/ListMenu';
 import { createDelegationTracker } from '@/core/delegation';
 
-/**
- * ShareMenuView - Share menu with send and repost options
- */
 export class ShareMenuView extends BaseView {
-  constructor({ handleShareClick = null, handleRepostClick = null } = {}) {
-    super({ handleShareClick, handleRepostClick });
+  constructor({ handleShareClick = null, handleRepostClick = null, createListMenu = null } = {}) {
+    super({ handleShareClick, handleRepostClick, createListMenu });
   }
 
   template() {
@@ -32,9 +28,15 @@ export class ShareMenuView extends BaseView {
     repost.style.cursor = 'pointer';
     repostWrapper.appendChild(repost);
 
-    const menu = new ListMenuView({ menuIcon, children: [shareWrapper, repostWrapper] });
-    this.element.appendChild(menu.render());
-    this.children.push(menu);
+    if (this.props.createListMenu) {
+      const menu = this.props.createListMenu({ menuIcon, children: [shareWrapper, repostWrapper] });
+      if (menu.mount) {
+        menu.mount(this.element);
+      } else if (menu.render) {
+        this.element.appendChild(menu.render());
+      }
+      this.children.push(menu);
+    }
   }
 
   bindEvents() {

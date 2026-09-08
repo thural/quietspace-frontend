@@ -13,6 +13,7 @@ jest.unstable_mockModule('@/components/feed/fragments/LikeToggle', () => ({
   LikeToggleView: class {
     constructor() { this.element = document.createElement('div'); }
     render() { this.element = document.createElement('div'); this.element.setAttribute('data-action', 'like'); return this.element; }
+    mount(container) { container.appendChild(this.render()); return this.element; }
     destroy() {}
   },
 }));
@@ -21,6 +22,7 @@ jest.unstable_mockModule('@/components/feed/fragments/DislikeToggle', () => ({
   DislikeToggleView: class {
     constructor() { this.element = document.createElement('div'); }
     render() { this.element = document.createElement('div'); this.element.setAttribute('data-action', 'dislike'); return this.element; }
+    mount(container) { container.appendChild(this.render()); return this.element; }
     destroy() {}
   },
 }));
@@ -29,6 +31,7 @@ jest.unstable_mockModule('@/components/feed/fragments/CommentToggle', () => ({
   CommentToggleView: class {
     constructor() { this.element = document.createElement('div'); }
     render() { this.element = document.createElement('div'); return this.element; }
+    mount(container) { container.appendChild(this.render()); return this.element; }
     destroy() {}
   },
 }));
@@ -37,6 +40,7 @@ jest.unstable_mockModule('@/components/feed/fragments/ShareMenu', () => ({
   ShareMenuView: class {
     constructor() { this.element = document.createElement('div'); }
     render() { this.element = document.createElement('div'); return this.element; }
+    mount(container) { container.appendChild(this.render()); return this.element; }
     destroy() {}
   },
 }));
@@ -45,11 +49,17 @@ jest.unstable_mockModule('@/components/feed/fragments/PostStats', () => ({
   PostStatsView: class {
     constructor() { this.element = document.createElement('div'); }
     render() { this.element = document.createElement('div'); return this.element; }
+    mount(container) { container.appendChild(this.render()); return this.element; }
     destroy() {}
   },
 }));
 
 const { PostInteractionsView } = await import('@/components/feed/fragments/PostInteractions.js');
+const { LikeToggleView } = await import('@/components/feed/fragments/LikeToggle');
+const { DislikeToggleView } = await import('@/components/feed/fragments/DislikeToggle');
+const { CommentToggleView } = await import('@/components/feed/fragments/CommentToggle');
+const { ShareMenuView } = await import('@/components/feed/fragments/ShareMenu');
+const { PostStatsView } = await import('@/components/feed/fragments/PostStats');
 const { EVENT } = await import('@/core/EventBus');
 
 describe('PostInteractionsView EventBus wiring', () => {
@@ -58,6 +68,8 @@ describe('PostInteractionsView EventBus wiring', () => {
     on.mockClear();
   });
 
+  const createFactory = (ViewClass) => (props) => new ViewClass(props);
+
   it('does not accept handleLike/handleDislike props', () => {
     const view = new PostInteractionsView({ post: { id: 'p1' }, handleLike: jest.fn(), handleDislike: jest.fn() });
     expect(view.props.handleLike).toBeUndefined();
@@ -65,7 +77,14 @@ describe('PostInteractionsView EventBus wiring', () => {
   });
 
   it('emits POST_LIKE_CLICKED with like=true on like click', () => {
-    const view = new PostInteractionsView({ post: { id: 'p1' } });
+    const view = new PostInteractionsView({
+      post: { id: 'p1' },
+      createLikeToggle: createFactory(LikeToggleView),
+      createDislikeToggle: createFactory(DislikeToggleView),
+      createCommentToggle: createFactory(CommentToggleView),
+      createShareMenu: createFactory(ShareMenuView),
+      createPostStats: createFactory(PostStatsView),
+    });
     view.render();
     view.mountChildren();
     view.bindEvents();
@@ -75,7 +94,14 @@ describe('PostInteractionsView EventBus wiring', () => {
   });
 
   it('emits POST_LIKE_CLICKED with like=false on dislike click', () => {
-    const view = new PostInteractionsView({ post: { id: 'p1' } });
+    const view = new PostInteractionsView({
+      post: { id: 'p1' },
+      createLikeToggle: createFactory(LikeToggleView),
+      createDislikeToggle: createFactory(DislikeToggleView),
+      createCommentToggle: createFactory(CommentToggleView),
+      createShareMenu: createFactory(ShareMenuView),
+      createPostStats: createFactory(PostStatsView),
+    });
     view.render();
     view.mountChildren();
     view.bindEvents();

@@ -1,26 +1,29 @@
 import { BaseView } from '@/core/BaseView';
-import { LikeToggleView } from './LikeToggle';
-import { DislikeToggleView } from './DislikeToggle';
-import { CommentToggleView } from './CommentToggle';
-import { ShareMenuView } from './ShareMenu';
-import { PostStatsView } from './PostStats';
 import { EVENT, emit } from '@/core/EventBus';
 
 const DEFAULT_INTERACTION_RENDERERS = [
-  { key: 'like', create: (props) => new LikeToggleView({ userReaction: props.post?.userReaction }) },
-  { key: 'dislike', create: (props) => new DislikeToggleView({ userReaction: props.post?.userReaction }) },
-  { key: 'comment', create: (props) => new CommentToggleView({ hasCommented: props.hasCommented }) },
-  { key: 'share', create: (props) => new ShareMenuView({ handleShareClick: props.toggleShareForm, handleRepostClick: props.toggleRepostForm }) },
-  { key: 'stats', create: (props) => new PostStatsView({ post: props.post, commentCount: props.commentCount }) },
+  { key: 'like', create: (props) => props.createLikeToggle?.({ userReaction: props.post?.userReaction }) },
+  { key: 'dislike', create: (props) => props.createDislikeToggle?.({ userReaction: props.post?.userReaction }) },
+  { key: 'comment', create: (props) => props.createCommentToggle?.({ hasCommented: props.hasCommented }) },
+  { key: 'share', create: (props) => props.createShareMenu?.({ handleShareClick: props.toggleShareForm, handleRepostClick: props.toggleRepostForm }) },
+  { key: 'stats', create: (props) => props.createPostStats?.({ post: props.post, commentCount: props.commentCount }) },
 ];
 
-
-/**
- * PostInteractionsView - Post interaction controls
- */
 export class PostInteractionsView extends BaseView {
-  constructor({ post = null, commentCount = 0, hasCommented = false, toggleShareForm = null, toggleCommentForm = null, toggleRepostForm = null, interactionRenderers = DEFAULT_INTERACTION_RENDERERS } = {}) {
-    super({ post, commentCount, hasCommented, toggleShareForm, toggleCommentForm, toggleRepostForm, interactionRenderers });
+  constructor({
+    post = null, commentCount = 0, hasCommented = false,
+    toggleShareForm = null, toggleCommentForm = null, toggleRepostForm = null,
+    interactionRenderers = DEFAULT_INTERACTION_RENDERERS,
+    createLikeToggle = null, createDislikeToggle = null, createCommentToggle = null,
+    createShareMenu = null, createPostStats = null,
+  } = {}) {
+    super({
+      post, commentCount, hasCommented,
+      toggleShareForm, toggleCommentForm, toggleRepostForm,
+      interactionRenderers,
+      createLikeToggle, createDislikeToggle, createCommentToggle,
+      createShareMenu, createPostStats,
+    });
   }
 
   template() {
@@ -29,9 +32,17 @@ export class PostInteractionsView extends BaseView {
 
   mountChildren() {
     this.props.interactionRenderers.forEach(({ create }) => {
-      const view = create(this.props);
-      this.element.appendChild(view.render());
-      this.children.push(view);
+      if (create) {
+        const view = create(this.props);
+        if (view) {
+          if (view.mount) {
+            view.mount(this.element);
+          } else if (view.render) {
+            this.element.appendChild(view.render());
+          }
+          this.children.push(view);
+        }
+      }
     });
   }
 
