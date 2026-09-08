@@ -1,32 +1,49 @@
 import { BaseView } from '@/core/BaseView';
-import { PostCardView } from '@/components/feed/post-card/PostCard.js';
-import { PostReplyCardView } from '@/components/feed/post-reply-card/PostReplyCard.js';
-import { RepostCardView } from '@/components/feed/repost-card/RepostCard.js';
-import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
-import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
 
 export class UserPostListView extends BaseView {
-  constructor({ userId, isReposts = false, isSavedPosts = false, isRepliedPosts = false } = {}) {
-    super({ userId, isReposts, isSavedPosts, isRepliedPosts });
+  constructor({
+    userId,
+    isReposts = false,
+    isSavedPosts = false,
+    isRepliedPosts = false,
+    createPostCard = null,
+    createPostReplyCard = null,
+    createRepostCard = null,
+    createErrorComponent = null,
+    createLoaderStyled = null,
+  } = {}) {
+    super({
+      userId, isReposts, isSavedPosts, isRepliedPosts,
+      createPostCard, createPostReplyCard, createRepostCard,
+      createErrorComponent, createLoaderStyled,
+    });
   }
 
   template() { return `<div class="user-post-list"></div>`; }
 
   setLoading(isLoading) {
     if (isLoading) {
-      const loader = new LoaderStyledView();
       this.element.textContent = '';
-      this.element.appendChild(loader.render());
-      this.children.push(loader);
+      if (this.props.createLoaderStyled) {
+        const loader = this.props.createLoaderStyled();
+        const wrapper = document.createElement('div');
+        loader.mount(wrapper);
+        this.element.appendChild(wrapper);
+        this.children.push(loader);
+      }
     }
   }
 
   setError(error) {
     if (error) {
       this.element.textContent = '';
-      const err = new ErrorComponentView({ message: 'Failed to load posts' });
-      this.element.appendChild(err.render());
-      this.children.push(err);
+      if (this.props.createErrorComponent) {
+        const err = this.props.createErrorComponent({ message: 'Failed to load posts' });
+        const wrapper = document.createElement('div');
+        err.mount(wrapper);
+        this.element.appendChild(wrapper);
+        this.children.push(err);
+      }
     }
   }
 
@@ -34,9 +51,13 @@ export class UserPostListView extends BaseView {
     this.element.textContent = '';
 
     if (!data) {
-      const err = new ErrorComponentView({ message: 'Failed to load posts' });
-      this.element.appendChild(err.render());
-      this.children.push(err);
+      if (this.props.createErrorComponent) {
+        const err = this.props.createErrorComponent({ message: 'Failed to load posts' });
+        const wrapper = document.createElement('div');
+        err.mount(wrapper);
+        this.element.appendChild(wrapper);
+        this.children.push(err);
+      }
       return;
     }
 
@@ -57,15 +78,21 @@ export class UserPostListView extends BaseView {
     filtered.forEach((post) => {
       let postInstance;
       if (this.props.isRepliedPosts) {
-        postInstance = new PostReplyCardView({ post, userId: this.props.userId });
+        if (this.props.createPostReplyCard) {
+          postInstance = this.props.createPostReplyCard({ post, userId: this.props.userId });
+        }
       } else if (!post.repost) {
-        postInstance = new PostCardView({ post });
+        if (this.props.createPostCard) {
+          postInstance = this.props.createPostCard({ post });
+        }
       } else {
-        postInstance = new RepostCardView({ post });
+        if (this.props.createRepostCard) {
+          postInstance = this.props.createRepostCard({ post });
+        }
       }
       if (postInstance) {
         const wrapper = document.createElement('div');
-        wrapper.appendChild(postInstance.render());
+        postInstance.mount(wrapper);
         this.element.appendChild(wrapper);
         this.children.push(postInstance);
       }
@@ -82,4 +109,5 @@ export function UserPostList(props) {
   const instance = new UserPostListView(props);
   return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
 }
+
 export default UserPostList;

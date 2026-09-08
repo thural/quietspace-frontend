@@ -1,12 +1,8 @@
 import { BaseView } from '@/core/BaseView';
-import { TextInputStyledView } from '@/components/shared/TextInputStyled';
 
-/**
- * PollFormView - Poll creation form
- */
 export class PollFormView extends BaseView {
-  constructor({ postData = {}, handleChange = null, togglePoll = null, pollView = { enabled: false } } = {}) {
-    super({ postData, handleChange, togglePoll, pollView });
+  constructor({ postData = {}, handleChange = null, togglePoll = null, pollView = { enabled: false }, createTextInputStyled = null } = {}) {
+    super({ postData, handleChange, togglePoll, pollView, createTextInputStyled });
   }
 
   template() {
@@ -27,12 +23,16 @@ export class PollFormView extends BaseView {
     ];
 
     options.forEach(opt => {
-      const input = new TextInputStyledView({
-        name: opt.name, placeholder: opt.placeholder,
-        handleChange: this.props.handleChange, hidden: opt.hidden,
-      });
-      inputBoxEl.appendChild(input.render());
-      this.children.push(input);
+      if (this.props.createTextInputStyled) {
+        const input = this.props.createTextInputStyled({
+          name: opt.name, placeholder: opt.placeholder,
+          handleChange: this.props.handleChange, hidden: opt.hidden,
+        });
+        const wrapper = document.createElement('div');
+        input.mount(wrapper);
+        inputBoxEl.appendChild(wrapper);
+        this.children.push(input);
+      }
     });
 
     this.element.appendChild(inputBoxEl);
