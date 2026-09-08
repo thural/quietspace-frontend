@@ -1,11 +1,8 @@
 import { BaseView } from '@/core/BaseView';
-import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
-import { UserQueryItemView } from '@/components/shared/user-query-item/UserQueryItem.js';
-import { SearchBarView } from '../searchbar/SearchBar.js';
 
 export class UserConnectionsView extends BaseView {
-  constructor({ userFetch, title = '', toggleView = null } = {}) {
-    super({ userFetch, title, toggleView });
+  constructor({ userFetch, title = '', toggleView = null, createLoaderStyled = null, createUserQueryItem = null, createSearchBar = null } = {}) {
+    super({ userFetch, title, toggleView, createLoaderStyled, createUserQueryItem, createSearchBar });
     this._queryResult = [];
   }
 
@@ -16,9 +13,11 @@ export class UserConnectionsView extends BaseView {
     this.element.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1000;background:#fff;border:1px solid #ddd;border-radius:0.5rem;padding:1rem;width:80%;max-width:400px;max-height:50vh;display:flex;flex-direction:column;gap:0.5rem;';
 
     if (this.props.userFetch.isLoading) {
-      const loader = new LoaderStyledView();
-      this.element.appendChild(loader.render());
-      this.children.push(loader);
+      if (this.props.createLoaderStyled) {
+        const loader = this.props.createLoaderStyled();
+        loader.mount(this.element);
+        this.children.push(loader);
+      }
       return this.element;
     }
 
@@ -40,28 +39,32 @@ export class UserConnectionsView extends BaseView {
     const renderList = (items) => {
       listContainer.textContent = '';
       items.forEach(data => {
-        const item = new UserQueryItemView({ data, handleItemClick: this.props.toggleView });
-        listContainer.appendChild(item.render());
-        this.children.push(item);
+        if (this.props.createUserQueryItem) {
+          const item = this.props.createUserQueryItem({ data, handleItemClick: this.props.toggleView });
+          item.mount(listContainer);
+          this.children.push(item);
+        }
       });
     };
 
     renderList(this._queryResult);
 
-    const search = new SearchBarView({
-      handleInputChange: (event) => {
-        event.preventDefault();
-        const value = event.target.value;
-        const filtered = value.length
-          ? this._queryResult.filter(f => f.username.includes(value) || f.email.includes(value))
-          : [...this._queryResult];
-        renderList(filtered);
-      },
-      handleInputFocus: (event) => event.preventDefault(),
-      handleInputBlur: (event) => event.preventDefault()
-    });
-    this.element.appendChild(search.render());
-    this.children.push(search);
+    if (this.props.createSearchBar) {
+      const search = this.props.createSearchBar({
+        handleInputChange: (event) => {
+          event.preventDefault();
+          const value = event.target.value;
+          const filtered = value.length
+            ? this._queryResult.filter(f => f.username.includes(value) || f.email.includes(value))
+            : [...this._queryResult];
+          renderList(filtered);
+        },
+        handleInputFocus: (event) => event.preventDefault(),
+        handleInputBlur: (event) => event.preventDefault()
+      });
+      search.mount(this.element);
+      this.children.push(search);
+    }
 
     return this.element;
   }

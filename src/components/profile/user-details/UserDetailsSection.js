@@ -1,9 +1,8 @@
 import { BaseView } from '@/core/BaseView';
-import { UserAvatarPhotoView } from '@/components/shared/user-avatar-photo/UserAvatarPhoto.js';
 
 export class UserDetailsSectionView extends BaseView {
-  constructor({ user } = {}) {
-    super({ user });
+  constructor({ user, createUserAvatarPhoto = null } = {}) {
+    super({ user, createUserAvatarPhoto });
   }
 
   template() { return `<div class="user-details-section" style="display:flex;justify-content:space-between;align-items:flex-start;"></div>`; }
@@ -27,9 +26,11 @@ export class UserDetailsSectionView extends BaseView {
 
     this.element.appendChild(textBlock);
 
-    const avatar = new UserAvatarPhotoView({ userId: user.id, size: '6rem' });
-    this.element.appendChild(avatar.render());
-    this.children.push(avatar);
+    if (this.props.createUserAvatarPhoto) {
+      const avatar = this.props.createUserAvatarPhoto({ userId: user.id, size: '6rem' });
+      this.element.appendChild(avatar.el || avatar.mount(document.createElement('div')));
+      this.children.push(avatar);
+    }
   }
 }
 
@@ -37,4 +38,5 @@ export function UserDetailsSection(props) {
   const instance = new UserDetailsSectionView(props);
   return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
 }
+
 export default UserDetailsSection;

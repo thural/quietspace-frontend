@@ -1,9 +1,8 @@
 import { BaseView } from '@/core/BaseView';
-import { UserPostListView } from '../user-post-list/UserPostList.js';
 
 export class UserProfileTabsView extends BaseView {
-  constructor({ userId } = {}) {
-    super({ userId });
+  constructor({ userId, createUserPostList = null } = {}) {
+    super({ userId, createUserPostList });
     this._currentTab = 'timeline';
     this._panelInstances = [];
   }
@@ -66,24 +65,18 @@ export class UserProfileTabsView extends BaseView {
     this._panelInstances = [];
     panelContainer.textContent = '';
 
-    let listInstance;
-    switch (tabId) {
-      case 'timeline':
-        listInstance = new UserPostListView({ userId: this.props.userId });
-        break;
-      case 'replies':
-        listInstance = new UserPostListView({ userId: this.props.userId, isRepliedPosts: true });
-        break;
-      case 'reposts':
-        listInstance = new UserPostListView({ userId: this.props.userId, isReposts: true });
-        break;
-      case 'saved':
-        listInstance = new UserPostListView({ userId: this.props.userId, isSavedPosts: true });
-        break;
-    }
-    if (listInstance) {
-      panelContainer.appendChild(listInstance.render());
-      this._panelInstances.push(listInstance);
+    if (this.props.createUserPostList) {
+      const propsMap = {
+        timeline: { userId: this.props.userId },
+        replies: { userId: this.props.userId, isRepliedPosts: true },
+        reposts: { userId: this.props.userId, isReposts: true },
+        saved: { userId: this.props.userId, isSavedPosts: true },
+      };
+      const listInstance = this.props.createUserPostList(propsMap[tabId] || { userId: this.props.userId });
+      if (listInstance) {
+        listInstance.mount(panelContainer);
+        this._panelInstances.push(listInstance);
+      }
     }
   }
 

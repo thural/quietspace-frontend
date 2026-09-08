@@ -1,17 +1,30 @@
 import { BaseView } from '@/core/BaseView';
-import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
-import { DefaultContainerView } from '@/components/shared/DefaultContainer.js';
-import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
-import { UserConnectionsView } from '../connections/UserConnections.js';
-import { FollowSectionView } from '../follow-section/FollowSection.js';
-import { ProfileControlsView } from '../profile-controls/ProfileControls.js';
-import { UserProfileTabsView } from '../tabs/UserProfileTabs.js';
-import { UserDetailsSectionView } from '../user-details/UserDetailsSection.js';
-import { OutlineButtonView } from '@/components/shared/buttons/OutlineButton.js';
 
 export class UserProfileContainerView extends BaseView {
-  constructor() {
-    super();
+  constructor({
+    createErrorComponent = null,
+    createDefaultContainer = null,
+    createLoaderStyled = null,
+    createUserConnections = null,
+    createFollowSection = null,
+    createProfileControls = null,
+    createUserProfileTabs = null,
+    createUserDetailsSection = null,
+    createOutlineButton = null,
+    ...rest
+  } = {}) {
+    super({
+      createErrorComponent,
+      createDefaultContainer,
+      createLoaderStyled,
+      createUserConnections,
+      createFollowSection,
+      createProfileControls,
+      createUserProfileTabs,
+      createUserDetailsSection,
+      createOutlineButton,
+      ...rest
+    });
     this._viewFollowers = false;
     this._viewFollowings = false;
     this._followingsOverlay = null;
@@ -22,40 +35,58 @@ export class UserProfileContainerView extends BaseView {
 
   setLoading(isLoading) {
     if (isLoading) {
-      const loader = new LoaderStyledView();
       this.element.textContent = '';
-      this.element.appendChild(loader.render());
-      this.children.push(loader);
+      if (this.props.createLoaderStyled) {
+        const loader = this.props.createLoaderStyled();
+        const wrapper = document.createElement('div');
+        loader.mount(wrapper);
+        this.element.appendChild(wrapper);
+        this.children.push(loader);
+      }
     }
   }
 
   setError(error) {
     if (error) {
       this.element.textContent = '';
-      const err = new ErrorComponentView({ message: `error loading user profile data: ${error.message || error}` });
-      this.element.appendChild(err.render());
-      this.children.push(err);
+      if (this.props.createErrorComponent) {
+        const err = this.props.createErrorComponent({ message: `error loading user profile data: ${error.message || error}` });
+        const wrapper = document.createElement('div');
+        err.mount(wrapper);
+        this.element.appendChild(wrapper);
+        this.children.push(err);
+      }
     }
   }
 
   setProfileData({ followers, followings, signedUser }) {
     const followingsCount = followings?.pages?.[0]?.page?.totalElements ?? 0;
-    const followersCount = followers?.pages?.[0]?.page?.totalElements ?? 0;
+    const followersCount = followings?.pages?.[0]?.page?.totalElements ?? 0;
 
     this.element.textContent = '';
 
-    const container = new DefaultContainerView();
-    this.element.appendChild(container.render());
-    this.children.push(container);
+    let containerEl = this.element;
+    if (this.props.createDefaultContainer) {
+      const container = this.props.createDefaultContainer();
+      const wrapper = document.createElement('div');
+      container.mount(wrapper);
+      this.element.appendChild(wrapper);
+      this.children.push(container);
+      containerEl = wrapper.firstElementChild || wrapper;
+    }
 
-    const details = new UserDetailsSectionView({ user: signedUser });
-    container.element.appendChild(details.render());
-    this.children.push(details);
+    if (this.props.createUserDetailsSection) {
+      const details = this.props.createUserDetailsSection({ user: signedUser });
+      const detailsEl = document.createElement('div');
+      details.mount(detailsEl);
+      containerEl.appendChild(detailsEl);
+      this.children.push(details);
+    }
 
     const toggleFollowers = () => {
       this._viewFollowers = !this._viewFollowers;
       if (this._viewFollowers && followersCount) {
-        this._showFollowersOverlay(followers, followersCount, container.element);
+        this._showFollowersOverlay(followers, followersCount, containerEl);
       } else {
         this._hideFollowersOverlay();
       }
@@ -64,45 +95,54 @@ export class UserProfileContainerView extends BaseView {
     const toggleFollowings = () => {
       this._viewFollowings = !this._viewFollowings;
       if (this._viewFollowings && followingsCount) {
-        this._showFollowingsOverlay(followings, followingsCount, container.element);
+        this._showFollowingsOverlay(followings, followingsCount, containerEl);
       } else {
         this._hideFollowingsOverlay();
       }
     };
 
-    const follows = new FollowSectionView({
-      followingsCount,
-      followersCount,
-      toggleFollowings,
-      toggleFollowers,
-      children: []
-    });
-    container.element.appendChild(follows.render());
-    this.children.push(follows);
+    if (this.props.createFollowSection) {
+      const follows = this.props.createFollowSection({
+        followingsCount,
+        followersCount,
+        toggleFollowings,
+        toggleFollowers,
+      });
+      const followsEl = document.createElement('div');
+      follows.mount(followsEl);
+      containerEl.appendChild(followsEl);
+      this.children.push(follows);
+    }
 
-    const signoutBtn = document.createElement('div');
-    signoutBtn.style.cssText = 'padding:0;width:2.5rem;height:2.5rem;display:flex;box-sizing:border-box;align-items:center;justify-content:center;border-radius:50%;background:#f5f5f5;cursor:pointer;';
-    signoutBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>';
-    const signoutHandler = () => this.presenter.onSignout();
-    signoutBtn.addEventListener('click', signoutHandler);
-    this.autoDispose(() => signoutBtn.removeEventListener('click', signoutHandler));
-    follows.element.appendChild(signoutBtn);
+    if (this.props.createProfileControls) {
+      const controls = this.props.createProfileControls();
+      const controlsEl = document.createElement('div');
+      controls.mount(controlsEl);
+      containerEl.appendChild(controlsEl);
+      this.children.push(controls);
+    }
 
-    const controls = new ProfileControlsView();
-    container.element.appendChild(controls.render());
-    this.children.push(controls);
+    if (this.props.createOutlineButton) {
+      const editBtn = this.props.createOutlineButton({ name: 'Edit Profile' });
+      const editLink = document.createElement('a');
+      editLink.href = '/settings';
+      editLink.style.cssText = 'width:100%;text-decoration:none;';
+      const btnEl = document.createElement('div');
+      editBtn.mount(btnEl);
+      editLink.appendChild(btnEl);
+      this.children.push(editBtn);
+      if (this.children[this.children.length - 2]) {
+        this.children[this.children.length - 2].element.appendChild(editLink);
+      }
+    }
 
-    const editBtn = new OutlineButtonView({ name: 'Edit Profile' });
-    const editLink = document.createElement('a');
-    editLink.href = '/settings';
-    editLink.style.cssText = 'width:100%;text-decoration:none;';
-    editLink.appendChild(editBtn.render());
-    this.children.push(editBtn);
-    controls.element.appendChild(editLink);
-
-    const tabs = new UserProfileTabsView({ userId: signedUser.id });
-    container.element.appendChild(tabs.render());
-    this.children.push(tabs);
+    if (this.props.createUserProfileTabs) {
+      const tabs = this.props.createUserProfileTabs({ userId: signedUser.id });
+      const tabsEl = document.createElement('div');
+      tabs.mount(tabsEl);
+      containerEl.appendChild(tabsEl);
+      this.children.push(tabs);
+    }
   }
 
   render() {
@@ -112,13 +152,17 @@ export class UserProfileContainerView extends BaseView {
 
   _showFollowingsOverlay(followingsFetch, count, parent) {
     if (this._followingsOverlay) return;
-    this._followingsOverlay = new UserConnectionsView({
-      userFetch: { isLoading: false, data: followingsFetch, pages: followingsFetch?.pages ?? [] },
-      title: 'followings',
-      toggleView: () => {}
-    });
-    parent.appendChild(this._followingsOverlay.render());
-    this.children.push(this._followingsOverlay);
+    if (this.props.createUserConnections) {
+      this._followingsOverlay = this.props.createUserConnections({
+        userFetch: { isLoading: false, data: followingsFetch, pages: followingsFetch?.pages ?? [] },
+        title: 'followings',
+        toggleView: () => {}
+      });
+      const overlayEl = document.createElement('div');
+      this._followingsOverlay.mount(overlayEl);
+      parent.appendChild(overlayEl);
+      this.children.push(this._followingsOverlay);
+    }
   }
 
   _hideFollowingsOverlay() {
@@ -131,13 +175,17 @@ export class UserProfileContainerView extends BaseView {
 
   _showFollowersOverlay(followersFetch, count, parent) {
     if (this._followersOverlay) return;
-    this._followersOverlay = new UserConnectionsView({
-      userFetch: { isLoading: false, data: followersFetch, pages: followersFetch?.pages ?? [] },
-      title: 'followers',
-      toggleView: () => {}
-    });
-    parent.appendChild(this._followersOverlay.render());
-    this.children.push(this._followersOverlay);
+    if (this.props.createUserConnections) {
+      this._followersOverlay = this.props.createUserConnections({
+        userFetch: { isLoading: false, data: followersFetch, pages: followersFetch?.pages ?? [] },
+        title: 'followers',
+        toggleView: () => {}
+      });
+      const overlayEl = document.createElement('div');
+      this._followersOverlay.mount(overlayEl);
+      parent.appendChild(overlayEl);
+      this.children.push(this._followersOverlay);
+    }
   }
 
   _hideFollowersOverlay() {
@@ -149,8 +197,9 @@ export class UserProfileContainerView extends BaseView {
   }
 }
 
-export function UserProfileContainer() {
-  const instance = new UserProfileContainerView();
+export function UserProfileContainer(props) {
+  const instance = new UserProfileContainerView(props);
   return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
 }
+
 export default UserProfileContainer;

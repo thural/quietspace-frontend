@@ -1,9 +1,8 @@
 import { BaseView } from '@/core/BaseView';
-import { UserPostListView } from '../user-post-list/UserPostList.js';
 
 export class ProfileTabsView extends BaseView {
-  constructor({ userId } = {}) {
-    super({ userId });
+  constructor({ userId, createUserPostList = null } = {}) {
+    super({ userId, createUserPostList });
     this._currentTab = 'timeline';
     this._panelInstances = [];
   }
@@ -72,16 +71,16 @@ export class ProfileTabsView extends BaseView {
       return;
     }
 
-    let listInstance;
-    if (tabId === 'timeline') {
-      listInstance = new UserPostListView({ userId: this.props.userId });
-    } else if (tabId === 'reposts') {
-      listInstance = new UserPostListView({ userId: this.props.userId, isReposts: true });
-    }
-
-    if (listInstance) {
-      panelContainer.appendChild(listInstance.render());
-      this._panelInstances.push(listInstance);
+    if (this.props.createUserPostList) {
+      const propsMap = {
+        timeline: { userId: this.props.userId },
+        reposts: { userId: this.props.userId, isReposts: true },
+      };
+      const listInstance = this.props.createUserPostList(propsMap[tabId] || { userId: this.props.userId });
+      if (listInstance) {
+        listInstance.mount(panelContainer);
+        this._panelInstances.push(listInstance);
+      }
     }
   }
 
@@ -96,4 +95,5 @@ export function ProfileTabs(props) {
   const instance = new ProfileTabsView(props);
   return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
 }
+
 export default ProfileTabs;
