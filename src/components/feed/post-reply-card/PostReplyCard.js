@@ -1,8 +1,4 @@
 import { BaseView } from '@/core/BaseView';
-import { PostCardView } from '../post-card/PostCard';
-import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
-import { PostSkeletonView } from '@/components/shared/PostSkeleton';
-import CommentBox from '@/components/feed/comment-item/Comment';
 
 /**
  * PostReplyCardView - Post with latest comment
@@ -10,8 +6,8 @@ import CommentBox from '@/components/feed/comment-item/Comment';
  * Business logic is delegated to PostReplyCardPresenter.
  */
 export class PostReplyCardView extends BaseView {
-  constructor({ post = null, userId = null } = {}) {
-    super({ post, userId });
+  constructor({ post = null, userId = null, createPostCard = null, createErrorComponent = null, createPostSkeleton = null, createComment = null } = {}) {
+    super({ post, userId, createPostCard, createErrorComponent, createPostSkeleton, createComment });
     this._user = null;
     this._comment = null;
     this._isLoading = true;
@@ -26,21 +22,28 @@ export class PostReplyCardView extends BaseView {
     this.element = document.createElement('div');
 
     if (this._error) {
-      const err = new ErrorComponentView({ message: this._error.message });
-      this.element.appendChild(err.render());
-      this.children.push(err);
+      if (this.props.createErrorComponent) {
+        const err = this.props.createErrorComponent({ message: this._error.message });
+        err.mount(this.element);
+        this.children.push(err);
+      }
     } else if (this._isLoading) {
-      const skeleton = new PostSkeletonView();
-      this.element.appendChild(skeleton.render());
-      this.children.push(skeleton);
+      if (this.props.createPostSkeleton) {
+        const skeleton = this.props.createPostSkeleton();
+        skeleton.mount(this.element);
+        this.children.push(skeleton);
+      }
     } else {
-      const postCard = new PostCardView({ post: this.props.post, isMenuHidden: true });
-      this.element.appendChild(postCard.render());
-      this.children.push(postCard);
-
-      const commentBox = new CommentBox({ comment: this._comment });
-      this.element.appendChild(commentBox.render());
-      this.children.push(commentBox);
+      if (this.props.createPostCard) {
+        const postCard = this.props.createPostCard({ post: this.props.post, isMenuHidden: true });
+        postCard.mount(this.element);
+        this.children.push(postCard);
+      }
+      if (this.props.createComment) {
+        const commentBox = this.props.createComment({ comment: this._comment });
+        commentBox.mount(this.element);
+        this.children.push(commentBox);
+      }
     }
 
     return this.element;
@@ -63,12 +66,9 @@ export class PostReplyCardView extends BaseView {
   }
 }
 
-import { createPostReplyCardFactory } from './PostReplyCardFactory';
-
-const _factory = createPostReplyCardFactory();
-
 export function PostReplyCard(props) {
-  return _factory(props);
+  const instance = new PostReplyCardView(props);
+  return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
 }
 
 export default PostReplyCard;
