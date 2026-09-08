@@ -138,6 +138,13 @@ L1 provides: Stores (Zustand), data hooks (`usePostData`, `useCommentData`, etc.
 
 5. **Module Facades:** Cross-module imports are forbidden. Use `@/modules/utils` unified facade instead of direct sub-module paths.
 
+**Module Tier Compliance:**
+- Tier 1 (`utils/*`) utilities may be imported directly by any layer
+- Tier 2 (`websocket`, `network`, `pwa`, `persistence`, `cache`) modules must be accessed through L2 Services via DI (`this.services.*`)
+- Tier 3 (`router`, `validation`, `notification`, `logging`) facades may be conditionally used by L3 Presenters for UI state checks only
+
+---
+
 ---
 
 ## Enforcement

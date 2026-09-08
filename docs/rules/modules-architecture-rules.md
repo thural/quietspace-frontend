@@ -74,6 +74,8 @@ Domain store definitions, shapes, and schemas must be exclusively owned by L1 (`
 
 Infrastructure modules (like websocket) must expose only raw primitives (e.g., `connect`, `disconnect`, `subscribe`, `send`) and contain zero domain logic or domain-specific constants.
 
+**Module Tier Compliance:** Infrastructure modules must expose only raw primitives (Tier 2). Domain logic and STOMP destinations reside in L2 Services. The Store module remains Tier 1-primitives-only, with domain schemas exclusively in L1.
+
 Domain logic, specific STOMP destinations, and schemas must reside in L2 Services.
 
 ### Detailed Requirements
@@ -100,6 +102,8 @@ Domain logic, specific STOMP destinations, and schemas must reside in L2 Service
 | L5 Bootstrap | `src/bootstrap.js` | Application initialization |
 
 > **Note:** Module facades (`src/modules/`) are cross-cutting and sit between L0 and L1 in the dependency graph. They may only depend on L0 Core Foundations and intra-module files.
+
+> **Module Tier Compliance Reference:** The 3-Tier Module Categorization Model in [`docs/architecture/modules-architecture.md`](./modules-architecture.md) (Tier 1: Pure Utils, Tier 2: Infrastructure/Transport, Tier 3: Cross-Cutting Facades) provides the canonical framework for module consumption boundaries. Rule 3 (State and Domain Boundaries) operationalizes these tiers at the component level.
 
 ---
 
