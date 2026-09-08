@@ -21,11 +21,7 @@ To maintain strict layer boundaries and avoid unnecessary boilerplate, component
 | **L3b Presenter** | ✅ Direct import allowed | ❌ FORBIDDEN — must access transport/I/O via L2 DI (`this.services.*`) | ✅ Conditional — may use facade methods for UI checks (e.g., `validation.validate()`) |
 | **L3c Factory** | ✅ Direct import allowed | ❌ FORBIDDEN — no direct module consumption | ✅ Allowed — may reference facade APIs for wiring configuration |
 
-```
-L3a — View (dumb render engine)
-L3b — Presenter (business logic + state management)
-L3c — Factory (View + Presenter lifecycle wiring)
-```
+
 
 ## Component Pattern
 
@@ -79,13 +75,7 @@ Every component follows this structure:
 
 - **Dedicated validation service:** Extract complex input validation from Presenters into a dedicated L2 Validation Service. This keeps Presenters purely focused on flow coordination and keeps validation logic easily testable.
 - **Orchestrator error boundaries:** Wrap Presenter `onInit` and data parsing in L5 View Orchestrators with `try/catch` to catch localized failures. Destroy the broken component pair and mount a fallback UI without crashing the entire routing layer.
-- **State derivation rule:** Presenters must read domain data from L1 Global State, never maintain isolated copies that can drift out of sync.
 
-### Offline Sync Conflict Resolution (L2)
-
-- **Deterministic merging strategy:** Establish a formal conflict resolution strategy within the L2 `OfflineQueue`. If a user mutates a post offline, but a real-time STOMP event updates the exact same post upon reconnection, the system needs a strict rule (e.g., server-timestamp wins or client-override) before flushing the queue.
-- **Conflict precedence rules:** Define explicit precedence (e.g., `serverTimestamp > clientTimestamp`) so that `OfflineQueue.flush()` always applies mutations in a deterministic order, preventing silent data corruption or conflicting UI state.
-- **Idempotent mutation markers:** Tag enqueued mutations with unique IDs and timestamps so that duplicate or out-of-order replays can be safely dropped without violating application invariants.
 
 ### View Responsibilities (L3a)
 
@@ -155,10 +145,11 @@ constructor(view, { props }) {
 
 // Factory injects services
 function createFeedContainerFactory() {
+  const services = ServiceRegistry.getAll();
   return createViewPresenterFactory(
     FeedContainerView,
     FeedContainerPresenter,
-    { feed: feedService }     // Service names/keys — not concrete imports
+    { feed: services.feed }     // Service names/keys — pulled from IoC container, not concrete imports
   );
 }
 
