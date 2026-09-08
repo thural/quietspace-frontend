@@ -1,9 +1,4 @@
 import { BaseView } from '@/core/BaseView';
-import { TypographyView } from '@/components/shared/Typography.js';
-import { UserCardView } from '@/components/shared/user-card/UserCard.js';
-import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
-import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
-import { ChatQueryInputView } from '../sidebar/ChatQueryInput.js';
 
 const chatQueryStyles = {
   searchContainer: {},
@@ -12,8 +7,8 @@ const chatQueryStyles = {
 };
 
 export class ChatQueryView extends BaseView {
-  constructor(props) {
-    super(props);
+  constructor({ createTypography = null, createUserCard = null, createLoaderStyled = null, createErrorComponent = null, createChatQueryInput = null, ...rest } = {}) {
+    super({ createTypography, createUserCard, createLoaderStyled, createErrorComponent, createChatQueryInput, ...rest });
     this._resultListRef = { current: null };
     this._searchInputRef = { current: null };
     this._resultContainer = null;
@@ -26,34 +21,40 @@ export class ChatQueryView extends BaseView {
     this._isLoading = isLoading;
     if (isLoading) {
       this.element.textContent = '';
-      const loader = new LoaderStyledView();
-      this.element.appendChild(loader.render());
-      this.children.push(loader);
+      if (this.props.createLoaderStyled) {
+        const loader = this.props.createLoaderStyled();
+        loader.mount(this.element);
+        this.children.push(loader);
+      }
     }
   }
 
   setError(error) {
     if (error) {
       this.element.textContent = '';
-      const err = new ErrorComponentView({ message: `error: ${error.message || error}` });
-      this.element.appendChild(err.render());
-      this.children.push(err);
+      if (this.props.createErrorComponent) {
+        const err = this.props.createErrorComponent({ message: `error: ${error.message || error}` });
+        err.mount(this.element);
+        this.children.push(err);
+      }
     }
   }
 
   setFormData(formData, searchData) {
     Object.assign(this.element.style, chatQueryStyles.searchContainer);
 
-    const input = new ChatQueryInputView({
-      handleInputFocus: () => this.presenter.onInputFocus(),
-      handleInputBlur: (e) => this.presenter.onBlur(e),
-      handleKeyDown: (e) => this.presenter.onKeyDown(e),
-      handleInputChange: (v) => this.presenter.onInputChange(v),
-      searchInputRef: this._searchInputRef,
-      resultListRef: this._resultListRef,
-    });
-    this.element.appendChild(input.render());
-    this.children.push(input);
+    if (this.props.createChatQueryInput) {
+      const input = this.props.createChatQueryInput({
+        handleInputFocus: () => this.presenter.onInputFocus(),
+        handleInputBlur: (e) => this.presenter.onBlur(e),
+        handleKeyDown: (e) => this.presenter.onKeyDown(e),
+        handleInputChange: (v) => this.presenter.onInputChange(v),
+        searchInputRef: this._searchInputRef,
+        resultListRef: this._resultListRef,
+      });
+      input.mount(this.element);
+      this.children.push(input);
+    }
 
     this._resultContainer = document.createElement('div');
     Object.assign(this._resultContainer.style, chatQueryStyles.resultContainer);
@@ -76,28 +77,36 @@ export class ChatQueryView extends BaseView {
     this._resultContainer.innerHTML = '';
 
     if (this._isLoading) {
-      const loader = new LoaderStyledView();
-      this._resultContainer.appendChild(loader.render());
-      this.children.push(loader);
+      if (this.props.createLoaderStyled) {
+        const loader = this.props.createLoaderStyled();
+        loader.mount(this._resultContainer);
+        this.children.push(loader);
+      }
       return;
     }
 
     const userQueryList = this._searchData?.userQueryList;
     if (userQueryList && userQueryList.length > 0) {
       userQueryList.forEach((data) => {
-        const item = new UserCardView({
-          userId: data.id, isDisplayEmail: true, isIgnoreNavigation: true,
-          handleItemClick: (e) => this._formData.handleChatCreation(e, data),
-        });
-        this._resultContainer.appendChild(item.render());
-        this.children.push(item);
+        if (this.props.createUserCard) {
+          const item = this.props.createUserCard({
+            userId: data.id, isDisplayEmail: true, isIgnoreNavigation: true,
+            handleItemClick: (e) => this._formData.handleChatCreation(e, data),
+          });
+          item.mount(this._resultContainer);
+          this.children.push(item);
+        }
       });
     } else if (!this._searchData?.fetchUserQuery?.isPending) {
       const recentEl = document.createElement('div');
       Object.assign(recentEl.style, chatQueryStyles.recentQueries);
-      const heading = new TypographyView({ type: 'h4', textContent: 'recent' });
-      recentEl.appendChild(heading.render());
-      this.children.push(heading);
+      if (this.props.createTypography) {
+        const heading = this.props.createTypography({ type: 'h4', textContent: 'recent' });
+        const headingWrapper = document.createElement('div');
+        heading.mount(headingWrapper);
+        recentEl.appendChild(headingWrapper);
+        this.children.push(heading);
+      }
       const clearLink = document.createElement('a');
       clearLink.textContent = 'clear all';
       clearLink.style.cssText = 'color:#666;font-size:0.875rem;cursor:pointer;text-decoration:none;';
