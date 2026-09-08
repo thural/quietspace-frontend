@@ -1,21 +1,21 @@
 import { BaseView } from '@/core/BaseView';
 import { NotificationUtils } from '@/modules/utils';
-import { NotificationCardView } from '../base/NotificationCard.js';
 
 export class CommentNotificationView extends BaseView {
-  constructor({ notification } = {}) {
-    super({ notification });
+  constructor({ notification, createNotificationCard = null } = {}) {
+    super({ notification, createNotificationCard });
   }
 
   template() { return `<div class="comment-notification"></div>`; }
 
   mountChildren() {
-    const card = new NotificationCardView({
+    if (!this.props.createNotificationCard) return;
+    const card = this.props.createNotificationCard({
       notification: this.props.notification,
       onClick: (event) => { event.preventDefault(); },
       text: NotificationUtils.genNotificationText(this.props.notification.type)
     });
-    this.element.appendChild(card.render());
+    card.mount(this.element);
     this.children.push(card);
   }
 }

@@ -1,16 +1,8 @@
 import { BaseView } from '@/core/BaseView';
-import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
-import { PostSkeletonView } from '@/components/shared/PostSkeleton';
-import { PostCardView } from '../post-card/PostCard';
 
-/**
- * PostLoaderView - Loads and displays a post
- * Dumb UI view that only handles DOM rendering.
- * Business logic is delegated to PostLoaderPresenter.
- */
 export class PostLoaderView extends BaseView {
-  constructor({ postId, isMenuHidden = false, children = [] } = {}) {
-    super({ postId, isMenuHidden, children });
+  constructor({ postId, isMenuHidden = false, children = [], createPostCard = null, createErrorComponent = null, createPostSkeleton = null } = {}) {
+    super({ postId, isMenuHidden, children, createPostCard, createErrorComponent, createPostSkeleton });
     this._post = null;
     this._isLoading = true;
     this._isError = false;
@@ -25,16 +17,20 @@ export class PostLoaderView extends BaseView {
     this.element = document.createElement('div');
 
     if (this._post === undefined || this._isLoading) {
-      const skeleton = new PostSkeletonView();
-      this.element.appendChild(skeleton.render());
-      this.children.push(skeleton);
+      if (this.props.createPostSkeleton) {
+        const skeleton = this.props.createPostSkeleton();
+        skeleton.mount(this.element);
+        this.children.push(skeleton);
+      }
     } else if (this._isError) {
-      const err = new ErrorComponentView({ message: this._errorMessage || 'Failed to load post' });
-      this.element.appendChild(err.render());
-      this.children.push(err);
-    } else {
-      const postCard = new PostCardView({ post: this._post, isMenuHidden: this.props.isMenuHidden, children: this.props.children });
-      this.element.appendChild(postCard.render());
+      if (this.props.createErrorComponent) {
+        const err = this.props.createErrorComponent({ message: this._errorMessage || 'Failed to load post' });
+        err.mount(this.element);
+        this.children.push(err);
+      }
+    } else if (this.props.createPostCard) {
+      const postCard = this.props.createPostCard({ post: this._post, isMenuHidden: this.props.isMenuHidden, children: this.props.children });
+      postCard.mount(this.element);
       this.children.push(postCard);
     }
 
@@ -58,12 +54,12 @@ export class PostLoaderView extends BaseView {
   }
 }
 
-import { createPostLoaderFactory } from './PostLoaderFactory';
-
-const _factory = createPostLoaderFactory();
-
 export function PostLoader(props) {
-  return _factory(props);
+  const instance = new PostLoaderView(props);
+  return {
+    mount(c) { c.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
+  };
 }
 
 export default PostLoader;

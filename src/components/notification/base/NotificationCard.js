@@ -1,10 +1,9 @@
 import { BaseView } from '@/core/BaseView';
-import { UserCardView } from '@/components/shared/user-card/UserCard.js';
 import { emit, EVENT } from '@/core/EventBus';
 
 export class NotificationCardView extends BaseView {
-  constructor({ notification, onClick = null, text = '', children = [] } = {}) {
-    super({ notification, onClick, text, children });
+  constructor({ notification, onClick = null, text = '', children = [], createUserCard = null } = {}) {
+    super({ notification, onClick, text, children, createUserCard });
     this._observer = null;
     this._seenHandled = false;
   }
@@ -20,9 +19,11 @@ export class NotificationCardView extends BaseView {
     textEl.textContent = text;
     textEl.className = 'message';
 
-    const userCard = new UserCardView({ userId: actorId, children: [textEl] });
-    this.element.appendChild(userCard.render());
-    this.children.push(userCard);
+    if (this.props.createUserCard) {
+      const userCard = this.props.createUserCard({ userId: actorId, children: [textEl] });
+      userCard.mount(this.element);
+      this.children.push(userCard);
+    }
 
     const childArray = Array.isArray(children) ? children : [children];
     childArray.forEach(child => {

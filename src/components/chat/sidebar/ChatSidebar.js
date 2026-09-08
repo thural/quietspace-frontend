@@ -1,13 +1,10 @@
 import { BaseView } from '@/core/BaseView';
-import { TypographyView } from '@/components/shared/Typography.js';
-import { ChatCardView } from '../chat-card/ChatCard.js';
-import { ChatQueryView } from '../chat-query/ChatQuery.js';
 
 const chatSidebarStyles = { chatContainer: { display: 'flex', width: '24rem', flexFlow: 'column nowrap', borderRight: '1px solid #e8e8e8', overflowY: 'overlay', overflowX: 'hidden', position: 'relative' } };
 
 export class ChatSidebarView extends BaseView {
-  constructor({ chats = [] } = {}) {
-    super({ chats });
+  constructor({ chats = [], createChatQuery = null, createChatCard = null, createTypography = null } = {}) {
+    super({ chats, createChatQuery, createChatCard, createTypography });
   }
 
   template() { return `<div class="chat-sidebar"></div>`; }
@@ -15,19 +12,23 @@ export class ChatSidebarView extends BaseView {
   mountChildren() {
     Object.assign(this.element.style, chatSidebarStyles.chatContainer);
 
-    const query = new ChatQueryView();
-    this.element.appendChild(query.render());
-    this.children.push(query);
+    if (this.props.createChatQuery) {
+      const query = this.props.createChatQuery();
+      query.mount(this.element);
+      this.children.push(query);
+    }
 
     if (this.props.chats && this.props.chats.length > 0) {
       this.props.chats.forEach((chat) => {
-        const card = new ChatCardView({ chat });
-        this.element.appendChild(card.render());
-        this.children.push(card);
+        if (this.props.createChatCard) {
+          const card = this.props.createChatCard({ chat });
+          card.mount(this.element);
+          this.children.push(card);
+        }
       });
-    } else {
-      const emptyMsg = new TypographyView({ textContent: "there's no chat yet" });
-      this.element.appendChild(emptyMsg.render());
+    } else if (this.props.createTypography) {
+      const emptyMsg = this.props.createTypography({ textContent: "there's no chat yet" });
+      emptyMsg.mount(this.element);
       this.children.push(emptyMsg);
     }
   }
