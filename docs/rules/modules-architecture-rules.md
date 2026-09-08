@@ -206,4 +206,3 @@ NODE_OPTIONS=--experimental-vm-modules npx jest test/modules/architecture.test.j
 
 - [`docs/architecture/layered-architecture.md`](./layered-architecture.md) — **Canonical source** for layer definitions (L0–L5), responsibilities, and dependency directions. This rules document references those layers.
 - [`docs/architecture/modules-architecture.md`](./modules-architecture.md) — Module architecture specification
-- [`docs/plans/modules-architecture-remediation-plan.md`](./modules-architecture-remediation-plan.md) — Phased remediation plan
