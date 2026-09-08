@@ -275,6 +275,8 @@ DI rule: Services are registered once in `src/bootstrap.js`
 (`ServiceRegistry.register(...)`) and injected into Presenters by
 Factories. Views never import Services directly.
 
+> **Authoritative Specification:** See `docs/architecture/service-layer-architecture.md` for the full L2 service contract, taxonomy, and DI pipeline.
+
 ### Offline Sync Conflict Resolution (L2)
 
 Governed by the **State Derivation & Reconciliation** pattern (**`docs/patterns/state-derivation-reconciliation.md`**):
