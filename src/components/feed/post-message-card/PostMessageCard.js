@@ -1,16 +1,8 @@
 import { BaseView } from '@/core/BaseView';
-import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
-import { PostMessageSkeletonView } from '@/components/shared/PostMessageSkeleton';
-import { PostCardBaseView } from '../post/PostCardBase';
 
-/**
- * PostMessageCardView - Compact post message card
- * Dumb UI view that only handles DOM rendering.
- * Business logic is delegated to PostMessageCardPresenter.
- */
 export class PostMessageCardView extends BaseView {
-  constructor({ postId, lineClamp = 7, style = {} } = {}) {
-    super({ postId, lineClamp, style });
+  constructor({ postId, lineClamp = 7, style = {}, createErrorComponent = null, createPostMessageSkeleton = null, createPostCardBase = null } = {}) {
+    super({ postId, lineClamp, style, createErrorComponent, createPostMessageSkeleton, createPostCardBase });
     this._childInstance = null;
     this._post = null;
     this._isLoading = true;
@@ -32,20 +24,26 @@ export class PostMessageCardView extends BaseView {
 
     if (this._isLoading) {
       this.element = document.createElement('div');
-      const skeleton = new PostMessageSkeletonView({ style: componentStyle });
-      this.element.appendChild(skeleton.render());
-      this._childInstance = skeleton;
+      if (this.props.createPostMessageSkeleton) {
+        const skeleton = this.props.createPostMessageSkeleton({ style: componentStyle });
+        this.element.appendChild(skeleton.el || skeleton.mount(document.createElement('div')));
+        this._childInstance = skeleton;
+      }
     } else if (this._isError || this._post === undefined) {
       this.element = document.createElement('div');
-      const err = new ErrorComponentView({ message: this._errorMessage || 'Failed to load post' });
-      this.element.appendChild(err.render());
-      this._childInstance = err;
+      if (this.props.createErrorComponent) {
+        const err = this.props.createErrorComponent({ message: this._errorMessage || 'Failed to load post' });
+        this.element.appendChild(err.el || err.mount(document.createElement('div')));
+        this._childInstance = err;
+      }
     } else {
       this.element = document.createElement('div');
       Object.assign(this.element.style, componentStyle);
-      const card = new PostCardBaseView({ post: this._post, lineClamp: this.props.lineClamp });
-      this.element.appendChild(card.render());
-      this._childInstance = card;
+      if (this.props.createPostCardBase) {
+        const card = this.props.createPostCardBase({ post: this._post, lineClamp: this.props.lineClamp });
+        this.element.appendChild(card.el || card.mount(document.createElement('div')));
+        this._childInstance = card;
+      }
     }
 
     return this.element;

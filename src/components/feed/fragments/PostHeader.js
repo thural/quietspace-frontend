@@ -1,12 +1,8 @@
 import { BaseView } from '@/core/BaseView';
-import { UserCardView } from '@/components/shared/user-card/UserCard';
 
-/**
- * PostHeaderView - Post header with user card and title
- */
 export class PostHeaderView extends BaseView {
-  constructor({ post = null, children = [] } = {}) {
-    super({ post, children });
+  constructor({ post = null, children = [], createUserCard = null } = {}) {
+    super({ post, children, createUserCard });
   }
 
   template() {
@@ -14,9 +10,11 @@ export class PostHeaderView extends BaseView {
   }
 
   mountChildren() {
-    const userCard = new UserCardView({ userId: this.props.post?.userId });
-    this.element.appendChild(userCard.render());
-    this.children.push(userCard);
+    if (this.props.createUserCard) {
+      const userCard = this.props.createUserCard({ userId: this.props.post?.userId });
+      this.element.appendChild(userCard.el || userCard.mount(document.createElement('div')));
+      this.children.push(userCard);
+    }
 
     const titleEl = document.createElement('h5');
     titleEl.textContent = this.props.post?.title || '';

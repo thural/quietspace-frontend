@@ -1,12 +1,8 @@
 import { BaseView } from '@/core/BaseView';
-import { PostHeaderView } from '../fragments/PostHeader';
 
-/**
- * PostCardBaseView - Base post card with header and text
- */
 export class PostCardBaseView extends BaseView {
-  constructor({ post = null, lineClamp = 5 } = {}) {
-    super({ post, lineClamp });
+  constructor({ post = null, lineClamp = 5, createPostHeader = null } = {}) {
+    super({ post, lineClamp, createPostHeader });
   }
 
   template() {
@@ -14,9 +10,11 @@ export class PostCardBaseView extends BaseView {
   }
 
   mountChildren() {
-    const header = new PostHeaderView({ post: this.props.post });
-    this.element.appendChild(header.render());
-    this.children.push(header);
+    if (this.props.createPostHeader) {
+      const header = this.props.createPostHeader({ post: this.props.post });
+      this.element.appendChild(header.el || header.mount(document.createElement('div')));
+      this.children.push(header);
+    }
 
     const textEl = document.createElement('p');
     textEl.textContent = this.props.post?.text || '';

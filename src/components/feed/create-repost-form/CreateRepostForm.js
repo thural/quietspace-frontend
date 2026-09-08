@@ -1,16 +1,8 @@
 import { BaseView } from '@/core/BaseView';
-import { UserAvatarPhotoView } from '@/components/shared/user-avatar-photo/UserAvatarPhoto';
-import { FormControlsView } from '@/components/feed/fragments/FormControls';
-import { TextInputView } from '@/components/feed/fragments/TextInput';
-import { PostCardBaseView } from '@/components/feed/post/PostCardBase';
 
-/**
- * CreateRepostFormView - Create repost form (dumb view)
- * All business logic handled by CreateRepostFormPresenter.
- */
 export class CreateRepostFormView extends BaseView {
-  constructor({ post = null } = {}) {
-    super({ post });
+  constructor({ post = null, createUserAvatarPhoto = null, createTextInput = null, createPostCardBase = null, createFormControls = null } = {}) {
+    super({ post, createUserAvatarPhoto, createTextInput, createPostCardBase, createFormControls });
     this._formData = null;
   }
 
@@ -54,21 +46,29 @@ export class CreateRepostFormView extends BaseView {
 
     const { signedUser, repostData, addRepost, handleChange, handleSubmit } = this._formData;
 
-    const avatar = new UserAvatarPhotoView({ userId: signedUser.id });
-    modal.appendChild(avatar.render());
-    this.children.push(avatar);
+    if (this.props.createUserAvatarPhoto) {
+      const avatar = this.props.createUserAvatarPhoto({ userId: signedUser.id });
+      avatar.mount(modal);
+      this.children.push(avatar);
+    }
 
-    const textInput = new TextInputView({ value: repostData.text, handleChange });
-    modal.appendChild(textInput.render());
-    this.children.push(textInput);
+    if (this.props.createTextInput) {
+      const textInput = this.props.createTextInput({ value: repostData.text, handleChange });
+      textInput.mount(modal);
+      this.children.push(textInput);
+    }
 
-    const postCardBase = new PostCardBaseView({ post: this.props.post });
-    modal.appendChild(postCardBase.render());
-    this.children.push(postCardBase);
+    if (this.props.createPostCardBase) {
+      const postCardBase = this.props.createPostCardBase({ post: this.props.post });
+      postCardBase.mount(modal);
+      this.children.push(postCardBase);
+    }
 
-    const controls = new FormControlsView({ isLoading: addRepost?.isPending, isDisabled: !repostData.text, handleSubmit });
-    modal.appendChild(controls.render());
-    this.children.push(controls);
+    if (this.props.createFormControls) {
+      const controls = this.props.createFormControls({ isLoading: addRepost?.isPending, isDisabled: !repostData.text, handleSubmit });
+      controls.mount(modal);
+      this.children.push(controls);
+    }
   }
 
   bindEvents() {
