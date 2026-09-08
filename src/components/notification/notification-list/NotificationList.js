@@ -1,19 +1,10 @@
 import { BaseView } from '@/core/BaseView';
 import { VirtualListView } from '@/components/shared/VirtualList.js';
 import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
-import { CommentNotificationView } from '@/components/notification/fragments/CommentNotification.js';
-import { FollowNotificationView } from '../follow-notification/FollowNotification.js';
-import { PostNotificationView } from '@/components/notification/fragments/PostNotification.js';
-
-const NOTIFICATION_CARD_VIEWS = {
-  comment: CommentNotificationView,
-  follow: FollowNotificationView,
-  post: PostNotificationView,
-};
 
 export class NotificationListView extends BaseView {
-  constructor({ category = 'all', items = [], hasNextPage = false, isFetchingNextPage = false, fetchNextPage = null, itemHeight = 70 } = {}) {
-    super({ category, items, hasNextPage, isFetchingNextPage, fetchNextPage, itemHeight });
+  constructor({ category = 'all', items = [], hasNextPage = false, isFetchingNextPage = false, fetchNextPage = null, itemHeight = 70, createCommentNotification = null, createFollowNotification = null, createPostNotification = null } = {}) {
+    super({ category, items, hasNextPage, isFetchingNextPage, fetchNextPage, itemHeight, createCommentNotification, createFollowNotification, createPostNotification });
     this._category = category;
     this._virtualList = null;
   }
@@ -58,22 +49,25 @@ export class NotificationListView extends BaseView {
     const filter = this.presenter.pickFilter();
     const filtered = content.filter(filter);
 
-    const childInstances = [];
+    const childFactories = {
+      comment: this.props.createCommentNotification,
+      follow: this.props.createFollowNotification,
+      post: this.props.createPostNotification,
+    };
 
     this._virtualList = new VirtualListView({
       items: filtered,
       itemHeight: this.props.itemHeight,
       renderItem: (notification) => {
         const cardType = this.presenter.getNotificationCardType(notification);
-        const ViewClass = cardType ? NOTIFICATION_CARD_VIEWS[cardType] : null;
-        if (!ViewClass) {
+        const factory = cardType ? childFactories[cardType] : null;
+        if (!factory) {
           return { mount: () => {}, destroy: () => {} };
         }
-        const card = new ViewClass({ notification });
-        childInstances.push(card);
+        const child = factory({ notification });
         return {
-          mount: (container) => { container.appendChild(card.render()); },
-          destroy: () => { card.destroy(); },
+          mount: (container) => { container.appendChild(child.el); },
+          destroy: () => { child.destroy(); },
         };
       },
       hasNextPage: false,

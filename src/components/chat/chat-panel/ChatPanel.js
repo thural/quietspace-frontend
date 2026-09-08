@@ -1,18 +1,8 @@
 import { BaseView } from '@/core/BaseView';
 import { escapeHtml } from '@/core/escapeHtml.js';
-import { ChatHeadlineView } from '../message/ChatHeadline.js';
-import { MessageInputView } from '../message/MessageInput.js';
-import { MessageListView } from '../message/MessageList.js';
-import { PlaceholderView } from '../message/Placeholder.js';
-import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
 
 const chatPanelStyles = { chatboard: { display: 'flex', overflow: 'hidden', flexFlow: 'column nowrap', width: '100%' } };
 
-/**
- * ChatPanelView - Chat message panel
- * Dumb UI view that only handles DOM rendering.
- * Business logic is delegated to ChatPanelPresenter.
- */
 export class ChatPanelView extends BaseView {
   constructor(props) {
     super(props);
@@ -29,8 +19,8 @@ export class ChatPanelView extends BaseView {
     Object.assign(this.element.style, chatPanelStyles.chatboard);
 
     if (this._error) {
-      const err = new ErrorComponentView({ message: `error loading messages: ${this._error.message}` });
-      this.element.appendChild(err.render());
+      const err = this.props.createErrorComponent({ message: `error loading messages: ${this._error.message}` });
+      err.mount(this.element);
       this.children.push(err);
       return this.element;
     }
@@ -54,14 +44,14 @@ export class ChatPanelView extends BaseView {
     if (!chats?.data?.length) {
       const iconSvg = document.createElement('span');
       iconSvg.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
-      const ph = new PlaceholderView({ message: "there's no messages, start a chat", Icon: iconSvg, type: 'h4' });
-      this.element.appendChild(ph.render());
+      const ph = this.props.createPlaceholder({ message: "there's no messages, start a chat", Icon: iconSvg, type: 'h4' });
+      ph.mount(this.element);
       this.children.push(ph);
       return this.element;
     }
 
-    const headline = new ChatHeadlineView({ userId: recipientId, recipientName: recipientName ?? '', handleDeleteChat });
-    this.element.appendChild(headline.render());
+    const headline = this.props.createChatHeadline({ userId: recipientId, recipientName: recipientName ?? '', handleDeleteChat });
+    headline.mount(this.element);
     this.children.push(headline);
 
     if (isLoading || !messageList) {
@@ -83,16 +73,16 @@ export class ChatPanelView extends BaseView {
       firstMsgEl.innerHTML = `send your first message to <strong>${escapeHtml(String(recipientName))}</strong>`;
       this.element.appendChild(firstMsgEl);
     } else {
-      const msgList = new MessageListView({ hasNextPage, isFetchingNextPage, signedUserId, fetchNextPage, messages: messageList });
-      this.element.appendChild(msgList.render());
+      const msgList = this.props.createMessageList({ hasNextPage, isFetchingNextPage, signedUserId, fetchNextPage, items: messageList });
+      msgList.mount(this.element);
       this.children.push(msgList);
     }
 
     const onInputChange = (value) => { this.props.onTextChange?.(value); };
     const onEnter = () => { this.props.onSendMessage?.(); };
 
-    const input = new MessageInputView({ value: this._text, onChange: onInputChange, onEnter, placeholder: 'write a message', enabled: isInputEnabled });
-    this.element.appendChild(input.render());
+    const input = this.props.createMessageInput({ value: this._text, onChange: onInputChange, onEnter, placeholder: 'write a message', enabled: isInputEnabled });
+    input.mount(this.element);
     this.children.push(input);
 
     return this.element;

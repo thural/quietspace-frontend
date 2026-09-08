@@ -2,17 +2,47 @@ import { FeedContainerView } from './FeedContainer';
 import { FeedContainerPresenter } from './FeedContainerPresenter';
 import { createViewPresenterFactory } from '@/core/ViewPresenterFactory';
 import { feedService } from '@/services/hook/feed/feedService';
+import { createPostCardFactory } from '@/components/feed/post-card/PostCardFactory.js';
+import { RepostCardFactory } from '@/components/feed/repost-card/RepostCardFactory.js';
+import { PostListBoxView } from '@/components/feed/post/PostList.js';
+import { ErrorComponentFactory } from '@/components/shared/errors/ErrorComponentFactory.js';
+import { LoaderStyledFactory } from '@/components/shared/LoaderStyledFactory.js';
+import { InfinateScrollContainerFactory } from '@/components/shared/InfinateScrollContainerFactory.js';
+import { ToggleFormSectionFactory } from '@/components/feed/fragments/ToggleFormSectionFactory.js';
 
-/**
- * Factory function to create FeedContainer View + Presenter pair.
- * Ties their lifecycles together.
- */
+function createPostListFactory() {
+  const postCardFactory = createPostCardFactory();
+  const repostCardFactory = RepostCardFactory;
+  return function factory(props = {}) {
+    const instance = new PostListBoxView({
+      ...props,
+      createPostCard: postCardFactory,
+      createRepostCard: repostCardFactory,
+    });
+    return {
+      mount(c) { c.appendChild(instance.render()); return instance.element; },
+      destroy() { instance.destroy(); },
+    };
+  };
+}
+
 export function createFeedContainerFactory() {
-  return createViewPresenterFactory(
+  const baseFactory = createViewPresenterFactory(
     FeedContainerView,
     FeedContainerPresenter,
     { feed: feedService }
   );
+
+  return function factory(props = {}) {
+    return baseFactory({
+      ...props,
+      createErrorComponent: ErrorComponentFactory,
+      createLoaderStyled: LoaderStyledFactory,
+      createPostList: createPostListFactory(),
+      createInfiniteScroll: InfinateScrollContainerFactory,
+      createToggleFormSection: ToggleFormSectionFactory,
+    });
+  };
 }
 
 export default createFeedContainerFactory;

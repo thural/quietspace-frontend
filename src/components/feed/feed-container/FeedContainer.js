@@ -1,9 +1,4 @@
 import { BaseView } from '@/core/BaseView';
-import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
-import { LoaderStyledView } from '@/components/shared/LoaderStyled';
-import { InfinateScrollContainerView } from '@/components/shared/InfinateScrollContainer';
-import { ToggleFormSectionView } from '@/components/feed/fragments/ToggleFormSection';
-import { PostListBoxView } from '@/components/feed/post/PostList';
 
 /**
  * FeedContainerView - Main feed container
@@ -25,32 +20,32 @@ export class FeedContainerView extends BaseView {
     this.element = document.createElement('div');
 
     if (this._error) {
-      const err = new ErrorComponentView({ message: `error loading feed data: ${this._error.message}` });
-      this.element.appendChild(err.render());
+      const err = this.props.createErrorComponent({ message: `error loading feed data: ${this._error.message}` });
       this.children.push(err);
+      err.mount(this.element);
       return this.element;
     }
 
     if (!this._data) {
-      const loader = new LoaderStyledView();
-      this.element.appendChild(loader.render());
+      const loader = this.props.createLoaderStyled();
       this.children.push(loader);
+      loader.mount(this.element);
       return this.element;
     }
 
     const { user, posts } = this._data;
 
     if (posts.isLoading || posts === undefined) {
-      const loader = new LoaderStyledView();
-      this.element.appendChild(loader.render());
+      const loader = this.props.createLoaderStyled();
       this.children.push(loader);
+      loader.mount(this.element);
       return this.element;
     }
 
     if (posts.isError) {
-      const err = new ErrorComponentView({ message: posts.error?.message || 'Failed to load posts' });
-      this.element.appendChild(err.render());
+      const err = this.props.createErrorComponent({ message: posts.error?.message || 'Failed to load posts' });
       this.children.push(err);
+      err.mount(this.element);
       return this.element;
     }
 
@@ -58,25 +53,25 @@ export class FeedContainerView extends BaseView {
 
     const containerEl = document.createElement('div');
 
-    const toggleSection = new ToggleFormSectionView({ user });
-    containerEl.appendChild(toggleSection.render());
+    const toggleSection = this.props.createToggleFormSection({ user });
     this.children.push(toggleSection);
+    toggleSection.mount(containerEl);
 
     const hr = document.createElement('hr');
     hr.className = 'divider';
     containerEl.appendChild(hr);
 
-    const postList = new PostListBoxView({ posts: content, isLoading: posts.isLoading });
-    containerEl.appendChild(postList.render());
+    const postList = this.props.createPostList({ posts: content, isLoading: posts.isLoading });
     this.children.push(postList);
+    postList.mount(containerEl);
 
-    const scrollContainer = new InfinateScrollContainerView({
+    const scrollContainer = this.props.createInfiniteScroll({
       isFetchingNextPage: posts.isFetchingNextPage,
       hasNextPage: posts.hasNextPage,
       fetchNextPage: posts.fetchNextPage,
     });
-    containerEl.appendChild(scrollContainer.render());
     this.children.push(scrollContainer);
+    scrollContainer.mount(containerEl);
 
     this.element.appendChild(containerEl);
     return this.element;
