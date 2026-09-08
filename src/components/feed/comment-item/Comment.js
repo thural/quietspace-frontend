@@ -1,17 +1,8 @@
 import { BaseView } from '@/core/BaseView';
-import { UserAvatarPhotoView } from '@/components/shared/user-avatar-photo/UserAvatarPhoto';
-import { EmojiTextView } from '@/components/shared/EmojiText';
-import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
-import CreateCommentForm from '@/components/feed/create-comment-form/CreateCommentForm';
-import { CommentControlsView } from '../comment/CommentControls';
 
-/**
- * CommentBoxView - Comment display component (dumb view)
- * All business logic handled by CommentPresenter.
- */
 export class CommentBoxView extends BaseView {
-  constructor({ comment = null, repliedComment = null } = {}) {
-    super({ comment, repliedComment });
+  constructor({ comment = null, repliedComment = null, createUserAvatarPhoto = null, createEmojiText = null, createErrorComponent = null, createCommentControls = null, createCommentForm = null } = {}) {
+    super({ comment, repliedComment, createUserAvatarPhoto, createEmojiText, createErrorComponent, createCommentControls, createCommentForm });
   }
 
   template() {
@@ -21,9 +12,11 @@ export class CommentBoxView extends BaseView {
   setError(error) {
     if (error) {
       this.element.textContent = '';
-      const err = new ErrorComponentView({ message: `error loading comment: ${error.message || error}` });
-      this.element.appendChild(err.render());
-      this.children.push(err);
+      if (this.props.createErrorComponent) {
+        const err = this.props.createErrorComponent({ message: `error loading comment: ${error.message || error}` });
+        err.mount(this.element);
+        this.children.push(err);
+      }
     }
   }
 
@@ -33,9 +26,11 @@ export class CommentBoxView extends BaseView {
     const mainEl = document.createElement('div');
     mainEl.style.cssText = 'display:flex;gap:0.5rem;';
 
-    const avatar = new UserAvatarPhotoView({ userId: this.props.comment.userId, size: '2rem' });
-    mainEl.appendChild(avatar.render());
-    this.children.push(avatar);
+    if (this.props.createUserAvatarPhoto) {
+      const avatar = this.props.createUserAvatarPhoto({ userId: this.props.comment.userId, size: '2rem' });
+      avatar.mount(mainEl);
+      this.children.push(avatar);
+    }
 
     const commentEl = document.createElement('div');
     commentEl.style.cssText = 'display:flex;flex-direction:column;gap:0.5rem;';
@@ -43,25 +38,29 @@ export class CommentBoxView extends BaseView {
     const textEl = document.createElement('div');
     textEl.style.cssText = 'display:inline-block;margin:0;padding:0 10px;width:fit-content;position:relative;box-sizing:border-box;background:#f5f5f5;border-radius:0rem 1rem 1rem 1rem;';
 
-    const emojiText = new EmojiTextView({ text: this.props.comment.text });
-    textEl.appendChild(emojiText.render());
-    this.children.push(emojiText);
+    if (this.props.createEmojiText) {
+      const emojiText = this.props.createEmojiText({ text: this.props.comment.text });
+      emojiText.mount(textEl);
+      this.children.push(emojiText);
+    }
 
     commentEl.appendChild(textEl);
 
-    const controls = new CommentControlsView({
-      isOwner: this.props.comment.userId === user.id,
-      isLiked, commentId: this.props.comment.id,
-    });
-    commentEl.appendChild(controls.render());
-    this.children.push(controls);
+    if (this.props.createCommentControls) {
+      const controls = this.props.createCommentControls({
+        isOwner: this.props.comment.userId === user.id,
+        isLiked, commentId: this.props.comment.id,
+      });
+      controls.mount(commentEl);
+      this.children.push(controls);
+    }
 
     mainEl.appendChild(commentEl);
     this.element.appendChild(mainEl);
 
-    if (this.presenter.isCommentFormVisible()) {
-      const commentForm = new CreateCommentForm({ postItem: this.props.comment });
-      this.element.appendChild(commentForm.render());
+    if (this.presenter.isCommentFormVisible() && this.props.createCommentForm) {
+      const commentForm = this.props.createCommentForm({ postItem: this.props.comment });
+      commentForm.mount(this.element);
       this.children.push(commentForm);
     }
   }

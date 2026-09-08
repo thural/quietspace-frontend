@@ -1,17 +1,12 @@
 import { BaseView } from '@/core/BaseView';
-import { EmojiTextView } from '@/components/shared/EmojiText';
-import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
-import { UserAvatarPhotoView } from '@/components/shared/user-avatar-photo/UserAvatarPhoto';
-import CreateCommentForm from '@/components/feed/create-comment-form/CreateCommentForm';
-import { CommentControlsView } from '../comment/CommentControls';
 
 /**
  * CommentReplyView - Reply to a comment (dumb view)
  * All business logic handled by CommentReplyPresenter.
  */
 export class CommentReplyView extends BaseView {
-  constructor({ comment = null, repliedComment = null } = {}) {
-    super({ comment, repliedComment });
+  constructor({ comment = null, repliedComment = null, createEmojiText = null, createErrorComponent = null, createUserAvatarPhoto = null, createCommentControls = null, createCommentForm = null } = {}) {
+    super({ comment, repliedComment, createEmojiText, createErrorComponent, createUserAvatarPhoto, createCommentControls, createCommentForm });
   }
 
   template() {
@@ -21,9 +16,11 @@ export class CommentReplyView extends BaseView {
   setError(error) {
     if (error) {
       this.element.textContent = '';
-      const err = new ErrorComponentView({ message: `error loading comment: ${error.message || error}` });
-      this.element.appendChild(err.render());
-      this.children.push(err);
+      if (this.props.createErrorComponent) {
+        const err = this.props.createErrorComponent({ message: `error loading comment: ${error.message || error}` });
+        err.mount(this.element);
+        this.children.push(err);
+      }
     }
   }
 
@@ -58,27 +55,33 @@ export class CommentReplyView extends BaseView {
       commentInner.appendChild(replyCard);
     }
 
-    const emojiText = new EmojiTextView({ text: this.props.comment.text });
-    commentInner.appendChild(emojiText.render());
-    this.children.push(emojiText);
+    if (this.props.createEmojiText) {
+      const emojiText = this.props.createEmojiText({ text: this.props.comment.text });
+      emojiText.mount(commentInner);
+      this.children.push(emojiText);
+    }
 
     commentBody.appendChild(commentInner);
 
-    const controls = new CommentControlsView({
-      isOwner, isLiked, commentId: this.props.comment.id,
-    });
-    commentBody.appendChild(controls.render());
-    this.children.push(controls);
+    if (this.props.createCommentControls) {
+      const controls = this.props.createCommentControls({
+        isOwner, isLiked, commentId: this.props.comment.id,
+      });
+      controls.mount(commentBody);
+      this.children.push(controls);
+    }
 
     this.element.appendChild(commentBody);
 
-    const avatar = new UserAvatarPhotoView({ userId: this.props.comment.userId });
-    this.element.appendChild(avatar.render());
-    this.children.push(avatar);
+    if (this.props.createUserAvatarPhoto) {
+      const avatar = this.props.createUserAvatarPhoto({ userId: this.props.comment.userId });
+      avatar.mount(this.element);
+      this.children.push(avatar);
+    }
 
-    if (this.presenter.isCommentFormVisible()) {
-      const commentForm = new CreateCommentForm({ postItem: this.props.comment });
-      this.element.appendChild(commentForm.render());
+    if (this.presenter.isCommentFormVisible() && this.props.createCommentForm) {
+      const commentForm = this.props.createCommentForm({ postItem: this.props.comment });
+      commentForm.mount(this.element);
       this.children.push(commentForm);
     }
   }
