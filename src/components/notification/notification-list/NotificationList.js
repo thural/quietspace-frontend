@@ -1,6 +1,15 @@
 import { BaseView } from '@/core/BaseView';
 import { InfinateScrollContainerView } from '@/components/shared/InfinateScrollContainer.js';
 import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
+import { CommentNotificationView } from '@/components/notification/fragments/CommentNotification.js';
+import { FollowNotificationView } from '../follow-notification/FollowNotification.js';
+import { PostNotificationView } from '@/components/notification/fragments/PostNotification.js';
+
+const NOTIFICATION_CARD_VIEWS = {
+  comment: CommentNotificationView,
+  follow: FollowNotificationView,
+  post: PostNotificationView,
+};
 
 /**
  * NotificationListView - List of notifications (dumb view)
@@ -54,8 +63,10 @@ export class NotificationListView extends BaseView {
 
     const childElements = [];
     filtered.forEach(notification => {
-      const card = this.presenter.getNotificationCard(notification);
-      if (card) {
+      const cardType = this.presenter.getNotificationCardType(notification);
+      const ViewClass = cardType ? NOTIFICATION_CARD_VIEWS[cardType] : null;
+      if (ViewClass) {
+        const card = new ViewClass({ notification });
         const wrapper = document.createElement('div');
         wrapper.appendChild(card.render());
         this.children.push(card);

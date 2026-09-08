@@ -2,25 +2,6 @@ import { BasePresenter } from '@/core/BasePresenter';
 import { NotificationUtils } from '@/modules/utils/notification';
 import { NotificationType } from '@/api/schemas/notification.js';
 import { NotificationCategory } from '@/constants/domainTypes';
-import { CommentNotificationView } from '@/components/notification/fragments/CommentNotification.js';
-import { FollowNotificationView } from '../follow-notification/FollowNotification.js';
-import { PostNotificationView } from '@/components/notification/fragments/PostNotification.js';
-
-const NOTIFICATION_CARD_REGISTRY = {
-  [NotificationType.COMMENT_REACTION]: CommentNotificationView,
-  [NotificationType.COMMENT_REPLY]: CommentNotificationView,
-  [NotificationType.FOLLOW_REQUEST]: FollowNotificationView,
-  [NotificationType.POST_REACTION]: PostNotificationView,
-  [NotificationType.COMMENT]: PostNotificationView,
-  [NotificationType.REPOST]: PostNotificationView,
-  [NotificationType.MENTION]: PostNotificationView,
-};
-
-function getNotificationCard(notification) {
-  const ViewClass = NOTIFICATION_CARD_REGISTRY[notification.type];
-  if (!ViewClass) return null;
-  return new ViewClass({ notification });
-}
 
 export class NotificationListPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -53,8 +34,17 @@ export class NotificationListPresenter extends BasePresenter {
     }
   }
 
-  getNotificationCard(notification) {
-    return getNotificationCard(notification);
+  getNotificationCardType(notification) {
+    const typeMap = {
+      [NotificationType.COMMENT_REACTION]: 'comment',
+      [NotificationType.COMMENT_REPLY]: 'comment',
+      [NotificationType.FOLLOW_REQUEST]: 'follow',
+      [NotificationType.POST_REACTION]: 'post',
+      [NotificationType.COMMENT]: 'post',
+      [NotificationType.REPOST]: 'post',
+      [NotificationType.MENTION]: 'post',
+    };
+    return typeMap[notification.type] || null;
   }
 
 pickFilter() {
