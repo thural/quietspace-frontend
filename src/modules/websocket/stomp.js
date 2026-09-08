@@ -330,72 +330,32 @@ class StompServiceImpl {
     this._onConnectCallbacks = [];
     this._onDisconnectCallbacks = [];
   }
-
-  // ── Private methods ────────────────────────────────────────────
-
-  _setState(newState) {
-    const prev = this._state;
-    this._state = newState;
-
-    if (prev !== newState) {
-      emit(EVENT.STOMP_STATE_CHANGED, { from: prev, to: newState });
-
-      if (newState === STATE.CONNECTED) {
-        emit(EVENT.STOMP_CONNECTED, { timestamp: Date.now() });
-        this._onConnectCallbacks.forEach(cb => cb());
-      } else if (newState === STATE.DISCONNECTED) {
-        emit(EVENT.STOMP_DISCONNECTED, {
-          reason: this._disconnectReason || 'server',
-          code: undefined,
-        });
-        this._disconnectReason = null;
-        this._onDisconnectCallbacks.forEach(cb => cb());
-      } else if (newState === STATE.RECONNECTING) {
-        emit(EVENT.STOMP_RECONNECTING, {
-          delay: this._reconnectDelay,
-          attempt: this._reconnectAttempts,
-        });
-      }
-    }
-  }
-
-  _handleConnectionError(error) {
-    if (this._explicitDisconnect) {
-      this._setState(STATE.DISCONNECTED);
-      return;
-    }
-
-    this._disconnectReason = 'network';
-    this._reconnectAttempts++;
-    this._setState(STATE.RECONNECTING);
-    this._scheduleReconnect();
-  }
-
-  _scheduleReconnect() {
-    this._clearReconnectTimer();
-    this._reconnectTimer = setTimeout(() => {
-      this._client = null;
-      this._reconnectDelay = Math.min(this._reconnectDelay * 2, stompConfig.maxReconnectDelay);
-      this.connect();
-    }, this._reconnectDelay);
-  }
-
-  _clearReconnectTimer() {
-    if (this._reconnectTimer) {
-      clearTimeout(this._reconnectTimer);
-      this._reconnectTimer = null;
-    }
-  }
-
-  _clearSubscriptions() {
-    for (const [id, entry] of this._subscriptions) {
-      try { entry.subscription.unsubscribe(); } catch { /* ignore */ }
-    }
-    this._subscriptions.clear();
-  }
 }
 
-/** Singleton instance */
-export const StompService = new StompServiceImpl();
+let _instance = null;
+
+/**
+ * Get the StompService singleton (lazy initialization).
+ * @returns {StompServiceImpl}
+ */
+export function getStompService() {
+  if (!_instance) {
+    _instance = new StompServiceImpl();
+  }
+  return _instance;
+}
+
+/**
+ * Lazy singleton proxy — defers instantiation until first method call.
+ * Maintains backward compatibility with direct StompService.method() usage.
+ */
+export const StompService = new Proxy({}, {
+  get(_target, prop, _receiver) {
+    if (prop === Symbol.toPrimitive || prop === 'then' || prop === 'inspect') return undefined;
+    const instance = getStompService();
+    const value = instance[prop];
+    return typeof value === 'function' ? value.bind(instance) : value;
+  },
+});
 
 export default StompService;
