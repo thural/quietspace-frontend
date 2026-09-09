@@ -21,7 +21,6 @@ import { feedService } from './services/hook/feed/feedService.js';
 import { postService } from './services/hook/feed/postService.js';
 import { reactionService } from './services/hook/feed/reactionService.js';
 import { chatService } from './services/hook/chat/chatService.js';
-import { getComments } from './services/data/useCommentData.js';
 import { getPostByIdFn } from './services/data/usePostData.js';
 import { getUserById } from './services/data/useUserData.js';
 import { getSignedUserElseThrow } from './api/queries/useUserQueryCache.js';
@@ -29,7 +28,6 @@ import batchShareFormService from './services/hook/chat/batchShareFormService.js
 import { messageService } from './services/hook/chat/messageService.js';
 import chatQueryService from './services/hook/chat/chatQueryService.js';
 import { createSearch } from './services/hook/search/searchService.js';
-import { commentService } from './services/hook/feed/commentService.js';
 import { commentFormService } from './services/hook/feed/commentFormService.js';
 import { replyFormService } from './services/hook/feed/replyFormService.js';
 import { createPostFormService } from './services/hook/feed/createPostFormService';
@@ -49,6 +47,7 @@ import { toggleFollow } from './services/data/useUserData.js';
 import { useAuthStore, useThemeStore, viewStore } from '@/modules/store/stores.js';
 import { notificationManager } from './services/hook/notification/notificationManager.js';
 import { notificationDisplay } from './services/hook/notification/notificationDisplay.js';
+import { commentService } from './services/comment/CommentService.js';
 
 // Wire L2 notification implementations into the L0 facade
 registerNotificationProviders({
@@ -135,7 +134,7 @@ export function initializeServices() {
   ServiceRegistry.register('post', postService);
   ServiceRegistry.register('reaction', reactionService);
   ServiceRegistry.register('chat', chatService);
-  ServiceRegistry.register('comments', getComments);
+  ServiceRegistry.register('comments', commentService);
   ServiceRegistry.register('getPost', getPostByIdFn);
   ServiceRegistry.register('getUser', getUserById);
   ServiceRegistry.register('getUserElseThrow', getSignedUserElseThrow);

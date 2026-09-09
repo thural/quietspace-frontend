@@ -37,13 +37,18 @@ export class CommentPanelPresenter extends BasePresenter {
     // Derive state from L1 Global State via L2 service
     // This enforces unidirectional flow: Presenter reads from L1, never holds isolated copies
     try {
-      const comments = await this.services.comments(postId);
-      this._stateSources['comments'] = 'store';
-      this.setState({ comments, error: null });
+      const result = await this.services.comments.getCommentsByPostId(postId);
+      if (result.success) {
+        this._stateSources['comments'] = 'store';
+        this.setState({ comments: result.data, error: null });
+      } else {
+        this._stateSources['comments'] = 'store-fallback';
+        this.setState({ comments: null, error: result.error });
+      }
     } catch (error) {
       console.warn(`[CommentPanelPresenter] Failed to derive comments from store:`, error);
       this._stateSources['comments'] = 'store-fallback';
-      this.setState({ comments: null, error });
+      this.setState({ comments: null, error: error.message });
     }
   }
 

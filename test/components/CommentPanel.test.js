@@ -2,10 +2,19 @@ import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 
 const scopedSubs = [];
 
-jest.unstable_mockModule('@/services/data/useCommentData', () => ({
-  getComments: jest.fn(async () => ({ data: { page: { totalElements: 0 } } })),
-  postComment: jest.fn(),
-  deleteComment: jest.fn(),
+jest.unstable_mockModule('@/services/comment/CommentService.js', () => ({
+  commentService: {
+    getCommentsByPostId: jest.fn(async () => ({ success: true, data: { page: { totalElements: 0 } } })),
+    postComment: jest.fn(),
+    deleteComment: jest.fn(),
+    destroy: jest.fn(),
+  },
+  createMockCommentService: jest.fn(() => ({
+    getCommentsByPostId: jest.fn(async () => ({ success: true, data: { page: { totalElements: 0 } } })),
+    postComment: jest.fn(),
+    deleteComment: jest.fn(),
+    destroy: jest.fn(),
+  })),
 }));
 
 jest.unstable_mockModule('@/core/EventBus', () => ({
@@ -57,7 +66,7 @@ jest.unstable_mockModule('@/core/BasePresenter', () => ({
   }
 }));
 
-const { getComments } = await import('@/services/data/useCommentData');
+const { commentService } = await import('@/services/comment/CommentService.js');
 const { EVENT } = await import('@/core/EventBus');
 const { CommentPanelPresenter } = await import('@/components/feed/comment-panel/CommentPanelPresenter.js');
 
@@ -66,7 +75,9 @@ describe('CommentPanelPresenter EventBus subscriptions', () => {
 
   beforeEach(() => {
     scopedSubs.length = 0;
-    getComments.mockClear();
+    commentService.getCommentsByPostId.mockClear();
+    commentService.postComment.mockClear();
+    commentService.deleteComment.mockClear();
     mockView = {
       setComments: jest.fn(),
       setError: jest.fn(),
@@ -78,42 +89,42 @@ describe('CommentPanelPresenter EventBus subscriptions', () => {
 
   it('re-fetches comments when a COMMENT_CREATED event matches the post', async () => {
     const presenter = new CommentPanelPresenter(mockView);
-    presenter.injectServices({ comments: getComments });
+    presenter.injectServices({ comments: commentService });
     await presenter.onInit({ postId: 'p1' });
-    const initialCalls = getComments.mock.calls.length;
+    const initialCalls = commentService.getCommentsByPostId.mock.calls.length;
 
     const createdHandler = scopedSubs.find(s => s.event === EVENT.COMMENT_CREATED)?.handler;
     expect(createdHandler).toBeDefined();
     await createdHandler({ detail: { postId: 'p1', comment: { id: 'c1' } } });
 
-    expect(getComments.mock.calls.length).toBeGreaterThan(initialCalls);
+    expect(commentService.getCommentsByPostId.mock.calls.length).toBeGreaterThan(initialCalls);
     presenter.destroy();
   });
 
   it('ignores COMMENT_CREATED events for a different post', async () => {
     const presenter = new CommentPanelPresenter(mockView);
-    presenter.injectServices({ comments: getComments });
+    presenter.injectServices({ comments: commentService });
     await presenter.onInit({ postId: 'p1' });
-    const initialCalls = getComments.mock.calls.length;
+    const initialCalls = commentService.getCommentsByPostId.mock.calls.length;
 
     const createdHandler = scopedSubs.find(s => s.event === EVENT.COMMENT_CREATED)?.handler;
     await createdHandler({ detail: { postId: 'other', comment: { id: 'c2' } } });
 
-    expect(getComments.mock.calls.length).toBe(initialCalls);
+    expect(commentService.getCommentsByPostId.mock.calls.length).toBe(initialCalls);
     presenter.destroy();
   });
 
   it('re-fetches comments when a COMMENT_DELETED event matches the post', async () => {
     const presenter = new CommentPanelPresenter(mockView);
-    presenter.injectServices({ comments: getComments });
+    presenter.injectServices({ comments: commentService });
     await presenter.onInit({ postId: 'p1' });
-    const initialCalls = getComments.mock.calls.length;
+    const initialCalls = commentService.getCommentsByPostId.mock.calls.length;
 
     const deletedHandler = scopedSubs.find(s => s.event === EVENT.COMMENT_DELETED)?.handler;
     expect(deletedHandler).toBeDefined();
     await deletedHandler({ detail: { postId: 'p1', commentId: 'c1' } });
 
-    expect(getComments.mock.calls.length).toBeGreaterThan(initialCalls);
+    expect(commentService.getCommentsByPostId.mock.calls.length).toBeGreaterThan(initialCalls);
     presenter.destroy();
   });
 });
