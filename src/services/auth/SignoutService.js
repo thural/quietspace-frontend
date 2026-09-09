@@ -1,0 +1,44 @@
+import { authService } from "@/services/auth/AuthService";
+import { clearQueryCache } from "@/modules/cache";
+import { DomainErrorCode } from "@/services/types";
+
+export class SignoutService {
+  #authService;
+
+  constructor(authServiceInstance = authService) {
+    this.#authService = authServiceInstance;
+  }
+
+  async execute() {
+    try {
+      this.#authService.stopTokenAutoRefresh();
+
+      const result = await this.#authService.signout();
+
+      if (result.success) {
+        clearQueryCache();
+        return { success: true };
+      } else {
+        return result;
+      }
+    } catch (err) {
+      return {
+        success: false,
+        error: err.message,
+        code: DomainErrorCode.SERVER_ERROR,
+      };
+    }
+  }
+
+  destroy() {}
+}
+
+export const signoutService = new SignoutService();
+
+export function createMockSignoutService(overrides = {}) {
+  return {
+    execute: async () => ({ success: true }),
+    destroy: () => {},
+    ...overrides,
+  };
+}

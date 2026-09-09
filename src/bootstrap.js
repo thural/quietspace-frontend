@@ -1,4 +1,3 @@
-import { tokenRefreshService } from './services/hook/auth/tokenRefreshService.js';
 import { getChats } from './services/data/useChatData.js';
 import { getNotifications } from './services/data/useNotificationData.js';
 import { NotificationService, registerNotificationService, registerNotificationProviders } from './modules/notification/index.js';
@@ -44,6 +43,12 @@ import { notificationManager } from './services/hook/notification/notificationMa
 import { notificationDisplay } from './services/hook/notification/notificationDisplay.js';
 import { commentService } from './services/comment/CommentService.js';
 import { StompService } from './services/socket/StompService.js';
+import { authService } from './services/auth/AuthService.js';
+import { loginFormService } from './services/auth/LoginFormService.js';
+import { signupFormService } from './services/auth/SignupFormService.js';
+import { activationFormService } from './services/auth/ActivationFormService.js';
+import { signoutService } from './services/auth/SignoutService.js';
+import { tokenRefreshService } from './services/hook/auth/tokenRefreshService.js';
 
 // Wire L2 notification implementations into the L0 facade
 registerNotificationProviders({
@@ -140,6 +145,11 @@ export function initializeServices() {
   ServiceRegistry.register('replyForm', replyFormService);
   ServiceRegistry.register('commentForm', commentFormService);
   ServiceRegistry.register('stomp', StompService);
+  ServiceRegistry.register('auth', authService);
+  ServiceRegistry.register('loginForm', loginFormService);
+  ServiceRegistry.register('signupForm', signupFormService);
+  ServiceRegistry.register('activationForm', activationFormService);
+  ServiceRegistry.register('signout', signoutService);
 }
 
 /**
