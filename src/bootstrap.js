@@ -22,7 +22,6 @@ import { chatMessagingService } from './services/chat/ChatMessagingService.js';
 import { chatQueryService } from './services/chat/ChatQueryService.js';
 import batchShareFormService from './services/hook/chat/batchShareFormService.js';
 import { messageService } from './services/hook/chat/messageService.js';
-import { createSearch } from './services/hook/search/searchService.js';
 import { commentFormService } from './services/feed/CommentFormService.js';
 import { replyFormService } from './services/feed/ReplyFormService.js';
 import { createPostFormService } from './services/feed/CreatePostFormService.js';
@@ -32,15 +31,8 @@ import { editCommentFormService } from './services/feed/EditCommentFormService.j
 import { createRepostFormService } from './services/feed/CreateRepostFormService.js';
 import { pollService } from './services/poll/PollService.js';
 import { repostService } from './services/repost/RepostService.js';
-import { getFollowers, getFollowings } from './services/data/useUserData.js';
-import { getPostsByUserId, getRepliedPostsByUserId, getSavedPostsByUserId } from './services/data/usePostData.js';
-import { getSignedUser } from './api/queries/useUserQueryCache.js';
 import { createProfileSettings } from './services/hook/profile/profileSettingsService.js';
-import { uploadProfilePhoto } from './services/data/useUserData.js';
-import { toggleFollow } from './services/data/useUserData.js';
 import { useAuthStore, useThemeStore, viewStore } from '@/modules/store/stores.js';
-import { notificationManager } from './services/hook/notification/notificationManager.js';
-import { notificationDisplay } from './services/hook/notification/notificationDisplay.js';
 import { commentService } from './services/comment/CommentService.js';
 import { StompService } from './services/socket/StompService.js';
 import { authService } from './services/auth/AuthService.js';
@@ -49,11 +41,15 @@ import { signupFormService } from './services/auth/SignupFormService.js';
 import { activationFormService } from './services/auth/ActivationFormService.js';
 import { signoutService } from './services/auth/SignoutService.js';
 import { tokenRefreshService } from './services/hook/auth/tokenRefreshService.js';
+import { userService } from './services/user/UserService.js';
+import { profileService } from './services/profile/ProfileService.js';
+import { searchService } from './services/search/SearchService.js';
+import { notificationService } from './services/notification/NotificationService.js';
 
 // Wire L2 notification implementations into the L0 facade
 registerNotificationProviders({
-  socketService: notificationManager,
-  badgeService: notificationDisplay,
+  socketService: notificationService.createSocketService,
+  badgeService: notificationService.createBadgeService,
 });
 
 const SERVICE_REGISTRY = [
@@ -150,6 +146,10 @@ export function initializeServices() {
   ServiceRegistry.register('signupForm', signupFormService);
   ServiceRegistry.register('activationForm', activationFormService);
   ServiceRegistry.register('signout', signoutService);
+  ServiceRegistry.register('user', userService);
+  ServiceRegistry.register('profile', profileService);
+  ServiceRegistry.register('search', searchService);
+  ServiceRegistry.register('notification', notificationService);
 }
 
 /**

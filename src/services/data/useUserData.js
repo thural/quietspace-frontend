@@ -1,140 +1,137 @@
-import {
-    fetchBlockUserById,
-    fetchFollowers,
-    fetchFollowings,
-    fetchSaveSettings,
-    fetchToggleFollow,
-    fetchUploadPhoto,
-    fetchUser,
-    fetchUserById,
-    fetchUsersByQuery
-} from "@/api/requests/userRequests";
-import { getSignedUser } from "@/api/queries/useUserQueryCache";
-import { setQueryData, invalidateQueries } from "@/modules/cache";
+import { userService } from "@/services/user/UserService.js";
+import { profileService } from "@/services/profile/ProfileService.js";
+import { searchService } from "@/services/search/SearchService.js";
 import { useAuthStore } from "@/modules/store/stores.js";
-import { buildPageParams, getNextPageParam } from "@/modules/fetch";
-import { emit, EVENT } from "@/core/EventBus";
-
+import { getSignedUser } from "@/api/queries/useUserQueryCache.js";
 
 export const getCurrentUser = async () => {
-    const { isAuthenticated } = useAuthStore.getState();
-    if (!isAuthenticated) return;
+  const { isAuthenticated } = useAuthStore.getState();
+  if (!isAuthenticated) return;
 
-    try {
-        const data = await fetchUser();
-        setQueryData(["user"], data);
-        return data;
-    } catch (error) {
-        console.log("error fetching current user:", error.message);
-    }
+  const result = await userService.getCurrentUser();
+  return result.success ? result.data : undefined;
 };
-
 
 export const queryUsers = async (inputText, callBackFunc) => {
-    const signedUser = getSignedUser();
+  const signedUser = getSignedUser();
 
-    if (signedUser === undefined) {
-        throw new Error("could not perform user query, userId is undefined, ");
-    }
+  if (signedUser === undefined) {
+    throw new Error("could not perform user query, userId is undefined, ");
+  }
 
-    try {
-        const pagedData = await fetchUsersByQuery(inputText);
-        console.log("user query success:", pagedData);
-        if (callBackFunc) callBackFunc(
-            pagedData.content.filter(user => user.id !== signedUser.id));
-        return pagedData;
-    } catch (error) {
-        console.log("error on querying users: ", error.message);
+  try {
+    const result = await userService.queryUsers(inputText);
+    if (result.success && callBackFunc) {
+      callBackFunc(result.data.content.filter(user => user.id !== signedUser.id));
     }
+    return result.success ? result.data : undefined;
+  } catch (error) {
+    console.log("error on querying users: ", error.message);
+  }
 };
-
 
 export const getUserById = async (userId) => {
-    try {
-        const data = await fetchUserById(userId);
-        setQueryData(["users", userId], data);
-        return data;
-    } catch (error) {
-        console.log("error fetching user by id:", error.message);
-    }
+  try {
+    const result = await userService.getUserById(userId);
+    return result.success ? result.data : undefined;
+  } catch (error) {
+    console.log("error fetching user by id:", error.message);
+  }
 };
-
 
 export const getFollowers = async (userId, pageParam = 0) => {
-    const { isAuthenticated } = useAuthStore.getState();
-    if (!isAuthenticated) return;
+  const { isAuthenticated } = useAuthStore.getState();
+  if (!isAuthenticated) return;
 
-    try {
-        const pageParams = buildPageParams(pageParam, 9);
-        const data = await fetchFollowers(userId, pageParams);
-        return data;
-    } catch (error) {
-        console.log("error fetching followers:", error.message);
-    }
+  try {
+    const result = await userService.getFollowers(userId, pageParam);
+    return result.success ? result.data : undefined;
+  } catch (error) {
+    console.log("error fetching followers:", error.message);
+  }
 };
-
 
 export const getFollowings = async (userId, pageParam = 0) => {
-    const { isAuthenticated } = useAuthStore.getState();
-    if (!isAuthenticated) return;
+  const { isAuthenticated } = useAuthStore.getState();
+  if (!isAuthenticated) return;
 
-    try {
-        const pageParams = buildPageParams(pageParam, 9);
-        const data = await fetchFollowings(userId, pageParams);
-        return data;
-    } catch (error) {
-        console.log("error fetching followings:", error.message);
-    }
+  try {
+    const result = await userService.getFollowings(userId, pageParam);
+    return result.success ? result.data : undefined;
+  } catch (error) {
+    console.log("error fetching followings:", error.message);
+  }
 };
 
-
 export const toggleFollow = async (userId) => {
-    try {
-        const data = await fetchToggleFollow(userId);
-        console.log("toggle follow success response:", data);
-        invalidateQueries(["followings", userId]);
-        const nowFollowing = data?.following ?? data?.isFollowing ?? true;
-        if (nowFollowing) {
-            emit(EVENT.USER_FOLLOWED, { userId, followedAt: Date.now() });
-        } else {
-            emit(EVENT.USER_UNFOLLOWED, { userId, unfollowedAt: Date.now() });
-        }
-        return data;
-    } catch (error) {
-        console.log("error on toggling follow: ", error.message);
-    }
+  try {
+    const result = await userService.toggleFollow(userId);
+    return result.success ? result.data : undefined;
+  } catch (error) {
+    console.log("error on toggling follow: ", error.message);
+  }
 };
 
 export const blockUser = async (userId) => {
-    try {
-        const data = await fetchBlockUserById(userId);
-        console.log("block user response:", data);
-        invalidateQueries(["followings", userId]);
-        invalidateQueries(["followers", userId]);
-        return data;
-    } catch (error) {
-        console.log("error on blocking user: ", error.message);
-    }
+  try {
+    const result = await userService.blockUser(userId);
+    return result.success ? result.data : undefined;
+  } catch (error) {
+    console.log("error on blocking user: ", error.message);
+  }
 };
 
 export const saveProfileSettings = async (settingsForm) => {
-    try {
-        const data = await fetchSaveSettings(settingsForm);
-        console.log("save profile settings success response:", data);
-        invalidateQueries(["user"]);
-        return data;
-    } catch (error) {
-        console.log("error on saving user profile settings: ", error.message);
-    }
+  try {
+    const result = await profileService.saveProfileSettings(settingsForm);
+    return result.success ? result.data : undefined;
+  } catch (error) {
+    console.log("error on saving user profile settings: ", error.message);
+  }
 };
 
 export const uploadProfilePhoto = async (formData) => {
-    try {
-        const data = await fetchUploadPhoto(formData);
-        console.log("upload profile photo success response:", data);
-        invalidateQueries(["user"]);
-        return data;
-    } catch (error) {
-        console.log("error on uploading user profile photo: ", error.message);
-    }
+  try {
+    const result = await profileService.uploadProfilePhoto(formData);
+    return result.success ? result.data : undefined;
+  } catch (error) {
+    console.log("error on uploading user profile photo: ", error.message);
+  }
+};
+
+// Search compatibility
+export const createSearch = () => {
+  return {
+    get focused() { return false; },
+    get userQueryList() { return searchService.userQueryList; },
+    get postQueryList() { return searchService.postQueryList; },
+    get fetchUserQuery() { 
+      return { 
+        get isPending() { return searchService.userIsPending; },
+        get isError() { return searchService.userIsError; },
+        get error() { return searchService.userError; },
+        mutate: (value) => searchService.fetchUserQuery(value)
+      };
+    },
+    get fetchPostQuery() { 
+      return { 
+        get isPending() { return searchService.postIsPending; },
+        get isError() { return searchService.postIsError; },
+        get error() { return searchService.postError; },
+        mutate: (value) => searchService.fetchPostQuery(value)
+      };
+    },
+    handleInputChange: (value) => {
+      searchService.updateUserQuery(value);
+    },
+    handleKeyDown: (key, value) => {
+      if (key === 'Enter') {
+        const trimmed = value?.trim();
+        if (trimmed) searchService.updatePostQuery(trimmed);
+      }
+    },
+    handleInputFocus: (value) => {},
+    handleInputBlur: () => {},
+    destroy: () => searchService.destroy(),
+  };
 };

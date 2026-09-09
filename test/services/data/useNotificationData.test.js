@@ -11,9 +11,14 @@ beforeAll(async () => {
         useAuthStore: {
             getState: jest.fn(() => ({ isAuthenticated: true })),
         },
+        useNotificationStore: {
+            getState: jest.fn(() => ({ setClientMethods: jest.fn() })),
+        },
     }));
     jest.unstable_mockModule('@/modules/cache', () => ({
         setQueryData: jest.fn(),
+        getQueryData: jest.fn(),
+        invalidateQueries: jest.fn(),
     }));
     jest.unstable_mockModule('@/modules/fetch', () => ({
         buildPageParams: jest.fn((page, size) => `?page=${page}&size=${size}`),
@@ -51,16 +56,13 @@ describe('useNotificationData', () => {
             expect(result).toEqual({ content: [] });
         });
 
-        it('logs and returns undefined on error', async () => {
+        it('returns undefined on error', async () => {
             const { fetchNotifications } = await import('@/api/requests/notificationRequests');
-            const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
             fetchNotifications.mockRejectedValue(new Error('network'));
 
             const result = await getNotifications();
 
             expect(result).toBeUndefined();
-            expect(consoleSpy).toHaveBeenCalledWith('error fetching notifications:', 'network');
-            consoleSpy.mockRestore();
         });
     });
 
@@ -75,16 +77,13 @@ describe('useNotificationData', () => {
             expect(result).toBe(3);
         });
 
-        it('logs and returns undefined on error', async () => {
+        it('returns undefined on error', async () => {
             const { fetchCountOfPendingNotifications } = await import('@/api/requests/notificationRequests');
-            const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
             fetchCountOfPendingNotifications.mockRejectedValue(new Error('network'));
 
             const result = await countPendingNotifications();
 
             expect(result).toBeUndefined();
-            expect(consoleSpy).toHaveBeenCalledWith('error on fetching notification count: ', 'network');
-            consoleSpy.mockRestore();
         });
     });
 });
