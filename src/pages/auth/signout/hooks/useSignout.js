@@ -1,5 +1,5 @@
-import { signout } from '@/services/hook/auth/authActionsService.js';
-import { tokenRefreshService } from '@/services/hook/auth/tokenRefreshService.js';
+import { signout } from '@/services/auth/AuthService.js';
+import { authService } from '@/services/auth/AuthService.js';
 import { useAuthStore } from '@/modules/store/stores.js';
 import { clearQueryCache } from '@/modules/cache';
 import { RouterService } from '@/modules/router/index.js';
@@ -13,14 +13,12 @@ export function createSignout() {
   let isError = false;
   let error = null;
 
-  const { stopTokenAutoRefresh } = tokenRefreshService();
-
   const execute = async () => {
     isLoading = true;
     isError = false;
     error = null;
 
-    stopTokenAutoRefresh();
+    authService.stopTokenAutoRefresh();
     const result = await signout();
 
     if (result.success) {

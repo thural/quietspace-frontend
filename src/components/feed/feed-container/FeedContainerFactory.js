@@ -1,7 +1,7 @@
 import { FeedContainerView } from './FeedContainer';
 import { FeedContainerPresenter } from './FeedContainerPresenter';
 import { createViewPresenterFactory } from '@/core/ViewPresenterFactory';
-import { feedService } from '@/services/hook/feed/feedService';
+import { ServiceRegistry } from '@/core/ServiceRegistry';
 import { createPostCardFactory } from '@/components/feed/post-card/PostCardFactory.js';
 import { RepostCardFactory } from '@/components/feed/repost-card/RepostCardFactory.js';
 import { PostListBoxView } from '@/components/feed/post/PostList.js';
@@ -9,6 +9,8 @@ import { ErrorComponentFactory } from '@/components/shared/errors/ErrorComponent
 import { LoaderStyledFactory } from '@/components/shared/LoaderStyledFactory.js';
 import { InfinateScrollContainerFactory } from '@/components/shared/InfinateScrollContainerFactory.js';
 import { ToggleFormSectionFactory } from '@/components/feed/fragments/ToggleFormSectionFactory.js';
+
+const services = ServiceRegistry.getAll();
 
 function createPostListFactory() {
   const postCardFactory = createPostCardFactory();
@@ -30,7 +32,7 @@ export function createFeedContainerFactory() {
   const baseFactory = createViewPresenterFactory(
     FeedContainerView,
     FeedContainerPresenter,
-    { feed: feedService }
+    { feed: services.feed }
   );
 
   return function factory(props = {}) {
@@ -44,5 +46,4 @@ export function createFeedContainerFactory() {
     });
   };
 }
-
 export default createFeedContainerFactory;

@@ -1,11 +1,13 @@
 import { createViewPresenterFactory } from '@/core/ViewPresenterFactory';
 import { LoginFormView } from './LoginForm.js';
 import { LoginFormPresenter } from './LoginFormPresenter';
-import { loginFormService } from '@/services/hook/auth/loginFormService.js';
+import { ServiceRegistry } from '@/core/ServiceRegistry';
+
+const services = ServiceRegistry.getAll();
 
 export const LoginFormFactory = createViewPresenterFactory(
   LoginFormView,
   LoginFormPresenter,
-  { loginFormService }
+  { loginFormService: services.loginForm }
 );
 export default LoginFormFactory;

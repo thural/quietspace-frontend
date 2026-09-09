@@ -1,11 +1,13 @@
 import { createViewPresenterFactory } from '@/core/ViewPresenterFactory';
 import { MessageBoxView } from './MessageBox.js';
 import { MessageBoxPresenter } from './MessageBoxPresenter';
-import { messageService } from '@/services/hook/chat/messageService.js';
+import { ServiceRegistry } from '@/core/ServiceRegistry';
+
+const services = ServiceRegistry.getAll();
 
 export const MessageBoxFactory = createViewPresenterFactory(
   MessageBoxView,
   MessageBoxPresenter,
-  { message: messageService }
+  { message: services.message }
 );
 export default MessageBoxFactory;

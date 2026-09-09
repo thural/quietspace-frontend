@@ -1,11 +1,13 @@
 import { createViewPresenterFactory } from '@/core/ViewPresenterFactory';
 import { SignupFormView } from './SignupForm.js';
 import { SignupFormPresenter } from './SignupFormPresenter';
-import { signupFormService } from '@/services/hook/auth/signupFormService.js';
+import { ServiceRegistry } from '@/core/ServiceRegistry';
+
+const services = ServiceRegistry.getAll();
 
 export const SignupFormFactory = createViewPresenterFactory(
   SignupFormView,
   SignupFormPresenter,
-  { signupFormService }
+  { signupFormService: services.signupForm }
 );
 export default SignupFormFactory;

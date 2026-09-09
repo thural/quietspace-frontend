@@ -1,4 +1,4 @@
-import { createSignoutService } from '@/services/hook/auth/signoutService.js';
+import { signoutService } from '@/services/auth/SignoutService.js';
 import LoaderStyled from '@/components/shared/LoaderStyled.js';
 import Typography from '@/components/shared/Typography.js';
 
@@ -12,7 +12,7 @@ export function SignoutPage() {
 
   return {
     mount(container) {
-      const { isLoading, isError, error } = createSignoutService();
+      const { isLoading, isError, error } = signoutService.execute();
 
       root = document.createElement('div');
 

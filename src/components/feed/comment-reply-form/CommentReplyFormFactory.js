@@ -1,11 +1,13 @@
 import { createViewPresenterFactory } from '@/core/ViewPresenterFactory';
 import { CommentReplyFormView } from './CommentReplyForm.js';
 import { CommentReplyFormPresenter } from './CommentReplyFormPresenter';
-import { replyFormService } from '@/services/hook/feed/replyFormService';
+import { ServiceRegistry } from '@/core/ServiceRegistry';
+
+const services = ServiceRegistry.getAll();
 
 export const CommentReplyFormFactory = createViewPresenterFactory(
   CommentReplyFormView,
   CommentReplyFormPresenter,
-  { replyForm: replyFormService }
+  { replyForm: services.replyForm }
 );
 export default CommentReplyFormFactory;

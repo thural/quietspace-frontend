@@ -1,11 +1,13 @@
 import { createViewPresenterFactory } from '@/core/ViewPresenterFactory';
 import { ActivationFormView } from './ActivationForm.js';
 import { ActivationFormPresenter } from './ActivationFormPresenter';
-import { activationFormService } from '@/services/hook/auth/activationFormService.js';
+import { ServiceRegistry } from '@/core/ServiceRegistry';
+
+const services = ServiceRegistry.getAll();
 
 export const ActivationFormFactory = createViewPresenterFactory(
   ActivationFormView,
   ActivationFormPresenter,
-  { activationFormService }
+  { activationFormService: services.activationForm }
 );
 export default ActivationFormFactory;

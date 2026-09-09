@@ -1,18 +1,20 @@
 import { createViewPresenterFactory } from '@/core/ViewPresenterFactory';
 import { SearchContainerView } from './SearchContainer.js';
 import { SearchContainerPresenter } from './SearchContainerPresenter';
-import { createSearch } from '@/services/hook/search/searchService.js';
+import { ServiceRegistry } from '@/core/ServiceRegistry';
 import { SearchBarFactory } from '../base/SearchBarFactory.js';
 import { UserQueryFactory } from '../query/UserQueryFactory.js';
 import { PostQueryFactory } from '../query/PostQueryFactory.js';
 import { ErrorComponentFactory } from '@/components/shared/errors/ErrorComponentFactory.js';
 import { LoaderStyledFactory } from '@/components/shared/LoaderStyledFactory.js';
 
+const services = ServiceRegistry.getAll();
+
 export const SearchContainerFactory = (props) => {
   const baseFactory = createViewPresenterFactory(
     SearchContainerView,
     SearchContainerPresenter,
-    { createSearch }
+    { createSearch: services.search }
   );
   return baseFactory({
     ...props,

@@ -20,8 +20,6 @@ import { reactionService } from './services/reaction/ReactionService.js';
 import { chatService } from './services/chat/ChatService.js';
 import { chatMessagingService } from './services/chat/ChatMessagingService.js';
 import { chatQueryService } from './services/chat/ChatQueryService.js';
-import batchShareFormService from './services/hook/chat/batchShareFormService.js';
-import { messageService } from './services/hook/chat/messageService.js';
 import { commentFormService } from './services/feed/CommentFormService.js';
 import { replyFormService } from './services/feed/ReplyFormService.js';
 import { createPostFormService } from './services/feed/CreatePostFormService.js';
@@ -31,7 +29,6 @@ import { editCommentFormService } from './services/feed/EditCommentFormService.j
 import { createRepostFormService } from './services/feed/CreateRepostFormService.js';
 import { pollService } from './services/poll/PollService.js';
 import { repostService } from './services/repost/RepostService.js';
-import { createProfileSettings } from './services/hook/profile/profileSettingsService.js';
 import { useAuthStore, useThemeStore, viewStore } from '@/modules/store/stores.js';
 import { commentService } from './services/comment/CommentService.js';
 import { StompService } from './services/socket/StompService.js';
@@ -45,6 +42,8 @@ import { userService } from './services/user/UserService.js';
 import { profileService } from './services/profile/ProfileService.js';
 import { searchService } from './services/search/SearchService.js';
 import { notificationService } from './services/notification/NotificationService.js';
+import { batchShareFormService } from './services/chat/BatchShareFormService.js';
+import { messageService } from './services/chat/MessageService.js';
 
 // Wire L2 notification implementations into the L0 facade
 registerNotificationProviders({
@@ -150,6 +149,8 @@ export function initializeServices() {
   ServiceRegistry.register('profile', profileService);
   ServiceRegistry.register('search', searchService);
   ServiceRegistry.register('notification', notificationService);
+  ServiceRegistry.register('batchShareForm', batchShareFormService);
+  ServiceRegistry.register('message', messageService);
 }
 
 /**

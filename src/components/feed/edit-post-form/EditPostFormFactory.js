@@ -1,11 +1,13 @@
 import { createViewPresenterFactory } from '@/core/ViewPresenterFactory';
 import { EditPostFormView } from './EditPostForm.js';
 import { EditPostFormPresenter } from './EditPostFormPresenter';
-import { editPostFormService } from '@/services/hook/feed/editPostFormService';
+import { ServiceRegistry } from '@/core/ServiceRegistry';
+
+const services = ServiceRegistry.getAll();
 
 export const EditPostFormFactory = createViewPresenterFactory(
   EditPostFormView,
   EditPostFormPresenter,
-  { editPostForm: editPostFormService }
+  { editPostForm: services.editPostForm }
 );
 export default EditPostFormFactory;

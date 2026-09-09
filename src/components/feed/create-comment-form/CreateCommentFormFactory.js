@@ -1,11 +1,13 @@
 import { createViewPresenterFactory } from '@/core/ViewPresenterFactory';
 import { CreateCommentFormView } from './CreateCommentForm.js';
 import { CreateCommentFormPresenter } from './CreateCommentFormPresenter';
-import { createCommentFormService } from '@/services/hook/feed/createCommentFormService';
+import { ServiceRegistry } from '@/core/ServiceRegistry';
+
+const services = ServiceRegistry.getAll();
 
 export const CreateCommentFormFactory = createViewPresenterFactory(
   CreateCommentFormView,
   CreateCommentFormPresenter,
-  { createCommentForm: createCommentFormService }
+  { createCommentForm: services.createCommentForm }
 );
 export default CreateCommentFormFactory;
