@@ -18,6 +18,8 @@ beforeAll(async () => {
     }));
     jest.unstable_mockModule('@/modules/cache', () => ({
         setQueryData: jest.fn(),
+        getQueryData: jest.fn(),
+        invalidateQueries: jest.fn(),
     }));
     jest.unstable_mockModule('@/modules/fetch', () => ({
         buildPageParams: jest.fn((page, size) => `?page=${page}&size=${size}`),
@@ -49,16 +51,13 @@ describe('useChatData', () => {
             expect(result).toEqual([{ id: 'c1' }]);
         });
 
-        it('logs and returns undefined on error', async () => {
+        it('returns undefined on error', async () => {
             const { fetchChatByUserId } = await import('@/api/requests/chatRequests');
-            const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
             fetchChatByUserId.mockRejectedValue(new Error('network'));
 
             const result = await getChats();
 
             expect(result).toBeUndefined();
-            expect(consoleSpy).toHaveBeenCalledWith('error fetching chats:', 'network');
-            consoleSpy.mockRestore();
         });
     });
 

@@ -189,6 +189,13 @@ beforeAll(async () => {
         userStatusSocketService: jest.fn(),
     }));
 
+    jest.unstable_mockModule('@/services/socket/StompService.js', () => ({
+        StompService: {
+            init: jest.fn(),
+            destroy: jest.fn(),
+        },
+    }));
+
     jest.unstable_mockModule('@/services/data/useNotificationData.js', () => ({
         getNotifications: jest.fn(),
     }));
@@ -220,9 +227,8 @@ describe('bootstrap', () => {
     describe('initializeServices', () => {
         it('calls init on each registered service', async () => {
             const { WebSocketService } = await import('@/modules/websocket');
-            const { useChatSocket } = await import('@/services/hook/chat/chatSocketService.js');
             const { NotificationService } = await import('@/modules/notification/index.js');
-            const { userStatusSocketService } = await import('@/services/hook/chat/userStatusSocketService.js');
+            const { StompService } = await import('@/services/socket/StompService.js');
             const { getNotifications } = await import('@/services/data/useNotificationData.js');
             const { getChats } = await import('@/services/data/useChatData.js');
             const { tokenRefreshService } = await import('@/services/hook/auth/tokenRefreshService.js');
@@ -230,9 +236,8 @@ describe('bootstrap', () => {
             initializeServices();
 
             expect(WebSocketService.connect).toHaveBeenCalled();
-            expect(useChatSocket).toHaveBeenCalled();
             expect(NotificationService.createSocketService).toHaveBeenCalled();
-            expect(userStatusSocketService).toHaveBeenCalled();
+            expect(StompService.init).toHaveBeenCalled();
             expect(getNotifications).toHaveBeenCalled();
             expect(getChats).toHaveBeenCalled();
             expect(tokenRefreshService).toHaveBeenCalled();
@@ -240,7 +245,7 @@ describe('bootstrap', () => {
 
         it('continues initializing remaining services when one throws', async () => {
             const { WebSocketService } = await import('@/modules/websocket');
-            const { useChatSocket } = await import('@/services/hook/chat/chatSocketService.js');
+            const { StompService } = await import('@/services/socket/StompService.js');
             const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
             WebSocketService.connect.mockImplementationOnce(() => {
@@ -249,7 +254,7 @@ describe('bootstrap', () => {
 
             initializeServices();
 
-            expect(useChatSocket).toHaveBeenCalled();
+            expect(StompService.init).toHaveBeenCalled();
             expect(consoleSpy).toHaveBeenCalledWith(
                 'Service init error (websocket):',
                 expect.any(Error)

@@ -6,8 +6,6 @@ import { LoggerService, registerLoggerService } from './modules/logging/index.js
 import { registerConnectivityService } from './modules/connectivity/index.js';
 import { registerPersistenceService } from './modules/persistence/index.js';
 import { registerConfigService } from './modules/config/index.js';
-import { userStatusSocketService } from './services/hook/chat/userStatusSocketService.js';
-import { useChatSocket } from './services/hook/chat/chatSocketService.js';
 import { NetworkService, registerNetworkService } from '@/modules/network';
 import { WebSocketService, registerWebSocketService } from '@/modules/websocket';
 import { CacheService, registerCacheService } from '@/modules/cache';
@@ -20,10 +18,11 @@ import { ErrorService, registerErrorService } from './modules/error/index.js';
 import { feedService } from './services/feed/FeedService.js';
 import { postService } from './services/post/PostService.js';
 import { reactionService } from './services/reaction/ReactionService.js';
-import { chatService } from './services/hook/chat/chatService.js';
+import { chatService } from './services/chat/ChatService.js';
+import { chatMessagingService } from './services/chat/ChatMessagingService.js';
+import { chatQueryService } from './services/chat/ChatQueryService.js';
 import batchShareFormService from './services/hook/chat/batchShareFormService.js';
 import { messageService } from './services/hook/chat/messageService.js';
-import chatQueryService from './services/hook/chat/chatQueryService.js';
 import { createSearch } from './services/hook/search/searchService.js';
 import { commentFormService } from './services/feed/CommentFormService.js';
 import { replyFormService } from './services/feed/ReplyFormService.js';
@@ -44,6 +43,7 @@ import { useAuthStore, useThemeStore, viewStore } from '@/modules/store/stores.j
 import { notificationManager } from './services/hook/notification/notificationManager.js';
 import { notificationDisplay } from './services/hook/notification/notificationDisplay.js';
 import { commentService } from './services/comment/CommentService.js';
+import { StompService } from './services/socket/StompService.js';
 
 // Wire L2 notification implementations into the L0 facade
 registerNotificationProviders({
@@ -61,16 +61,13 @@ const SERVICE_REGISTRY = [
     destroy: () => WebSocketService.disconnect(),
   },
   {
-    name: 'chatSocket',
-    init: () => useChatSocket(),
-  },
-  {
     name: 'notificationSocket',
     init: () => NotificationService.createSocketService(),
   },
   {
-    name: 'userStatus',
-    init: () => userStatusSocketService(),
+    name: 'stomp',
+    init: () => StompService.init(),
+    destroy: () => StompService.destroy(),
   },
   {
     name: 'notificationData',
@@ -130,6 +127,8 @@ export function initializeServices() {
   ServiceRegistry.register('post', postService);
   ServiceRegistry.register('reaction', reactionService);
   ServiceRegistry.register('chat', chatService);
+  ServiceRegistry.register('chatMessaging', chatMessagingService);
+  ServiceRegistry.register('chatQuery', chatQueryService);
   ServiceRegistry.register('comments', commentService);
   ServiceRegistry.register('poll', pollService);
   ServiceRegistry.register('repost', repostService);
@@ -140,6 +139,7 @@ export function initializeServices() {
   ServiceRegistry.register('createRepostForm', createRepostFormService);
   ServiceRegistry.register('replyForm', replyFormService);
   ServiceRegistry.register('commentForm', commentFormService);
+  ServiceRegistry.register('stomp', StompService);
 }
 
 /**
