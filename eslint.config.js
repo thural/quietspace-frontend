@@ -49,7 +49,11 @@ export default [
           ],
         },
       ],
-
+    },
+  },
+  {
+    files: ['src/components/**/*.js', 'src/pages/**/*.js'],
+    rules: {
       // Module tier encapsulation: L3 Components must not import Tier 2 infrastructure
       'no-restricted-imports': [
         'error',
@@ -72,27 +76,12 @@ export default [
           ],
         },
       ],
-
-      // DOM isolation for Presenters (L3b) and Services (L2)
-      'no-restricted-globals': [
-        'error',
-        {
-          name: 'document',
-          message: 'DOM reference forbidden in Presenters and Services (use this.services / L1 Stores)',
-        },
-        {
-          name: 'window',
-          message: 'window reference forbidden in Presenters and Services',
-        },
-      ],
-
-      // Custom lifecycle contracts: LSP contracts for Presenters (destroy/setState super calls)
-      'lifecycle/contracts': 'error',
     },
   },
   {
     files: ['**/*Presenter.js', 'src/services/**/*.js'],
     rules: {
+      // DOM isolation for Presenters (L3b) and Services (L2)
       'no-restricted-globals': [
         'error',
         { name: 'document', message: 'Presenters and Services must not reference document directly' },
