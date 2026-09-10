@@ -1,11 +1,13 @@
 import { FollowNotificationView } from './FollowNotification';
 import { FollowNotificationPresenter } from './FollowNotificationPresenter';
 import { createViewPresenterFactory } from '@/core/ViewPresenterFactory';
-import { getUserById } from '@/services/data/useUserData.js';
+import { ServiceRegistry } from '@/core/ServiceRegistry';
+
+const { user } = ServiceRegistry.getAll();
 
 export const FollowNotificationFactory = createViewPresenterFactory(
   FollowNotificationView,
   FollowNotificationPresenter,
-  { getUser: getUserById }
+  { getUser: user.getUserById.bind(user) }
 );
 export default FollowNotificationFactory;

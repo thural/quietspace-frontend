@@ -1,19 +1,17 @@
-import { getChats } from './services/data/useChatData.js';
-import { getNotifications } from './services/data/useNotificationData.js';
-import { NotificationService, registerNotificationService, registerNotificationProviders } from './modules/notification/index.js';
-import { LoggerService, registerLoggerService } from './modules/logging/index.js';
+import { ServiceRegistry } from './core/ServiceRegistry.js';
+import { registerNotificationService, registerNotificationProviders } from './modules/notification/index.js';
+import { registerLoggerService } from './modules/logging/index.js';
 import { registerConnectivityService } from './modules/connectivity/index.js';
 import { registerPersistenceService } from './modules/persistence/index.js';
 import { registerConfigService } from './modules/config/index.js';
-import { NetworkService, registerNetworkService } from '@/modules/network';
+import { registerNetworkService } from '@/modules/network';
 import { WebSocketService, registerWebSocketService } from '@/modules/websocket';
-import { CacheService, registerCacheService } from '@/modules/cache';
-import { StoreService, registerStoreService } from '@/modules/store';
-import { ServiceRegistry } from './core/ServiceRegistry.js';
-import { ValidationService, registerValidationService } from '@/modules/validation';
-import { OfflineService, registerPWAService } from './modules/pwa/index.js';
-import { RouterService, registerRouterService } from './modules/router/index.js';
-import { ErrorService, registerErrorService } from './modules/error/index.js';
+import { registerCacheService } from '@/modules/cache';
+import { registerStoreService } from '@/modules/store';
+import { registerValidationService } from '@/modules/validation';
+import { registerPWAService } from './modules/pwa/index.js';
+import { registerRouterService } from './modules/router/index.js';
+import { registerErrorService } from './modules/error/index.js';
 import { feedService } from './services/feed/FeedService.js';
 import { postService } from './services/post/PostService.js';
 import { reactionService } from './services/reaction/ReactionService.js';
@@ -29,7 +27,7 @@ import { editCommentFormService } from './services/feed/EditCommentFormService.j
 import { createRepostFormService } from './services/feed/CreateRepostFormService.js';
 import { pollService } from './services/poll/PollService.js';
 import { repostService } from './services/repost/RepostService.js';
-import { useAuthStore, useThemeStore, viewStore } from '@/modules/store/stores.js';
+import { useAuthStore } from '@/modules/store/stores.js';
 import { commentService } from './services/comment/CommentService.js';
 import { StompService } from './services/socket/StompService.js';
 import { authService } from './services/auth/AuthService.js';
@@ -37,7 +35,6 @@ import { loginFormService } from './services/auth/LoginFormService.js';
 import { signupFormService } from './services/auth/SignupFormService.js';
 import { activationFormService } from './services/auth/ActivationFormService.js';
 import { signoutService } from './services/auth/SignoutService.js';
-import { tokenRefreshService } from './services/hook/auth/tokenRefreshService.js';
 import { userService } from './services/user/UserService.js';
 import { profileService } from './services/profile/ProfileService.js';
 import { searchService } from './services/search/SearchService.js';
@@ -61,28 +58,13 @@ const SERVICE_REGISTRY = [
     destroy: () => WebSocketService.disconnect(),
   },
   {
-    name: 'notificationSocket',
-    init: () => NotificationService.createSocketService(),
-  },
-  {
     name: 'stomp',
     init: () => StompService.init(),
     destroy: () => StompService.destroy(),
   },
   {
-    name: 'notificationData',
-    init: () => getNotifications(),
-  },
-  {
-    name: 'chatData',
-    init: () => getChats(),
-  },
-  {
     name: 'tokenRefresh',
-    init: () => {
-      const { loadAccessToken } = tokenRefreshService();
-      loadAccessToken();
-    },
+    init: () => authService.startTokenAutoRefresh(),
   },
 ];
 
@@ -107,7 +89,6 @@ export function initializeServices() {
     }
   });
 
-  // Register core services for dependency injection
   // Register core services for dependency injection using module registration functions
   registerNetworkService(ServiceRegistry);
   registerWebSocketService(ServiceRegistry);
@@ -122,7 +103,7 @@ export function initializeServices() {
   registerPersistenceService(ServiceRegistry);
   registerConfigService(ServiceRegistry);
   registerNotificationService(ServiceRegistry);
-  // Domain services (L2) - register directly as they don't have registration functions yet
+  // Domain services (L2)
   ServiceRegistry.register('feed', feedService);
   ServiceRegistry.register('post', postService);
   ServiceRegistry.register('reaction', reactionService);

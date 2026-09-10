@@ -1,17 +1,15 @@
 import { NotificationContainerView } from './NotificationContainer';
 import { NotificationContainerPresenter } from './NotificationContainerPresenter';
 import { createViewPresenterFactory } from '@/core/ViewPresenterFactory';
-import { getNotifications } from '@/services/data/useNotificationData.js';
+import { ServiceRegistry } from '@/core/ServiceRegistry';
 
-/**
- * Factory function to create NotificationContainer View + Presenter pair.
- * Ties their lifecycles together.
- */
+const { notification } = ServiceRegistry.getAll();
+
 export function createNotificationContainerFactory() {
   return createViewPresenterFactory(
     NotificationContainerView,
     NotificationContainerPresenter,
-    { notifications: getNotifications }
+    { notifications: notification.getNotifications.bind(notification) }
   );
 }
 

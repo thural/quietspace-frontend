@@ -1,15 +1,17 @@
 import { PostMessageCardView } from './PostMessageCard';
 import { PostMessageCardPresenter } from './PostMessageCardPresenter';
 import { createViewPresenterFactory } from '@/core/ViewPresenterFactory';
-import { getPostByIdFn as useGetPostById } from '@/services/data/usePostData';
+import { ServiceRegistry } from '@/core/ServiceRegistry';
 import { ErrorComponentFactory } from '@/components/shared/errors/ErrorComponentFactory.js';
 import { PostMessageSkeletonFactory } from '@/components/shared/PostMessageSkeletonFactory.js';
 import { PostCardBaseFactory } from '@/components/feed/post/PostCardBaseFactory.js';
 
+const { post } = ServiceRegistry.getAll();
+
 const baseFactory = createViewPresenterFactory(
   PostMessageCardView,
   PostMessageCardPresenter,
-  { getPost: useGetPostById }
+  { getPost: post.getPostById.bind(post) }
 );
 
 export const createPostMessageCardFactory = (props) => baseFactory({

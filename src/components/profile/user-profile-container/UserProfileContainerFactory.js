@@ -1,9 +1,8 @@
 import { createViewPresenterFactory } from '@/core/ViewPresenterFactory';
 import { UserProfileContainerView } from './UserProfileContainer.js';
 import { UserProfileContainerPresenter } from './UserProfileContainerPresenter';
-import { getFollowers, getFollowings } from '@/services/data/useUserData.js';
-import { getPostsByUserId } from '@/services/data/usePostData.js';
-import { getSignedUser } from '@/api/queries/useUserQueryCache.js';
+import { ServiceRegistry } from '@/core/ServiceRegistry';
+import { getSignedUser } from '@/modules/utils/user.js';
 import { ErrorComponentFactory } from '@/components/shared/errors/ErrorComponentFactory.js';
 import { DefaultContainerFactory } from '@/components/shared/DefaultContainerFactory.js';
 import { LoaderStyledFactory } from '@/components/shared/LoaderStyledFactory.js';
@@ -14,10 +13,17 @@ import { UserProfileTabsFactory } from '@/components/profile/tabs/UserProfileTab
 import { UserDetailsSectionFactory } from '@/components/profile/user-details/UserDetailsSectionFactory.js';
 import { OutlineButtonFactory } from '@/components/shared/buttons/OutlineButtonFactory.js';
 
+const { user, post } = ServiceRegistry.getAll();
+
 const baseFactory = createViewPresenterFactory(
   UserProfileContainerView,
   UserProfileContainerPresenter,
-  { getFollowers, getFollowings, getPostsByUserId, getSignedUser }
+  {
+    getFollowers: user.getFollowers.bind(user),
+    getFollowings: user.getFollowings.bind(user),
+    getPostsByUserId: post.getPostsByUserId.bind(post),
+    getSignedUser,
+  }
 );
 
 export const UserProfileContainerFactory = (props) => baseFactory({

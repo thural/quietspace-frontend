@@ -1,7 +1,7 @@
 import { createViewPresenterFactory } from '@/core/ViewPresenterFactory';
 import { UserQueryItemView } from './UserQueryItem.js';
 import { UserQueryItemPresenter } from './UserQueryItemPresenter';
-import { getSignedUser } from '@/api/queries/useUserQueryCache.js';
+import { getSignedUser } from '@/modules/utils/user.js';
 import { UserAvatarPhotoFactory } from '@/components/shared/user-avatar-photo/UserAvatarPhotoFactory.js';
 import { UserDetailsFactory } from '@/components/shared/UserDetailsFactory.js';
 import { FollowToggleFactory } from '@/components/shared/follow-toggle/FollowToggleFactory.js';

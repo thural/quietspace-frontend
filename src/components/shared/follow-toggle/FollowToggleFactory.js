@@ -1,13 +1,15 @@
 import { createViewPresenterFactory } from '@/core/ViewPresenterFactory';
 import { FollowToggleView } from './FollowToggle.js';
 import { FollowTogglePresenter } from './FollowTogglePresenter';
-import { toggleFollow } from '@/services/data/useUserData.js';
+import { ServiceRegistry } from '@/core/ServiceRegistry';
 import { LightButtonFactory } from '@/components/shared/buttons/LightButtonFactory.js';
+
+const { user } = ServiceRegistry.getAll();
 
 const baseFactory = createViewPresenterFactory(
   FollowToggleView,
   FollowTogglePresenter,
-  { toggleFollow }
+  { toggleFollow: user.toggleFollow.bind(user) }
 );
 
 export const FollowToggleFactory = (props) => baseFactory({
