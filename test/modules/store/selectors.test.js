@@ -7,7 +7,7 @@ jest.unstable_mockModule('@/modules/store/stores.js', () => ({
 }));
 
 const { useAuthStore } = await import('@/modules/store/stores.js');
-const { getSignedUser, getSignedUserElseThrow } = await import('@/modules/utils/user.js');
+const { getSignedUser, getSignedUserElseThrow } = await import('@/modules/store/selectors.js');
 
 describe('user utils', () => {
   beforeEach(() => {

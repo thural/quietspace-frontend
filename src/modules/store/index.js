@@ -1,5 +1,6 @@
 import { Store, Signal, ComputedValue } from './types.js';
 import { createMockStoreService } from './mock.js';
+import { getSignedUser, getSignedUserElseThrow } from './selectors.js';
 
 /**
  * @typedef {Object} StoreService
@@ -7,6 +8,8 @@ import { createMockStoreService } from './mock.js';
  * @property {function(any): Signal} signal - Create a signal
  * @property {function(function): Signal} computed - Create a computed value
  * @property {function(string, Store): void} persist - Persist store to localStorage
+ * @property {function(): Object} getSignedUser - Get signed-in user (null if not authenticated)
+ * @property {function(): Object} getSignedUserElseThrow - Get signed-in user or throw
  * @property {function(): StoreService} createMock - Create mock StoreService
  */
 
@@ -62,6 +65,8 @@ export const StoreService = {
   signal,
   computed,
   persist,
+  getSignedUser,
+  getSignedUserElseThrow,
   createMock: createMockStoreService,
 };
 

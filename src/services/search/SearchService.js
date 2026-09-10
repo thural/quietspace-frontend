@@ -1,7 +1,7 @@
 import { userService } from "@/services/user/UserService.js";
 import { postService } from "@/services/post/PostService.js";
 import { DomainErrorCode } from "@/services/types";
-import { createDebounce } from "@/modules/utils/debounce.js";
+import { createDebounce } from "@/modules/utils/index.js";
 
 export class SearchService {
   #userDebounce;

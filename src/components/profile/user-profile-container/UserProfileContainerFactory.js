@@ -2,7 +2,6 @@ import { createViewPresenterFactory } from '@/core/ViewPresenterFactory';
 import { UserProfileContainerView } from './UserProfileContainer.js';
 import { UserProfileContainerPresenter } from './UserProfileContainerPresenter';
 import { ServiceRegistry } from '@/core/ServiceRegistry';
-import { getSignedUser } from '@/modules/utils/user.js';
 import { ErrorComponentFactory } from '@/components/shared/errors/ErrorComponentFactory.js';
 import { DefaultContainerFactory } from '@/components/shared/DefaultContainerFactory.js';
 import { LoaderStyledFactory } from '@/components/shared/LoaderStyledFactory.js';
@@ -13,7 +12,7 @@ import { UserProfileTabsFactory } from '@/components/profile/tabs/UserProfileTab
 import { UserDetailsSectionFactory } from '@/components/profile/user-details/UserDetailsSectionFactory.js';
 import { OutlineButtonFactory } from '@/components/shared/buttons/OutlineButtonFactory.js';
 
-const { user, post } = ServiceRegistry.getAll();
+const { store, user, post } = ServiceRegistry.getAll();
 
 const baseFactory = createViewPresenterFactory(
   UserProfileContainerView,
@@ -22,7 +21,7 @@ const baseFactory = createViewPresenterFactory(
     getFollowers: user.getFollowers.bind(user),
     getFollowings: user.getFollowings.bind(user),
     getPostsByUserId: post.getPostsByUserId.bind(post),
-    getSignedUser,
+    getSignedUser: store.getSignedUser.bind(store),
   }
 );
 

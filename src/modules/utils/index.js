@@ -7,3 +7,4 @@ export { EnumUtils } from './enum/index.js';
 export { AssertionUtils } from './assertion/index.js';
 export { NotificationUtils } from './notification/index.js';
 export { RandomUtils } from './random/index.js';
+export { createDebounce } from './debounce.js';

@@ -29,7 +29,7 @@ import { pollService } from './services/poll/PollService.js';
 import { repostService } from './services/repost/RepostService.js';
 import { useAuthStore, useThemeStore, viewStore } from '@/modules/store/stores.js';
 import { commentService } from './services/comment/CommentService.js';
-import { StompService } from './services/socket/StompService.js';
+import { initStompService, getStompService } from './services/socket/StompService.js';
 import { authService } from './services/auth/AuthService.js';
 import { loginFormService } from './services/auth/LoginFormService.js';
 import { signupFormService } from './services/auth/SignupFormService.js';
@@ -41,6 +41,8 @@ import { searchService } from './services/search/SearchService.js';
 import { notificationService } from './services/notification/NotificationService.js';
 import { batchShareFormService } from './services/chat/BatchShareFormService.js';
 import { messageService } from './services/chat/MessageService.js';
+
+let stompServiceInitialized = false;
 
 // Wire L2 notification implementations into the L0 facade (bound closures)
 registerNotificationProviders({
@@ -63,8 +65,14 @@ const SERVICE_REGISTRY = [
   },
   {
     name: 'stomp',
-    init: () => StompService.init(),
-    destroy: () => StompService.destroy(),
+    init: () => {
+      if (!stompServiceInitialized) {
+        const { store } = ServiceRegistry.getAll();
+        initStompService(store.getSignedUser.bind(store));
+        stompServiceInitialized = true;
+      }
+    },
+    destroy: () => getStompService().destroy(),
   },
   {
     name: 'tokenRefresh',
@@ -124,7 +132,7 @@ export function initializeServices() {
   ServiceRegistry.register('createRepostForm', createRepostFormService);
   ServiceRegistry.register('replyForm', replyFormService);
   ServiceRegistry.register('commentForm', commentFormService);
-  ServiceRegistry.register('stomp', StompService);
+  ServiceRegistry.register('stomp', getStompService());
   ServiceRegistry.register('auth', authService);
   ServiceRegistry.register('loginForm', loginFormService);
   ServiceRegistry.register('signupForm', signupFormService);

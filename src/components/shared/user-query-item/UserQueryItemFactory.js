@@ -1,16 +1,18 @@
 import { createViewPresenterFactory } from '@/core/ViewPresenterFactory';
 import { UserQueryItemView } from './UserQueryItem.js';
 import { UserQueryItemPresenter } from './UserQueryItemPresenter';
-import { getSignedUser } from '@/modules/utils/user.js';
+import { ServiceRegistry } from '@/core/ServiceRegistry';
 import { UserAvatarPhotoFactory } from '@/components/shared/user-avatar-photo/UserAvatarPhotoFactory.js';
 import { UserDetailsFactory } from '@/components/shared/UserDetailsFactory.js';
 import { FollowToggleFactory } from '@/components/shared/follow-toggle/FollowToggleFactory.js';
 import { ErrorComponentFactory } from '@/components/shared/errors/ErrorComponentFactory.js';
 
+const { store } = ServiceRegistry.getAll();
+
 const baseFactory = createViewPresenterFactory(
   UserQueryItemView,
   UserQueryItemPresenter,
-  { getSignedUser }
+  { getSignedUser: store.getSignedUser.bind(store) }
 );
 
 export const UserQueryItemFactory = (props) => baseFactory({

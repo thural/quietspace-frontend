@@ -78,7 +78,9 @@ describe('Modules Architecture Compliance', () => {
       expect(keys).toContain('computed');
       expect(keys).toContain('persist');
       expect(keys).toContain('createMock');
-      expect(keys.length).toBe(5);
+      expect(keys).toContain('getSignedUser');
+      expect(keys).toContain('getSignedUserElseThrow');
+      expect(keys.length).toBe(7);
     });
 
     it('websocket facade only exposes raw primitives', async () => {

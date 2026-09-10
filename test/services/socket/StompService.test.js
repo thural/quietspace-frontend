@@ -25,7 +25,6 @@ jest.unstable_mockModule('@/modules/websocket', () => ({
 jest.unstable_mockModule('@/modules/store/stores.js', () => ({
   useChatStore: { getState: jest.fn(() => ({ setClientMethods: jest.fn() })) },
   useStompStore: { getState: jest.fn(() => ({ clientContext: { subscribe: jest.fn(), isClientConnected: true } })) },
-  useAuthStore: { getState: jest.fn(() => ({ data: { id: 'u1', username: 'test', email: 'test@test.com' } })) },
 }));
 
 jest.unstable_mockModule('@/services/workers/payloadParserService', () => ({
@@ -43,19 +42,21 @@ jest.unstable_mockModule('@/core/EventBus', () => ({
 }));
 
 const { WebSocketService, STOMP_DESTINATIONS } = await import('@/modules/websocket');
-const { useChatStore, useStompStore, useAuthStore } = await import('@/modules/store/stores.js');
+const { useStompStore } = await import('@/modules/store/stores.js');
 const { StompService } = await import('@/services/socket/StompService.js');
 
 describe('StompService', () => {
+  let stompService;
+
   beforeEach(() => {
     jest.clearAllMocks();
     WebSocketService.isConnected = false;
-    useAuthStore.getState.mockReturnValue({ data: { id: 'u1', username: 'test', email: 'test@test.com' } });
+    stompService = new StompService(() => ({ id: 'u1', username: 'test', email: 'test@test.com' }));
   });
 
   describe('init', () => {
     it('sets up connection change listener', () => {
-      StompService.init();
+      stompService.init();
 
       expect(WebSocketService.onConnectionChange).toHaveBeenCalled();
     });
@@ -65,7 +66,7 @@ describe('StompService', () => {
     it('subscribes to chat events when connected', () => {
       WebSocketService.isConnected = true;
 
-      StompService.setupChatSubscriptions();
+      stompService.setupChatSubscriptions();
 
       expect(WebSocketService.subscribe).toHaveBeenCalledWith('/user/u1/private/chat/event', expect.any(Function));
       expect(WebSocketService.subscribe).toHaveBeenCalledWith('/user/u1/private/chat', expect.any(Function));
@@ -75,16 +76,15 @@ describe('StompService', () => {
     it('does not subscribe when not connected', () => {
       WebSocketService.isConnected = false;
 
-      StompService.setupChatSubscriptions();
+      stompService.setupChatSubscriptions();
 
       expect(WebSocketService.subscribe).not.toHaveBeenCalled();
     });
 
     it('does not subscribe when no user', () => {
       WebSocketService.isConnected = true;
-      useAuthStore.getState.mockReturnValue({ data: {} });
-
-      StompService.setupChatSubscriptions();
+      const noUserService = new StompService(() => null);
+      noUserService.setupChatSubscriptions();
 
       expect(WebSocketService.subscribe).not.toHaveBeenCalled();
     });
@@ -98,7 +98,7 @@ describe('StompService', () => {
         clientContext: { subscribe: mockSubscribe, isClientConnected: true }
       });
 
-      StompService.setupUserStatusSubscription();
+      stompService.setupUserStatusSubscription();
 
       expect(mockSubscribe).toHaveBeenCalledWith('/user/u1/public', expect.any(Function));
     });
@@ -108,7 +108,7 @@ describe('StompService', () => {
         clientContext: { subscribe: jest.fn(), isClientConnected: false }
       });
 
-      StompService.setupUserStatusSubscription();
+      stompService.setupUserStatusSubscription();
 
       const { clientContext } = useStompStore.getState();
       expect(clientContext.subscribe).not.toHaveBeenCalled();
@@ -119,7 +119,7 @@ describe('StompService', () => {
     it('sends message via WebSocket', () => {
       const inputData = { chatId: 'c1', text: 'hello' };
 
-      StompService.sendChatMessage(inputData);
+      stompService.sendChatMessage(inputData);
 
       expect(WebSocketService.send).toHaveBeenCalledWith('/app/private/chat', inputData);
     });
@@ -127,7 +127,7 @@ describe('StompService', () => {
 
   describe('setOnlineStatus', () => {
     it('sends status via WebSocket', () => {
-      StompService.setOnlineStatus('ONLINE');
+      stompService.setOnlineStatus('ONLINE');
 
       expect(WebSocketService.send).toHaveBeenCalledWith('/app/user/setOnlineStatus', expect.objectContaining({
         statusType: 'ONLINE',
@@ -136,9 +136,8 @@ describe('StompService', () => {
     });
 
     it('does nothing if no user', () => {
-      useAuthStore.getState.mockReturnValue({ data: {} });
-
-      StompService.setOnlineStatus('ONLINE');
+      const noUserService = new StompService(() => null);
+      noUserService.setOnlineStatus('ONLINE');
 
       expect(WebSocketService.send).not.toHaveBeenCalled();
     });
@@ -146,7 +145,7 @@ describe('StompService', () => {
 
   describe('fetchOnlineUsers', () => {
     it('sends request via WebSocket', () => {
-      StompService.fetchOnlineUsers();
+      stompService.fetchOnlineUsers();
 
       expect(WebSocketService.send).toHaveBeenCalledWith('/app/user/onlineUsers', {});
     });
@@ -154,7 +153,7 @@ describe('StompService', () => {
 
   describe('deleteChatMessage', () => {
     it('sends delete message', () => {
-      StompService.deleteChatMessage('m1');
+      stompService.deleteChatMessage('m1');
 
       expect(WebSocketService.send).toHaveBeenCalledWith('/app/private/chat/delete/m1', 'm1');
     });
@@ -162,7 +161,7 @@ describe('StompService', () => {
 
   describe('setMessageSeen', () => {
     it('sends seen status via WebSocket', () => {
-      StompService.setMessageSeen('m1');
+      stompService.setMessageSeen('m1');
 
       expect(WebSocketService.send).toHaveBeenCalledWith('/app/private/chat/seen/m1', 'm1');
     });
@@ -170,7 +169,7 @@ describe('StompService', () => {
 
   describe('joinChat', () => {
     it('sends join event and emits CHAT_OPENED', () => {
-      StompService.joinChat('c1');
+      stompService.joinChat('c1');
 
       expect(WebSocketService.send).toHaveBeenCalledWith('/app/private/chat/join', expect.objectContaining({
         type: 'JOINED_CHAT',
@@ -182,7 +181,7 @@ describe('StompService', () => {
 
   describe('leaveChat', () => {
     it('sends leave event', () => {
-      StompService.leaveChat('c1');
+      stompService.leaveChat('c1');
 
       expect(WebSocketService.send).toHaveBeenCalledWith('/app/private/chat/leave', expect.objectContaining({
         type: 'LEFT_CHAT',
@@ -194,7 +193,7 @@ describe('StompService', () => {
 
   describe('destroy', () => {
     it('does not throw', () => {
-      expect(() => StompService.destroy()).not.toThrow();
+      expect(() => stompService.destroy()).not.toThrow();
     });
   });
 });
