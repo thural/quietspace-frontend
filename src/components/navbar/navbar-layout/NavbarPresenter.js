@@ -14,7 +14,6 @@ export class NavbarPresenter extends BasePresenter {
 
   onInit(props) {
     try {
-      this._data = this.services.notificationService();
       this._badge = props?.createBadge?.() ?? null;
       this._scoped = createScopedEmitter();
       this._scoped.on(EVENT.USER_LOGIN, () => this._setAuthenticated(true));

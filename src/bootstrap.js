@@ -1,5 +1,5 @@
 import { ServiceRegistry } from './core/ServiceRegistry.js';
-import { NotificationService, registerNotificationService, registerNotificationProviders } from './modules/notification/index.js';
+import { registerNotificationService, registerNotificationProviders } from './modules/notification/index.js';
 import { LoggerService, registerLoggerService } from './modules/logging/index.js';
 import { registerConnectivityService } from './modules/connectivity/index.js';
 import { registerPersistenceService } from './modules/persistence/index.js';
@@ -42,10 +42,10 @@ import { notificationService } from './services/notification/NotificationService
 import { batchShareFormService } from './services/chat/BatchShareFormService.js';
 import { messageService } from './services/chat/MessageService.js';
 
-// Wire L2 notification implementations into the L0 facade
+// Wire L2 notification implementations into the L0 facade (bound closures)
 registerNotificationProviders({
-  socketService: notificationService.createSocketService,
-  badgeService: notificationService.createBadgeService,
+  socketService: () => notificationService.createSocketService(),
+  badgeService: () => notificationService.createBadgeService(),
 });
 
 const SERVICE_REGISTRY = [
@@ -59,7 +59,7 @@ const SERVICE_REGISTRY = [
   },
   {
     name: 'notificationSocket',
-    init: () => NotificationService.createSocketService(),
+    init: () => notificationService.createSocketService(),
   },
   {
     name: 'stomp',
