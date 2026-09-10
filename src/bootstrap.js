@@ -1,5 +1,5 @@
 import { ServiceRegistry } from './core/ServiceRegistry.js';
-import { registerNotificationService, registerNotificationProviders } from './modules/notification/index.js';
+import { NotificationService, registerNotificationService, registerNotificationProviders } from './modules/notification/index.js';
 import { registerLoggerService } from './modules/logging/index.js';
 import { registerConnectivityService } from './modules/connectivity/index.js';
 import { registerPersistenceService } from './modules/persistence/index.js';
@@ -56,6 +56,10 @@ const SERVICE_REGISTRY = [
       if (isAuthenticated) WebSocketService.connect({ authToken: data?.accessToken });
     },
     destroy: () => WebSocketService.disconnect(),
+  },
+  {
+    name: 'notificationSocket',
+    init: () => NotificationService.createSocketService(),
   },
   {
     name: 'stomp',
