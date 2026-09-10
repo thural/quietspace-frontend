@@ -1,5 +1,5 @@
 import { signoutService } from '@/services/auth/SignoutService.js';
-import LoaderStyled from '@/components/shared/LoaderStyled.js';
+import { navigatePath } from '@/modules/router/index.js';
 import Typography from '@/components/shared/Typography.js';
 
 /**
@@ -8,21 +8,19 @@ import Typography from '@/components/shared/Typography.js';
  */
 export function SignoutPage() {
   let root = null;
-  let loaderInstance = null;
   let signoutPromise = null;
 
   return {
     async mount(container) {
       signoutPromise = signoutService.execute();
-      const { isLoading, isError, error } = await signoutPromise;
+      const result = await signoutPromise;
 
       root = document.createElement('div');
 
-      if (isLoading) {
-        loaderInstance = LoaderStyled();
-        loaderInstance.mount(root);
-      } else if (isError) {
-        root.appendChild(Typography({ type: 'h1', textContent: `Error in signout! Error: ${error}` }).mount(root));
+      if (!result.success) {
+        root.appendChild(Typography({ type: 'h1', textContent: `Error in signout! Error: ${result.error || 'Unknown error'}` }).mount(root));
+      } else {
+        navigatePath('/login');
       }
 
       container.appendChild(root);
@@ -34,10 +32,8 @@ export function SignoutPage() {
         // Don't await - cleanup on navigation
         signoutPromise.catch(() => {});
       }
-      loaderInstance?.destroy();
       root?.remove();
       root = null;
-      loaderInstance = null;
     }
   };
 }

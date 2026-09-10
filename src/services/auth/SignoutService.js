@@ -17,7 +17,7 @@ export class SignoutService {
 
       if (result.success) {
         clearQueryCache();
-        return { success: true };
+        return { success: true, data: undefined };
       } else {
         return result;
       }
@@ -37,7 +37,7 @@ export const signoutService = new SignoutService();
 
 export function createMockSignoutService(overrides = {}) {
   return {
-    execute: async () => ({ success: true }),
+    execute: async () => ({ success: true, data: undefined }),
     destroy: () => {},
     ...overrides,
   };
