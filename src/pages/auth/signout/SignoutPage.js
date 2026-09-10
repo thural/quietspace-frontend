@@ -9,10 +9,12 @@ import Typography from '@/components/shared/Typography.js';
 export function SignoutPage() {
   let root = null;
   let loaderInstance = null;
+  let signoutPromise = null;
 
   return {
-    mount(container) {
-      const { isLoading, isError, error } = signoutService.execute();
+    async mount(container) {
+      signoutPromise = signoutService.execute();
+      const { isLoading, isError, error } = await signoutPromise;
 
       root = document.createElement('div');
 
@@ -28,6 +30,10 @@ export function SignoutPage() {
     },
 
     destroy() {
+      if (signoutPromise) {
+        // Don't await - cleanup on navigation
+        signoutPromise.catch(() => {});
+      }
       loaderInstance?.destroy();
       root?.remove();
       root = null;
