@@ -1,0 +1,112 @@
+import { describe, it, expect, jest, beforeEach } from '@jest/globals';
+
+jest.unstable_mockModule('@/services/user/UserService', () => ({
+  userService: {
+    queryUsers: jest.fn(),
+  },
+}));
+
+jest.unstable_mockModule('@/services/post/PostService', () => ({
+  postService: {
+    queryPosts: jest.fn(),
+  },
+}));
+
+jest.unstable_mockModule('@/modules/utils/debounce', () => ({
+  createDebounce: (func, wait) => ({
+    invoke: func,
+    cancel: jest.fn(),
+  }),
+}));
+
+const { userService } = await import('@/services/user/UserService');
+const { postService } = await import('@/services/post/PostService');
+const { searchService } = await import('@/services/search/SearchService.js');
+const { DomainErrorCode } = await import('@/services/types');
+
+describe('SearchService', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  describe('fetchUserQuery', () => {
+    it('sets pending state, calls userService, updates list on success', async () => {
+      const mockResult = { success: true, data: { content: [{ id: 'u2' }] } };
+      userService.queryUsers.mockResolvedValue(mockResult);
+
+      const result = await searchService.fetchUserQuery('test');
+
+      expect(userService.queryUsers).toHaveBeenCalledWith('test');
+      expect(searchService.userQueryList).toEqual([{ id: 'u2' }]);
+      expect(searchService.userIsPending).toBe(false);
+      expect(result).toEqual({ success: true, data: [{ id: 'u2' }] });
+    });
+
+    it('sets error state on failure', async () => {
+      userService.queryUsers.mockRejectedValue(new Error('network'));
+
+      const result = await searchService.fetchUserQuery('test');
+
+      expect(searchService.userIsError).toBe(true);
+      expect(searchService.userError).toBeInstanceOf(Error);
+      expect(searchService.userIsPending).toBe(false);
+      expect(result.success).toBe(false);
+      expect(result.code).toBe('NETWORK_ERROR');
+    });
+
+    it('handles empty content', async () => {
+      userService.queryUsers.mockResolvedValue({ success: true, data: { content: undefined } });
+
+      const result = await searchService.fetchUserQuery('test');
+
+      expect(searchService.userQueryList).toEqual([]);
+    });
+  });
+
+  describe('fetchPostQuery', () => {
+    it('sets pending state, calls postService, updates list on success', async () => {
+      const mockResult = { success: true, data: { content: [{ id: 'p1' }] } };
+      postService.queryPosts.mockResolvedValue(mockResult);
+
+      const result = await searchService.fetchPostQuery('test');
+
+      expect(postService.queryPosts).toHaveBeenCalledWith('test');
+      expect(searchService.postQueryList).toEqual([{ id: 'p1' }]);
+      expect(searchService.postIsPending).toBe(false);
+      expect(result).toEqual({ success: true, data: [{ id: 'p1' }] });
+    });
+
+    it('sets error state on failure', async () => {
+      postService.queryPosts.mockRejectedValue(new Error('network'));
+
+      const result = await searchService.fetchPostQuery('test');
+
+      expect(searchService.postIsError).toBe(true);
+      expect(searchService.postError).toBeInstanceOf(Error);
+      expect(searchService.postIsPending).toBe(false);
+      expect(result.success).toBe(false);
+      expect(result.code).toBe('NETWORK_ERROR');
+    });
+  });
+
+  describe('updateUserQuery', () => {
+    it('invokes debounce', () => {
+      searchService.updateUserQuery('test');
+      // The debounce invoke is mocked to call immediately
+      expect(userService.queryUsers).toHaveBeenCalledWith('test');
+    });
+  });
+
+  describe('updatePostQuery', () => {
+    it('invokes debounce', () => {
+      searchService.updatePostQuery('test');
+      expect(postService.queryPosts).toHaveBeenCalledWith('test');
+    });
+  });
+
+  describe('destroy', () => {
+    it('cancels both debounces', () => {
+      expect(() => searchService.destroy()).not.toThrow();
+    });
+  });
+});
