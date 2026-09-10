@@ -144,6 +144,10 @@ export function initializeServices() {
   ServiceRegistry.register('notification', notificationService);
   ServiceRegistry.register('batchShareForm', batchShareFormService);
   ServiceRegistry.register('message', messageService);
+
+  // Inject cross-service dependencies (L2-L2 injection)
+  chatMessagingService.setUserService(userService);
+  chatMessagingService.setChatService(chatService);
 }
 
 /**

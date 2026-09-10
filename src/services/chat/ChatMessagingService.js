@@ -1,20 +1,31 @@
 import { chatRepository } from "@/services/repositories/chatRepository";
 import { WebSocketService } from "@/modules/websocket";
 import { STOMP_DESTINATIONS } from "@/constants/stompPaths";
-import { userService } from "@/services/user/UserService.js";
 import { DomainErrorCode } from "@/services/types";
 
 export class ChatMessagingService {
   #repo;
+  #userService;
+  #chatService;
 
-  constructor(repository = chatRepository) {
+  constructor(repository = chatRepository, userSvc = null, chatSvc = null) {
     this.#repo = repository;
+    this.#userService = userSvc;
+    this.#chatService = chatSvc;
+  }
+
+  setUserService(userSvc) {
+    this.#userService = userSvc;
+  }
+
+  setChatService(chatSvc) {
+    this.#chatService = chatSvc;
   }
 
   async findOrCreateChat(recipientId, text, isGroupChat = false) {
-    const result = await userService.getCurrentUser();
+    const result = await this.#userService.getCurrentUser();
     if (!result.success || !result.data) {
-      return { chatId: undefined, createChatRequestBody: null };
+      return { success: false, error: 'User not authenticated', code: 'UNAUTHORIZED' };
     }
     const user = result.data;
     const senderId = user.id;
@@ -24,7 +35,9 @@ export class ChatMessagingService {
       chat.members.some((member) => member.id === recipientId)
     );
 
-    if (existingChat) return { chatId: existingChat.id, createChatRequestBody: null };
+    if (existingChat) {
+      return { success: true, data: { chatId: existingChat.id, createChatRequestBody: null } };
+    }
 
     const createChatRequestBody = {
       isGroupChat,
@@ -33,41 +46,54 @@ export class ChatMessagingService {
       userIds: [senderId, recipientId],
     };
 
-    return { chatId: undefined, createChatRequestBody };
+    return { success: true, data: { chatId: undefined, createChatRequestBody } };
   }
 
   async sendMessage(params) {
     const { recipientId, text, postId, ...rest } = params;
-    const { chatId, createChatRequestBody } = await this.findOrCreateChat(recipientId, text, rest.isGroupChat);
+    const findResult = await this.findOrCreateChat(recipientId, text, rest.isGroupChat);
+
+    if (!findResult.success) {
+      return findResult;
+    }
+
+    const { chatId, createChatRequestBody } = findResult.data;
 
     if (chatId) {
-      const userResult = await userService.getCurrentUser();
-      if (!userResult.success || !userResult.data) return;
+      const userResult = await this.#userService.getCurrentUser();
+      if (!userResult.success || !userResult.data) {
+        return { success: false, error: 'User not authenticated', code: 'UNAUTHORIZED' };
+      }
       const senderId = userResult.data.id;
 
-      await this.sendChatMessage({ chatId, senderId, recipientId, text });
+      const sendResult = await this.sendChatMessage({ chatId, senderId, recipientId, text });
+      if (!sendResult.success) return sendResult;
 
       if (postId) {
-        await this.sendChatMessage({ chatId, senderId, recipientId, text: `##MP## ${postId}` });
+        const mpResult = await this.sendChatMessage({ chatId, senderId, recipientId, text: `##MP## ${postId}` });
+        if (!mpResult.success) return mpResult;
       }
+      return { success: true, data: undefined };
     } else if (createChatRequestBody) {
       // Create chat first, then send message
-      const { chatService } = await import("@/services/chat/ChatService.js");
-      const result = await chatService.createChat(createChatRequestBody);
-      if (result.success) {
-        const newChatId = result.data.id;
-        const userResult = await userService.getCurrentUser();
-        if (!userResult.success || !userResult.data) return;
-        const senderId = userResult.data.id;
-        await this.sendChatMessage({ chatId: newChatId, senderId, recipientId, text });
+      const createResult = await this.#chatService.createChat(createChatRequestBody);
+      if (!createResult.success) return createResult;
+
+      const newChatId = createResult.data.id;
+      const userResult = await this.#userService.getCurrentUser();
+      if (!userResult.success || !userResult.data) {
+        return { success: false, error: 'User not authenticated', code: 'UNAUTHORIZED' };
       }
+      const senderId = userResult.data.id;
+      return this.sendChatMessage({ chatId: newChatId, senderId, recipientId, text });
     }
+    return { success: true, data: undefined };
   }
 
   async sendChatMessage(inputData) {
     try {
       WebSocketService.send(STOMP_DESTINATIONS.CHAT_SEND, inputData);
-      return { success: true };
+      return { success: true, data: undefined };
     } catch (error) {
       return {
         success: false,
@@ -78,8 +104,10 @@ export class ChatMessagingService {
   }
 
   async setOnlineStatus(status) {
-    const result = await userService.getCurrentUser();
-    if (!result.success || !result.data) return;
+    const result = await this.#userService.getCurrentUser();
+    if (!result.success || !result.data) {
+      return { success: false, error: 'User not authenticated', code: 'UNAUTHORIZED' };
+    }
 
     const user = result.data;
     const userRep = {
@@ -89,24 +117,63 @@ export class ChatMessagingService {
       statusType: status,
       username: user.username,
     };
-    WebSocketService.send(STOMP_DESTINATIONS.USER_SET_STATUS, userRep);
+
+    try {
+      WebSocketService.send(STOMP_DESTINATIONS.USER_SET_STATUS, userRep);
+      return { success: true, data: undefined };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message,
+        code: DomainErrorCode.NETWORK_ERROR,
+      };
+    }
   }
 
-  fetchOnlineUsers() {
-    WebSocketService.send(STOMP_DESTINATIONS.USER_ONLINE_USERS, {});
+  async fetchOnlineUsers() {
+    try {
+      WebSocketService.send(STOMP_DESTINATIONS.USER_ONLINE_USERS, {});
+      return { success: true, data: undefined };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message,
+        code: DomainErrorCode.NETWORK_ERROR,
+      };
+    }
   }
 
-  deleteChatMessage(messageId) {
-    WebSocketService.send(`${STOMP_DESTINATIONS.CHAT_DELETE}/${messageId}`, messageId);
+  async deleteChatMessage(messageId) {
+    try {
+      WebSocketService.send(`${STOMP_DESTINATIONS.CHAT_DELETE}/${messageId}`, messageId);
+      return { success: true, data: undefined };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message,
+        code: DomainErrorCode.NETWORK_ERROR,
+      };
+    }
   }
 
-  setMessageSeen(messageId) {
-    WebSocketService.send(`${STOMP_DESTINATIONS.CHAT_SEEN}/${messageId}`, messageId);
+  async setMessageSeen(messageId) {
+    try {
+      WebSocketService.send(`${STOMP_DESTINATIONS.CHAT_SEEN}/${messageId}`, messageId);
+      return { success: true, data: undefined };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message,
+        code: DomainErrorCode.NETWORK_ERROR,
+      };
+    }
   }
 
   async joinChat(chatId) {
-    const result = await userService.getCurrentUser();
-    if (!result.success || !result.data) return;
+    const result = await this.#userService.getCurrentUser();
+    if (!result.success || !result.data) {
+      return { success: false, error: 'User not authenticated', code: 'UNAUTHORIZED' };
+    }
 
     const user = result.data;
     const chatEvent = {
@@ -114,12 +181,23 @@ export class ChatMessagingService {
       chatId,
       actorId: user.id,
     };
-    WebSocketService.send(STOMP_DESTINATIONS.CHAT_JOIN, chatEvent);
+    try {
+      WebSocketService.send(STOMP_DESTINATIONS.CHAT_JOIN, chatEvent);
+      return { success: true, data: undefined };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message,
+        code: DomainErrorCode.NETWORK_ERROR,
+      };
+    }
   }
 
   async leaveChat(chatId) {
-    const result = await userService.getCurrentUser();
-    if (!result.success || !result.data) return;
+    const result = await this.#userService.getCurrentUser();
+    if (!result.success || !result.data) {
+      return { success: false, error: 'User not authenticated', code: 'UNAUTHORIZED' };
+    }
 
     const user = result.data;
     const chatEvent = {
@@ -127,18 +205,40 @@ export class ChatMessagingService {
       chatId,
       actorId: user.id,
     };
-    WebSocketService.send(STOMP_DESTINATIONS.CHAT_LEAVE, chatEvent);
+    try {
+      WebSocketService.send(STOMP_DESTINATIONS.CHAT_LEAVE, chatEvent);
+      return { success: true, data: undefined };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message,
+        code: DomainErrorCode.NETWORK_ERROR,
+      };
+    }
   }
 
   async setupSubscriptions(onSubscribe, onErrorSubscribe) {
-    if (!WebSocketService.isConnected) return;
-    const result = await userService.getCurrentUser();
-    if (!result.success || !result.data) return;
+    if (!WebSocketService.isConnected) {
+      return { success: false, error: 'WebSocket not connected', code: 'SERVER_ERROR' };
+    }
+    const result = await this.#userService.getCurrentUser();
+    if (!result.success || !result.data) {
+      return { success: false, error: 'User not authenticated', code: 'UNAUTHORIZED' };
+    }
     const user = result.data;
 
-    WebSocketService.subscribe(STOMP_DESTINATIONS.SUB_CHAT_EVENT(user.id), onSubscribe);
-    WebSocketService.subscribe(STOMP_DESTINATIONS.SUB_CHAT_MESSAGE(user.id), onSubscribe);
-    WebSocketService.subscribe(STOMP_DESTINATIONS.SUB_ERROR(user.id), onErrorSubscribe);
+    try {
+      WebSocketService.subscribe(STOMP_DESTINATIONS.SUB_CHAT_EVENT(user.id), onSubscribe);
+      WebSocketService.subscribe(STOMP_DESTINATIONS.SUB_CHAT_MESSAGE(user.id), onSubscribe);
+      WebSocketService.subscribe(STOMP_DESTINATIONS.SUB_ERROR(user.id), onErrorSubscribe);
+      return { success: true, data: undefined };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message,
+        code: DomainErrorCode.NETWORK_ERROR,
+      };
+    }
   }
 
   destroy() {}
@@ -148,15 +248,16 @@ export const chatMessagingService = new ChatMessagingService();
 
 export function createMockChatMessagingService(overrides = {}) {
   return {
-    sendMessage: async () => ({ success: true }),
-    sendChatMessage: async () => ({ success: true }),
-    setOnlineStatus: () => {},
-    fetchOnlineUsers: () => {},
-    deleteChatMessage: () => {},
-    setMessageSeen: () => {},
-    joinChat: () => {},
-    leaveChat: () => {},
-    setupSubscriptions: () => {},
+    findOrCreateChat: async () => ({ success: true, data: { chatId: undefined, createChatRequestBody: null } }),
+    sendMessage: async () => ({ success: true, data: undefined }),
+    sendChatMessage: async () => ({ success: true, data: undefined }),
+    setOnlineStatus: async () => ({ success: true, data: undefined }),
+    fetchOnlineUsers: async () => ({ success: true, data: undefined }),
+    deleteChatMessage: async () => ({ success: true, data: undefined }),
+    setMessageSeen: async () => ({ success: true, data: undefined }),
+    joinChat: async () => ({ success: true, data: undefined }),
+    leaveChat: async () => ({ success: true, data: undefined }),
+    setupSubscriptions: async () => ({ success: true, data: undefined }),
     destroy: () => {},
     ...overrides,
   };

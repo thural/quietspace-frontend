@@ -61,7 +61,6 @@ jest.unstable_mockModule('@/api/schemas/websocket', () => ({
 }));
 
 const { chatRepository } = await import('@/services/repositories/chatRepository');
-const { userService } = await import('@/services/user/UserService');
 const { WebSocketService, STOMP_DESTINATIONS } = await import('@/modules/websocket');
 const { chatMessagingService } = await import('@/services/chat/ChatMessagingService.js');
 const { DomainErrorCode } = await import('@/services/types');
@@ -69,7 +68,12 @@ const { DomainErrorCode } = await import('@/services/types');
 describe('ChatMessagingService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    userService.getCurrentUser.mockResolvedValue({ success: true, data: { id: 'u1', username: 'test', email: 'test@test.com' } });
+    chatMessagingService.setUserService({
+      getCurrentUser: jest.fn().mockResolvedValue({ success: true, data: { id: 'u1', username: 'test', email: 'test@test.com' } })
+    });
+    chatMessagingService.setChatService({
+      createChat: jest.fn().mockResolvedValue({ success: true, data: { id: 'c1' } })
+    });
   });
 
   describe('findOrCreateChat', () => {
@@ -78,7 +82,9 @@ describe('ChatMessagingService', () => {
 
       const result = await chatMessagingService.findOrCreateChat('u2', 'hello');
 
-      expect(result.chatId).toBe('c1');
+      expect(result.success).toBe(true);
+      expect(result.data.chatId).toBe('c1');
+      expect(result.data.createChatRequestBody).toBeNull();
     });
 
     it('returns createChatRequestBody if chat does not exist', async () => {
@@ -86,13 +92,25 @@ describe('ChatMessagingService', () => {
 
       const result = await chatMessagingService.findOrCreateChat('u3', 'hello', true);
 
-      expect(result.chatId).toBeUndefined();
-      expect(result.createChatRequestBody).toEqual({
+      expect(result.success).toBe(true);
+      expect(result.data.chatId).toBeUndefined();
+      expect(result.data.createChatRequestBody).toEqual({
         isGroupChat: true,
         recipientId: 'u3',
         text: 'hello',
         userIds: ['u1', 'u3'],
       });
+    });
+
+    it('returns error when user not authenticated', async () => {
+      chatMessagingService.setUserService({
+        getCurrentUser: jest.fn().mockResolvedValue({ success: false, error: 'No user', code: 'UNAUTHORIZED' })
+      });
+
+      const result = await chatMessagingService.findOrCreateChat('u2', 'hello');
+
+      expect(result.success).toBe(false);
+      expect(result.code).toBe('UNAUTHORIZED');
     });
   });
 
@@ -100,111 +118,171 @@ describe('ChatMessagingService', () => {
     it('sends message via WebSocket if chat exists', async () => {
       const mockChats = [{ id: 'c1', members: [{ id: 'u2' }] }];
       chatRepository.getCachedChats.mockReturnValue(mockChats);
-      userService.getCurrentUser.mockResolvedValue({ success: true, data: { id: 'u1', username: 'test' } });
 
-      await chatMessagingService.sendMessage({ recipientId: 'u2', text: 'hello', postId: 'p1' });
+      const result = await chatMessagingService.sendMessage({ recipientId: 'u2', text: 'hello', postId: 'p1' });
 
+      expect(result.success).toBe(true);
       expect(WebSocketService.send).toHaveBeenCalledTimes(2);
       expect(WebSocketService.send).toHaveBeenCalledWith(
-        STOMP_DESTINATIONS.CHAT_SEND,
+        '/app/private/chat',
         { chatId: 'c1', senderId: 'u1', recipientId: 'u2', text: 'hello' }
       );
       expect(WebSocketService.send).toHaveBeenCalledWith(
-        STOMP_DESTINATIONS.CHAT_SEND,
+        '/app/private/chat',
         { chatId: 'c1', senderId: 'u1', recipientId: 'u2', text: '##MP## p1' }
       );
     });
 
     it('creates chat and sends message if chat does not exist', async () => {
       chatRepository.getCachedChats.mockReturnValue([]);
-      const { chatService } = await import('@/services/chat/ChatService.js');
-      chatService.createChat = jest.fn().mockResolvedValue({ success: true, data: { id: 'c1' } });
+      chatMessagingService.setChatService({
+        createChat: jest.fn().mockResolvedValue({ success: true, data: { id: 'c1' } })
+      });
 
-      await chatMessagingService.sendMessage({ recipientId: 'u3', text: 'hello' });
+      const result = await chatMessagingService.sendMessage({ recipientId: 'u3', text: 'hello' });
 
-      // Should call createChat first, then send message
-      expect(chatService.createChat).toHaveBeenCalled();
+      expect(result.success).toBe(true);
+    });
+
+    it('returns error when user not authenticated', async () => {
+      chatMessagingService.setUserService({
+        getCurrentUser: jest.fn().mockResolvedValue({ success: false, error: 'No user', code: 'UNAUTHORIZED' })
+      });
+
+      const result = await chatMessagingService.sendMessage({ recipientId: 'u3', text: 'hello' });
+
+      expect(result.success).toBe(false);
+      expect(result.code).toBe('UNAUTHORIZED');
     });
   });
 
   describe('setOnlineStatus', () => {
     it('sends status via WebSocket', async () => {
-      userService.getCurrentUser.mockResolvedValue({ success: true, data: { id: 'u1', email: 'test@test.com', username: 'test' } });
-      await chatMessagingService.setOnlineStatus('ONLINE');
+      const result = await chatMessagingService.setOnlineStatus('ONLINE');
 
+      expect(result.success).toBe(true);
       expect(WebSocketService.send).toHaveBeenCalledWith(
         '/app/user/setOnlineStatus',
         expect.objectContaining({ statusType: 'ONLINE' })
       );
     });
+
+    it('returns error when user not authenticated', async () => {
+      chatMessagingService.setUserService({
+        getCurrentUser: jest.fn().mockResolvedValue({ success: false, error: 'No user', code: 'UNAUTHORIZED' })
+      });
+
+      const result = await chatMessagingService.setOnlineStatus('ONLINE');
+
+      expect(result.success).toBe(false);
+      expect(result.code).toBe('UNAUTHORIZED');
+    });
   });
 
   describe('fetchOnlineUsers', () => {
-    it('sends request via WebSocket', () => {
-      chatMessagingService.fetchOnlineUsers();
+    it('sends request via WebSocket', async () => {
+      const result = await chatMessagingService.fetchOnlineUsers();
 
+      expect(result.success).toBe(true);
       expect(WebSocketService.send).toHaveBeenCalledWith('/app/user/onlineUsers', {});
     });
   });
 
   describe('deleteChatMessage', () => {
-    it('sends delete message via WebSocket', () => {
-      chatMessagingService.deleteChatMessage('m1');
+    it('sends delete message via WebSocket', async () => {
+      const result = await chatMessagingService.deleteChatMessage('m1');
 
+      expect(result.success).toBe(true);
       expect(WebSocketService.send).toHaveBeenCalledWith('/app/private/chat/delete/m1', 'm1');
     });
   });
 
   describe('setMessageSeen', () => {
-    it('sends seen status via WebSocket', () => {
-      chatMessagingService.setMessageSeen('m1');
+    it('sends seen status via WebSocket', async () => {
+      const result = await chatMessagingService.setMessageSeen('m1');
 
+      expect(result.success).toBe(true);
       expect(WebSocketService.send).toHaveBeenCalledWith('/app/private/chat/seen/m1', 'm1');
     });
   });
 
   describe('joinChat', () => {
     it('sends join chat event via WebSocket', async () => {
-      userService.getCurrentUser.mockResolvedValue({ success: true, data: { id: 'u1' } });
-      await chatMessagingService.joinChat('c1');
+      const result = await chatMessagingService.joinChat('c1');
 
+      expect(result.success).toBe(true);
       expect(WebSocketService.send).toHaveBeenCalledWith(
         '/app/private/chat/join',
         expect.objectContaining({ type: 'JOINED_CHAT', chatId: 'c1' })
       );
     });
+
+    it('returns error when user not authenticated', async () => {
+      chatMessagingService.setUserService({
+        getCurrentUser: jest.fn().mockResolvedValue({ success: false, error: 'No user', code: 'UNAUTHORIZED' })
+      });
+
+      const result = await chatMessagingService.joinChat('c1');
+
+      expect(result.success).toBe(false);
+      expect(result.code).toBe('UNAUTHORIZED');
+    });
   });
 
   describe('leaveChat', () => {
     it('sends leave chat event via WebSocket', async () => {
-      userService.getCurrentUser.mockResolvedValue({ success: true, data: { id: 'u1' } });
-      await chatMessagingService.leaveChat('c1');
+      const result = await chatMessagingService.leaveChat('c1');
 
+      expect(result.success).toBe(true);
       expect(WebSocketService.send).toHaveBeenCalledWith(
         '/app/private/chat/leave',
         expect.objectContaining({ type: 'LEFT_CHAT', chatId: 'c1' })
       );
+    });
+
+    it('returns error when user not authenticated', async () => {
+      chatMessagingService.setUserService({
+        getCurrentUser: jest.fn().mockResolvedValue({ success: false, error: 'No user', code: 'UNAUTHORIZED' })
+      });
+
+      const result = await chatMessagingService.leaveChat('c1');
+
+      expect(result.success).toBe(false);
+      expect(result.code).toBe('UNAUTHORIZED');
     });
   });
 
   describe('setupSubscriptions', () => {
     it('subscribes to chat events when connected', async () => {
       WebSocketService.isConnected = true;
-      userService.getCurrentUser.mockResolvedValue({ success: true, data: { id: 'u1' } });
 
-      await chatMessagingService.setupSubscriptions(jest.fn(), jest.fn());
+      const result = await chatMessagingService.setupSubscriptions(jest.fn(), jest.fn());
 
+      expect(result.success).toBe(true);
       expect(WebSocketService.subscribe).toHaveBeenCalledWith('/user/u1/private/chat/event', expect.any(Function));
       expect(WebSocketService.subscribe).toHaveBeenCalledWith('/user/u1/private/chat', expect.any(Function));
       expect(WebSocketService.subscribe).toHaveBeenCalledWith('/user/u1/error', expect.any(Function));
     });
 
-    it('does not subscribe when not connected', () => {
+    it('returns error when not connected', async () => {
       WebSocketService.isConnected = false;
 
-      chatMessagingService.setupSubscriptions(jest.fn(), jest.fn());
+      const result = await chatMessagingService.setupSubscriptions(jest.fn(), jest.fn());
 
-      expect(WebSocketService.subscribe).not.toHaveBeenCalled();
+      expect(result.success).toBe(false);
+      expect(result.code).toBe('SERVER_ERROR');
+    });
+
+    it('returns error when user not authenticated', async () => {
+      WebSocketService.isConnected = true;
+      chatMessagingService.setUserService({
+        getCurrentUser: jest.fn().mockResolvedValue({ success: false, error: 'No user', code: 'UNAUTHORIZED' })
+      });
+
+      const result = await chatMessagingService.setupSubscriptions(jest.fn(), jest.fn());
+
+      expect(result.success).toBe(false);
+      expect(result.code).toBe('UNAUTHORIZED');
     });
   });
 
