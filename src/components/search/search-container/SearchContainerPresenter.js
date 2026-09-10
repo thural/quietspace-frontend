@@ -12,7 +12,7 @@ export class SearchContainerPresenter extends BasePresenter {
 
   onInit() {
     try {
-      const searchMethods = this.services.createSearch();
+      const searchMethods = this.services.createSearch;
       this.setState({ searchMethods, isLoading: false, error: null });
     } catch (error) {
       this.setState({ searchMethods: null, isLoading: false, error });

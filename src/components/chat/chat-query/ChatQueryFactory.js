@@ -2,7 +2,6 @@ import { createViewPresenterFactory } from '@/core/ViewPresenterFactory';
 import { ChatQueryView } from './ChatQuery.js';
 import { ChatQueryPresenter } from './ChatQueryPresenter';
 import { ServiceRegistry } from '@/core/ServiceRegistry';
-import { createSearch } from '@/services/search/SearchService.js';
 import { TypographyFactory } from '@/components/shared/TypographyFactory.js';
 import { UserCardFactory } from '@/components/shared/user-card/UserCardFactory.js';
 import { LoaderStyledFactory } from '@/components/shared/LoaderStyledFactory.js';
@@ -13,7 +12,7 @@ const services = ServiceRegistry.getAll();
 const baseFactory = createViewPresenterFactory(
   ChatQueryView,
   ChatQueryPresenter,
-  { chatQuery: services.chatQuery, createSearch }
+  { chatQuery: services.chatQuery, createSearch: services.search }
 );
 
 export const ChatQueryFactory = (props) => baseFactory({

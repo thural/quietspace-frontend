@@ -16,8 +16,8 @@ export class ChatQueryPresenter extends BasePresenter {
   onInit(props) {
     try {
       AssertionUtils.assertIsNotNullish({ postId: props.postId });
-      const searchData = this.services.createSearch();
-      const formData = this.services.chatQuery();
+      const searchData = this.services.createSearch;
+      const formData = this.services.chatQuery;
       this.setState({ formData, searchData, isLoading: false, error: null });
     } catch (error) {
       this.setState({ isLoading: false, error });

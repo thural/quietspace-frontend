@@ -15,7 +15,7 @@ export class BatchSendFormPresenter extends BasePresenter {
   onInit(props) {
     try {
       AssertionUtils.assertIsNotNullish({ postId: props.postId });
-      const searchData = this.services.createSearch();
+      const searchData = this.services.createSearch;
       const formData = this.services.batchShareForm(props.postId);
       this.setState({ formData, searchData, isLoading: false, error: null });
     } catch (error) {
