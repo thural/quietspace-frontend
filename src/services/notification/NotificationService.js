@@ -6,8 +6,7 @@ import { WebSocketService } from "@/modules/websocket";
 import { STOMP_DESTINATIONS } from "@/constants/stompPaths";
 import { emit, EVENT, on } from "@/core/EventBus";
 import { parsePayload } from "@/services/workers/payloadParserService";
-import { getSignedUser } from "@/api/queries/useUserQueryCache";
-import { useNotificationStore } from "@/modules/store/stores.js";
+import { useNotificationStore, useAuthStore } from "@/modules/store/stores.js";
 
 export class NotificationService {
   #repo;
@@ -47,7 +46,7 @@ export class NotificationService {
 
   // Socket service methods (migrated from notificationManager)
   createSocketService() {
-    const user = getSignedUser();
+    const { data: user } = useAuthStore.getState();
     const { setClientMethods } = useNotificationStore.getState();
 
     const onSubscribe = async (message) => {

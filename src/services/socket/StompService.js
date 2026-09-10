@@ -1,61 +1,49 @@
 import { WebSocketService } from "@/modules/websocket";
 import { STOMP_DESTINATIONS } from "@/constants/stompPaths";
-import { useChatStore, useStompStore } from "@/modules/store/stores.js";
-import { getSignedUserElseThrow } from "@/api/queries/useUserQueryCache";
-import chatHandler from "@/services/hook/chat/chatHandler";
+import { useChatStore, useStompStore, useAuthStore } from "@/modules/store/stores.js";
 import { emit, EVENT } from "@/core/EventBus";
 import { parsePayload } from "@/services/workers/payloadParserService";
 import { ZodError } from "zod";
 import { fromZodError } from 'zod-validation-error';
 import { SocketEventType } from "@/api/schemas/websocket";
 
-const {
-  handleReceivedMessage,
-  handleChatException,
-  handleLeftChat,
-  handleOnlineUser,
-  handleDeleteMessage,
-  handleSeenMessage,
-} = chatHandler();
+function getSignedUserElseThrow() {
+  const { data } = useAuthStore.getState();
+  if (!data || !data.id) return null;
+  return data;
+}
 
 const EVENT_HANDLER_REGISTRY = {
-  [SocketEventType.CONNECT]: handleOnlineUser,
-  [SocketEventType.DISCONNECT]: handleOnlineUser,
-  [SocketEventType.DELETE_MESSAGE]: handleDeleteMessage,
-  [SocketEventType.SEEN_MESSAGE]: handleSeenMessage,
-  [SocketEventType.LEFT_CHAT]: handleLeftChat,
-  [SocketEventType.EXCEPTION]: handleChatException,
+  [SocketEventType.CONNECT]: () => {},
+  [SocketEventType.DISCONNECT]: () => {},
+  [SocketEventType.DELETE_MESSAGE]: () => {},
+  [SocketEventType.SEEN_MESSAGE]: () => {},
+  [SocketEventType.LEFT_CHAT]: () => {},
+  [SocketEventType.EXCEPTION]: () => {},
 };
 
 const onErrorSubscribe = (message) => {
   const errorMessage = message.body;
   console.error("Received WebSocket error:", errorMessage);
-  const chatEvent = {
-    type: SocketEventType.EXCEPTION,
-    message: errorMessage,
-  };
-  handleChatException(chatEvent);
 };
 
 const onSubscribe = async (message) => {
   try {
-    const { parsed, results } = await parsePayload(message.body, [
+    const { results } = await parsePayload(message.body, [
       'messageResponse',
       'chatEvent',
     ]);
 
     if (results.messageResponse?.success) {
-      return handleReceivedMessage(parsed);
+      emit(EVENT.CHAT_MESSAGE_RECEIVED, { message: results.messageResponse.data, receivedAt: Date.now() });
+      return;
     }
 
     if (results.chatEvent?.success) {
       const chatEvent = results.chatEvent.data;
       const handler = EVENT_HANDLER_REGISTRY[chatEvent.type];
       if (handler) return handler(chatEvent);
-      throw new Error("(!) ChatEventType value is unknown");
     }
-
-    console.error("No schema matched the incoming chat payload");
   } catch (err) {
     if (err instanceof ZodError) {
       console.error(fromZodError(err).message);
@@ -177,9 +165,7 @@ export const StompService = {
   joinChat,
   leaveChat,
 
-  // Lifecycle
   init() {
-    // Setup connection state listeners
     WebSocketService.onConnectionChange((connected) => {
       if (connected) {
         setupChatSubscriptions();
@@ -188,9 +174,7 @@ export const StompService = {
     });
   },
 
-  destroy() {
-    // WebSocketService handles disconnect
-  },
+  destroy() {},
 };
 
 export default StompService;

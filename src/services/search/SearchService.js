@@ -1,26 +1,7 @@
-import { queryUsers } from "@/services/data/useUserData.js";
-import { queryPosts } from "@/services/data/usePostData.js";
+import { userService } from "@/services/user/UserService.js";
+import { postService } from "@/services/post/PostService.js";
 import { DomainErrorCode } from "@/services/types";
-
-function createDebounce(func, wait) {
-  let timeoutId = null;
-
-  return {
-    invoke(...args) {
-      if (timeoutId !== null) clearTimeout(timeoutId);
-      timeoutId = setTimeout(() => {
-        func(...args);
-        timeoutId = null;
-      }, wait);
-    },
-    cancel() {
-      if (timeoutId !== null) {
-        clearTimeout(timeoutId);
-        timeoutId = null;
-      }
-    }
-  };
-}
+import { createDebounce } from "@/modules/utils/debounce.js";
 
 export class SearchService {
   #userDebounce;
@@ -82,10 +63,21 @@ export class SearchService {
     this.#userError = null;
 
     try {
-      const result = await queryUsers(queryText);
-      this.#userQueryList = result?.content || [];
-      this.#userIsPending = false;
-      return { success: true, data: this.#userQueryList };
+      const result = await userService.queryUsers(queryText);
+      if (result.success) {
+        this.#userQueryList = result.data?.content || [];
+        this.#userIsPending = false;
+        return { success: true, data: this.#userQueryList };
+      } else {
+        this.#userIsError = true;
+        this.#userError = new Error(result.error);
+        this.#userIsPending = false;
+        return {
+          success: false,
+          error: result.error,
+          code: result.code || DomainErrorCode.NETWORK_ERROR,
+        };
+      }
     } catch (err) {
       this.#userIsError = true;
       this.#userError = err;
@@ -104,10 +96,21 @@ export class SearchService {
     this.#postError = null;
 
     try {
-      const result = await queryPosts(queryText);
-      this.#postQueryList = result?.content || [];
-      this.#postIsPending = false;
-      return { success: true, data: this.#postQueryList };
+      const result = await postService.queryPosts(queryText);
+      if (result.success) {
+        this.#postQueryList = result.data?.content || [];
+        this.#postIsPending = false;
+        return { success: true, data: this.#postQueryList };
+      } else {
+        this.#postIsError = true;
+        this.#postError = new Error(result.error);
+        this.#postIsPending = false;
+        return {
+          success: false,
+          error: result.error,
+          code: result.code || DomainErrorCode.NETWORK_ERROR,
+        };
+      }
     } catch (err) {
       this.#postIsError = true;
       this.#postError = err;

@@ -8,6 +8,7 @@ import {
   fetchRepliedPostsByUserId,
   fetchSavedPostsByUser,
   fetchSavePost,
+  fetchPostQuery,
 } from "@/api/requests/postRequests";
 import { postRepository } from "@/services/repositories/postRepository";
 import { emit, EVENT } from "@/core/EventBus";
@@ -153,6 +154,19 @@ export class PostService {
     }
   }
 
+  async queryPosts(queryText) {
+    try {
+      const data = await fetchPostQuery(queryText);
+      return { success: true, data };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message,
+        code: DomainErrorCode.NETWORK_ERROR,
+      };
+    }
+  }
+
   destroy() {}
 }
 
@@ -169,6 +183,7 @@ export function createMockPostService(overrides = {}) {
     editPost: async () => ({ success: true, data: {} }),
     deletePost: async () => ({ success: true, data: null }),
     savePost: async () => ({ success: true, data: {} }),
+    queryPosts: async () => ({ success: true, data: { content: [] } }),
     destroy: () => {},
     ...overrides,
   };

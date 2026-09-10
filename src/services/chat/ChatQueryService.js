@@ -1,6 +1,5 @@
 import { chatRepository } from "@/services/repositories/chatRepository";
-import { getSignedUserElseThrow } from "@/api/queries/useUserQueryCache";
-import { queryUsers } from "@/services/data/useUserData";
+import { userService } from "@/services/user/UserService.js";
 import { DomainErrorCode } from "@/services/types";
 
 export class ChatQueryService {
@@ -11,7 +10,11 @@ export class ChatQueryService {
   }
 
   async createNewChat(clickedUser) {
-    const user = getSignedUserElseThrow();
+    const result = await userService.getCurrentUser();
+    if (!result.success || !result.data) {
+      return { success: false, error: "User not authenticated", code: "UNAUTHORIZED" };
+    }
+    const user = result.data;
     const chats = this.#repo.getCachedChats();
 
     if (!chats) {
@@ -59,7 +62,10 @@ export class ChatQueryService {
   async searchUsers(value, setQueryResult, setIsSubmitting) {
     if (setIsSubmitting) setIsSubmitting(true);
     try {
-      await queryUsers(value, setQueryResult);
+      const result = await userService.queryUsers(value);
+      if (result.success) {
+        setQueryResult(result.data.content);
+      }
     } finally {
       // Debounce handled by presenter
       setTimeout(() => { if (setIsSubmitting) setIsSubmitting(false); }, 1000);

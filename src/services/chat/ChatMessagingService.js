@@ -1,7 +1,7 @@
 import { chatRepository } from "@/services/repositories/chatRepository";
 import { WebSocketService } from "@/modules/websocket";
 import { STOMP_DESTINATIONS } from "@/constants/stompPaths";
-import { getSignedUserElseThrow } from "@/api/queries/useUserQueryCache";
+import { userService } from "@/services/user/UserService.js";
 import { DomainErrorCode } from "@/services/types";
 
 export class ChatMessagingService {
@@ -11,8 +11,12 @@ export class ChatMessagingService {
     this.#repo = repository;
   }
 
-  findOrCreateChat(recipientId, text, isGroupChat = false) {
-    const user = getSignedUserElseThrow();
+  async findOrCreateChat(recipientId, text, isGroupChat = false) {
+    const result = await userService.getCurrentUser();
+    if (!result.success || !result.data) {
+      return { chatId: undefined, createChatRequestBody: null };
+    }
+    const user = result.data;
     const senderId = user.id;
     const chats = this.#repo.getCachedChats();
 
@@ -20,7 +24,7 @@ export class ChatMessagingService {
       chat.members.some((member) => member.id === recipientId)
     );
 
-    if (existingChat) return existingChat.id;
+    if (existingChat) return { chatId: existingChat.id, createChatRequestBody: null };
 
     const createChatRequestBody = {
       isGroupChat,
@@ -34,20 +38,28 @@ export class ChatMessagingService {
 
   async sendMessage(params) {
     const { recipientId, text, postId, ...rest } = params;
-    const { chatId, createChatRequestBody } = this.findOrCreateChat(recipientId, text, rest.isGroupChat);
+    const { chatId, createChatRequestBody } = await this.findOrCreateChat(recipientId, text, rest.isGroupChat);
 
     if (chatId) {
-      await this.sendChatMessage({ chatId, senderId: getSignedUserElseThrow().id, recipientId, text });
+      const userResult = await userService.getCurrentUser();
+      if (!userResult.success || !userResult.data) return;
+      const senderId = userResult.data.id;
+
+      await this.sendChatMessage({ chatId, senderId, recipientId, text });
 
       if (postId) {
-        await this.sendChatMessage({ chatId, senderId: getSignedUserElseThrow().id, recipientId, text: `##MP## ${postId}` });
+        await this.sendChatMessage({ chatId, senderId, recipientId, text: `##MP## ${postId}` });
       }
     } else if (createChatRequestBody) {
       // Create chat first, then send message
+      const { chatService } = await import("@/services/chat/ChatService.js");
       const result = await chatService.createChat(createChatRequestBody);
       if (result.success) {
         const newChatId = result.data.id;
-        await this.sendChatMessage({ chatId: newChatId, senderId: getSignedUserElseThrow().id, recipientId, text });
+        const userResult = await userService.getCurrentUser();
+        if (!userResult.success || !userResult.data) return;
+        const senderId = userResult.data.id;
+        await this.sendChatMessage({ chatId: newChatId, senderId, recipientId, text });
       }
     }
   }
@@ -65,8 +77,11 @@ export class ChatMessagingService {
     }
   }
 
-  setOnlineStatus(status) {
-    const user = getSignedUserElseThrow();
+  async setOnlineStatus(status) {
+    const result = await userService.getCurrentUser();
+    if (!result.success || !result.data) return;
+
+    const user = result.data;
     const userRep = {
       email: user.email,
       firstname: "",
@@ -89,8 +104,11 @@ export class ChatMessagingService {
     WebSocketService.send(`${STOMP_DESTINATIONS.CHAT_SEEN}/${messageId}`, messageId);
   }
 
-  joinChat(chatId) {
-    const user = getSignedUserElseThrow();
+  async joinChat(chatId) {
+    const result = await userService.getCurrentUser();
+    if (!result.success || !result.data) return;
+
+    const user = result.data;
     const chatEvent = {
       type: 'JOINED_CHAT',
       chatId,
@@ -99,8 +117,11 @@ export class ChatMessagingService {
     WebSocketService.send(STOMP_DESTINATIONS.CHAT_JOIN, chatEvent);
   }
 
-  leaveChat(chatId) {
-    const user = getSignedUserElseThrow();
+  async leaveChat(chatId) {
+    const result = await userService.getCurrentUser();
+    if (!result.success || !result.data) return;
+
+    const user = result.data;
     const chatEvent = {
       type: 'LEFT_CHAT',
       chatId,
@@ -109,10 +130,11 @@ export class ChatMessagingService {
     WebSocketService.send(STOMP_DESTINATIONS.CHAT_LEAVE, chatEvent);
   }
 
-  setupSubscriptions(onSubscribe, onErrorSubscribe) {
+  async setupSubscriptions(onSubscribe, onErrorSubscribe) {
     if (!WebSocketService.isConnected) return;
-    const user = getSignedUserElseThrow();
-    if (!user) return;
+    const result = await userService.getCurrentUser();
+    if (!result.success || !result.data) return;
+    const user = result.data;
 
     WebSocketService.subscribe(STOMP_DESTINATIONS.SUB_CHAT_EVENT(user.id), onSubscribe);
     WebSocketService.subscribe(STOMP_DESTINATIONS.SUB_CHAT_MESSAGE(user.id), onSubscribe);
