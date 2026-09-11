@@ -6,14 +6,20 @@ import { WebSocketService } from "@/modules/websocket";
 import { STOMP_DESTINATIONS } from "@/constants/stompPaths";
 import { emit, EVENT, on } from "@/core/EventBus";
 import { parsePayload } from "@/services/workers/payloadParserService";
-import { useNotificationStore, useAuthStore } from "@/modules/store/stores.js";
+import { useNotificationStore } from "@/modules/store/stores.js";
 
 export class NotificationService {
   #repo;
   #seenListenerRegistered = false;
+  #getSignedUser;
 
-  constructor(repository = notificationRepository) {
+  constructor(repository = notificationRepository, getSignedUser = null) {
     this.#repo = repository;
+    this.#getSignedUser = getSignedUser;
+  }
+
+  setGetSignedUser(getSignedUser) {
+    this.#getSignedUser = getSignedUser;
   }
 
   async getNotifications(pageParam = 0) {
@@ -46,7 +52,7 @@ export class NotificationService {
 
   // Socket service methods (migrated from notificationManager)
   createSocketService() {
-    const { data: user } = useAuthStore.getState();
+    const user = this.#getSignedUser ? this.#getSignedUser() : null;
     const { setClientMethods } = useNotificationStore.getState();
 
     const onSubscribe = async (message) => {
@@ -87,6 +93,7 @@ export class NotificationService {
     }
 
     const setup = () => {
+      const user = this.#getSignedUser ? this.#getSignedUser() : null;
       if (!WebSocketService.isConnected || !user) return;
       WebSocketService.subscribe(STOMP_DESTINATIONS.SUB_NOTIFICATIONS(user.id), onSubscribe);
       WebSocketService.subscribe(STOMP_DESTINATIONS.SUB_NOTIFICATIONS_EVENT(user.id), onSubscribe);
@@ -95,18 +102,15 @@ export class NotificationService {
 
     WebSocketService.onConnectionChange(setup);
 
-    return clientMethods;
+    return { success: true, data: clientMethods };
   }
 
   // Badge service methods (migrated from notificationDisplay)
   createBadgeService() {
-    // This will be called by the navbar presenter
-    return { getBadgeData: () => this.getBadgeData() };
+    return { success: true, data: { getBadgeData: () => this.getBadgeData() } };
   }
 
   async getBadgeData() {
-    // This will need to get data from the store or cache
-    // For now, return a simple implementation
     const notifications = this.#repo.getCachedNotifications();
     const flatPages = () => !!notifications ? notifications.pages.flatMap((page) => page.content) : [];
     const content = flatPages();
@@ -116,7 +120,7 @@ export class NotificationService {
     // Chat unread would come from chat service
     const hasUnreadChat = false;
 
-    return { hasPendingNotification, hasUnreadChat };
+    return { success: true, data: { hasPendingNotification, hasUnreadChat } };
   }
 
   destroy() {}
@@ -128,9 +132,9 @@ export function createMockNotificationService(overrides = {}) {
   return {
     getNotifications: async () => ({ success: true, data: [] }),
     countPendingNotifications: async () => ({ success: true, data: 0 }),
-    createSocketService: () => ({ setNotificationSeen: () => {}, isClientConnected: false }),
-    createBadgeService: () => ({ getBadgeData: () => ({ hasPendingNotification: false, hasUnreadChat: false }) }),
-    getBadgeData: async () => ({ hasPendingNotification: false, hasUnreadChat: false }),
+    createSocketService: () => ({ success: true, data: { setNotificationSeen: () => {}, isClientConnected: false } }),
+    createBadgeService: () => ({ success: true, data: { getBadgeData: () => ({ success: true, data: { hasPendingNotification: false, hasUnreadChat: false } }) } }),
+    getBadgeData: async () => ({ success: true, data: { hasPendingNotification: false, hasUnreadChat: false } }),
     destroy: () => {},
     ...overrides,
   };

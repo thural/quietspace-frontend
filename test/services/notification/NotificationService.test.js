@@ -48,19 +48,18 @@ jest.unstable_mockModule('@/core/EventBus', () => ({
 
 jest.unstable_mockModule('@/modules/store/stores.js', () => ({
   useNotificationStore: { getState: jest.fn(() => ({ setClientMethods: jest.fn() })) },
-  useAuthStore: { getState: jest.fn(() => ({ data: { id: 'u1' } })) },
 }));
 
 const notificationRequestsMock = await import('@/api/requests/notificationRequests');
 const { notificationRepository } = await import('@/services/repositories/notificationRepository');
 const { WebSocketService, STOMP_DESTINATIONS } = await import('@/modules/websocket');
-const { emit, EVENT } = await import('@/core/EventBus');
 const { notificationService } = await import('@/services/notification/NotificationService.js');
 const { DomainErrorCode } = await import('@/services/types');
 
 describe('NotificationService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    notificationService.setGetSignedUser(() => ({ id: 'u1' }));
   });
 
   describe('getNotifications', () => {
@@ -112,14 +111,15 @@ describe('NotificationService', () => {
       let connectionCallback;
       WebSocketService.onConnectionChange.mockImplementation((cb) => { connectionCallback = cb; });
 
-      const clientMethods = notificationService.createSocketService();
+      const result = notificationService.createSocketService();
 
       connectionCallback(true);
 
+      expect(result.success).toBe(true);
+      expect(result.data).toHaveProperty('setNotificationSeen');
+      expect(result.data).toHaveProperty('isClientConnected');
       expect(WebSocketService.subscribe).toHaveBeenCalledWith('/user/u1/private/notifications', expect.any(Function));
       expect(WebSocketService.subscribe).toHaveBeenCalledWith('/user/u1/private/notifications/event', expect.any(Function));
-      expect(clientMethods).toHaveProperty('setNotificationSeen');
-      expect(clientMethods).toHaveProperty('isClientConnected');
     });
 
     it('does not subscribe when not connected', () => {
@@ -127,20 +127,22 @@ describe('NotificationService', () => {
       let connectionCallback;
       WebSocketService.onConnectionChange.mockImplementation((cb) => { connectionCallback = cb; });
 
-      notificationService.createSocketService();
+      const result = notificationService.createSocketService();
 
       connectionCallback(false);
 
+      expect(result.success).toBe(true);
       expect(WebSocketService.subscribe).not.toHaveBeenCalled();
     });
   });
 
   describe('createBadgeService', () => {
     it('returns badge data getter', () => {
-      const badgeService = notificationService.createBadgeService();
+      const result = notificationService.createBadgeService();
 
-      expect(badgeService).toHaveProperty('getBadgeData');
-      expect(typeof badgeService.getBadgeData).toBe('function');
+      expect(result.success).toBe(true);
+      expect(result.data).toHaveProperty('getBadgeData');
+      expect(typeof result.data.getBadgeData).toBe('function');
     });
   });
 
@@ -151,8 +153,9 @@ describe('NotificationService', () => {
 
       const result = await notificationService.getBadgeData();
 
-      expect(result.hasPendingNotification).toBe(true);
-      expect(result.hasUnreadChat).toBe(false);
+      expect(result.success).toBe(true);
+      expect(result.data.hasPendingNotification).toBe(true);
+      expect(result.data.hasUnreadChat).toBe(false);
     });
   });
 
