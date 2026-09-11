@@ -8,21 +8,17 @@ jest.unstable_mockModule('@/services/repositories/chatRepository', () => ({
   },
 }));
 
-jest.unstable_mockModule('@/services/user/UserService', () => ({
-  userService: {
-    queryUsers: jest.fn(),
-    getCurrentUser: jest.fn(),
-  },
-}));
-
 const { chatRepository } = await import('@/services/repositories/chatRepository');
-const { userService } = await import('@/services/user/UserService');
 const { chatQueryService } = await import('@/services/chat/ChatQueryService.js');
 const { DomainErrorCode } = await import('@/services/types');
 
 describe('ChatQueryService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    chatQueryService.setUserService({
+      getCurrentUser: jest.fn().mockResolvedValue({ success: true, data: { id: 'u1', username: 'test' } }),
+      queryUsers: jest.fn().mockResolvedValue({ success: true, data: { content: ['u2'] } })
+    });
   });
 
   describe('createNewChat', () => {
@@ -30,7 +26,9 @@ describe('ChatQueryService', () => {
       const clickedUser = { id: 'u2' };
       const mockChats = [{ members: [{ id: 'u2' }] }];
       chatRepository.getCachedChats.mockReturnValue(mockChats);
-      userService.getCurrentUser.mockResolvedValue({ success: true, data: { id: 'u1', username: 'test' } });
+      chatQueryService.setUserService({
+        getCurrentUser: jest.fn().mockResolvedValue({ success: true, data: { id: 'u1', username: 'test' } })
+      });
 
       const result = await chatQueryService.createNewChat(clickedUser);
 
@@ -41,7 +39,9 @@ describe('ChatQueryService', () => {
     it('creates new chat and inserts to cache if not exists', async () => {
       const clickedUser = { id: 'u3', username: 'bob' };
       chatRepository.getCachedChats.mockReturnValue([]);
-      userService.getCurrentUser.mockResolvedValue({ success: true, data: { id: 'u1', username: 'test' } });
+      chatQueryService.setUserService({
+        getCurrentUser: jest.fn().mockResolvedValue({ success: true, data: { id: 'u1', username: 'test' } })
+      });
 
       const result = await chatQueryService.createNewChat(clickedUser);
 
@@ -55,35 +55,52 @@ describe('ChatQueryService', () => {
 
     it('returns error if chats not loaded', async () => {
       chatRepository.getCachedChats.mockReturnValue(undefined);
-      userService.getCurrentUser.mockResolvedValue({ success: true, data: { id: 'u1', username: 'test' } });
+      chatQueryService.setUserService({
+        getCurrentUser: jest.fn().mockResolvedValue({ success: true, data: { id: 'u1', username: 'test' } })
+      });
 
       const result = await chatQueryService.createNewChat({ id: 'u2' });
 
       expect(result.success).toBe(false);
       expect(result.error).toBe('Chats have not loaded');
-      expect(result.code).toBe('SERVER_ERROR');
+      expect(result.code).toBe(DomainErrorCode.SERVER_ERROR);
     });
 
     it('returns error if user not authenticated', async () => {
-      userService.getCurrentUser.mockResolvedValue({ success: false });
+      chatQueryService.setUserService({
+        getCurrentUser: jest.fn().mockResolvedValue({ success: false })
+      });
 
       const result = await chatQueryService.createNewChat({ id: 'u2' });
 
       expect(result.success).toBe(false);
       expect(result.error).toBe('User not authenticated');
-      expect(result.code).toBe('UNAUTHORIZED');
+      expect(result.code).toBe(DomainErrorCode.UNAUTHORIZED);
     });
   });
 
   describe('searchUsers', () => {
-    it('calls queryUsers with debounce', async () => {
-      userService.queryUsers.mockResolvedValue({ success: true, data: { content: ['u2'] } });
-      const setQueryResult = jest.fn();
+    it('returns normalized result on success', async () => {
+      chatQueryService.setUserService({
+        queryUsers: jest.fn().mockResolvedValue({ success: true, data: { content: ['u2'] } })
+      });
 
-      await chatQueryService.searchUsers('test', setQueryResult, null);
+      const result = await chatQueryService.searchUsers('test');
 
-      expect(userService.queryUsers).toHaveBeenCalledWith('test');
-      expect(setQueryResult).toHaveBeenCalledWith(['u2']);
+      expect(result.success).toBe(true);
+      expect(result.data).toEqual(['u2']);
+    });
+
+    it('returns normalized error on failure', async () => {
+      chatQueryService.setUserService({
+        queryUsers: jest.fn().mockResolvedValue({ success: false, error: 'Network error', code: 'NETWORK_ERROR' })
+      });
+
+      const result = await chatQueryService.searchUsers('test');
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe('Network error');
+      expect(result.code).toBe('NETWORK_ERROR');
     });
   });
 

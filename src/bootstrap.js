@@ -148,6 +148,7 @@ export function initializeServices() {
   // Inject cross-service dependencies (L2-L2 injection)
   chatMessagingService.setUserService(userService);
   chatMessagingService.setChatService(chatService);
+  chatQueryService.setUserService(userService);
 }
 
 /**

@@ -1,18 +1,23 @@
 import { chatRepository } from "@/services/repositories/chatRepository";
-import { userService } from "@/services/user/UserService.js";
 import { DomainErrorCode } from "@/services/types";
 
 export class ChatQueryService {
   #repo;
+  #userService;
 
-  constructor(repository = chatRepository) {
+  constructor(repository = chatRepository, userService = null) {
     this.#repo = repository;
+    this.#userService = userService;
+  }
+
+  setUserService(userService) {
+    this.#userService = userService;
   }
 
   async createNewChat(clickedUser) {
-    const result = await userService.getCurrentUser();
+    const result = await this.#userService.getCurrentUser();
     if (!result.success || !result.data) {
-      return { success: false, error: "User not authenticated", code: "UNAUTHORIZED" };
+      return { success: false, error: "User not authenticated", code: DomainErrorCode.UNAUTHORIZED };
     }
     const user = result.data;
     const chats = this.#repo.getCachedChats();
@@ -59,17 +64,12 @@ export class ChatQueryService {
     return { success: true, data: { newChat, newMessage } };
   }
 
-  async searchUsers(value, setQueryResult, setIsSubmitting) {
-    if (setIsSubmitting) setIsSubmitting(true);
-    try {
-      const result = await userService.queryUsers(value);
-      if (result.success) {
-        setQueryResult(result.data.content);
-      }
-    } finally {
-      // Debounce handled by presenter
-      setTimeout(() => { if (setIsSubmitting) setIsSubmitting(false); }, 1000);
+  async searchUsers(value) {
+    const result = await this.#userService.queryUsers(value);
+    if (!result.success) {
+      return { success: false, error: result.error, code: result.code || DomainErrorCode.NETWORK_ERROR };
     }
+    return { success: true, data: result.data?.content || [] };
   }
 
   destroy() {}
@@ -80,7 +80,7 @@ export const chatQueryService = new ChatQueryService();
 export function createMockChatQueryService(overrides = {}) {
   return {
     createNewChat: async () => ({ success: true, data: {} }),
-    searchUsers: async () => {},
+    searchUsers: async () => ({ success: true, data: [] }),
     destroy: () => {},
     ...overrides,
   };
