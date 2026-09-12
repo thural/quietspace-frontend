@@ -27,11 +27,13 @@ export default [
     settings: {
       'boundaries/elements': [
         { type: 'L0_Core', pattern: 'src/core/**', capture: ['path'] },
-        { type: 'L1_State', pattern: 'src/modules/store/stores.js', capture: ['path'] },
-        { type: 'L2_Services', pattern: 'src/services/**', capture: ['path'] },
-        { type: 'L3_MVP', pattern: 'src/components/**', capture: ['path'] },
+        { type: 'L1_State', pattern: 'src/domains/*/stores/**', capture: ['path'] },
+        { type: 'L2_Services', pattern: 'src/domains/*/services/**', capture: ['path'] },
+        { type: 'L3_MVP', pattern: 'src/domains/*/components/**', capture: ['path'] },
         { type: 'L4_Platform', pattern: 'public/**', capture: ['path'] },
         { type: 'L5_App', pattern: 'src/bootstrap.js', capture: ['path'] },
+        { type: 'Modules_Tier2', pattern: 'src/modules/**', capture: ['path'] },
+        { type: 'Modules_Tier1', pattern: 'src/modules/utils/**', capture: ['path'] },
       ],
     },
     rules: {
@@ -46,13 +48,16 @@ export default [
             { from: { element: { type: 'L0_Core' } }, disallow: [{ element: { types: ['L1_State', 'L2_Services', 'L3_MVP', 'L4_Platform', 'L5_App'] } }] },
             { from: { element: { type: 'L2_Services' } }, disallow: [{ element: { types: ['L3_MVP', 'L4_Platform', 'L5_App'] } }] },
             { from: { element: { type: 'L3_MVP' } }, disallow: [{ element: { types: ['L4_Platform', 'L5_App'] } }] },
+            // Cross-domain isolation
+            { from: { element: { type: 'L2_Services' } }, disallow: [{ element: { type: 'L2_Services' }, pathNot: 'same-domain' }] },
+            { from: { element: { type: 'L3_MVP' } }, disallow: [{ element: { type: 'L3_MVP' }, pathNot: 'same-domain' }] },
           ],
         },
       ],
     },
   },
   {
-    files: ['src/components/**/*.js', 'src/pages/**/*.js'],
+    files: ['src/domains/*/components/**/*.js', 'src/pages/**/*.js'],
     rules: {
       // Module tier encapsulation: L3 Components must not import Tier 2 infrastructure
       'no-restricted-imports': [
@@ -69,7 +74,7 @@ export default [
               message: 'L3 Components must consume Tier 2 infrastructure modules exclusively via injected L2 Services (DI).',
             },
             {
-              group: ['**/services/**'],
+              group: ['**/domains/*/services/**'],
               message: 'Presenters must consume operations via this.services.* (DI), never direct static imports.',
               allowTypeImports: false,
             },
@@ -79,7 +84,7 @@ export default [
     },
   },
   {
-    files: ['**/*Presenter.js', 'src/services/**/*.js'],
+    files: ['**/*Presenter.js', 'src/domains/*/services/**/*.js'],
     rules: {
       // DOM isolation for Presenters (L3b) and Services (L2)
       'no-restricted-globals': [
@@ -97,20 +102,20 @@ export default [
           selector: 'CallExpression[callee.name="getElementById"]',
           message: 'Direct getElementById forbidden in Presenters/Services',
         },
-{
-        selector: 'MemberExpression[object.name="document"][property.name="body"]',
-        message: 'document.body access forbidden in Presenters/Services',
-      },
-      {
-        selector: 'ImportExpression',
-        message: 'Dynamic imports (await import) are forbidden. L3 must use Factories, and L2 must use the bootstrap registry.',
-      },
-    ],
+        {
+          selector: 'MemberExpression[object.name="document"][property.name="body"]',
+          message: 'document.body access forbidden in Presenters/Services',
+        },
+        {
+          selector: 'ImportExpression',
+          message: 'Dynamic imports (await import) are forbidden. L3 must use Factories, and L2 must use the bootstrap registry.',
+        },
+      ],
     },
   },
   {
-    files: ['src/services/**/*.js'],
-    ignores: ['src/services/repositories/**/*.js'],
+    files: ['src/domains/*/services/**/*.js'],
+    ignores: ['src/domains/*/services/repositories/**/*.js'],
     rules: {
       'no-restricted-imports': [
         'error',
