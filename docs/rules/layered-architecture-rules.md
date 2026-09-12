@@ -149,9 +149,39 @@ L1 provides: Stores (Zustand), selectors (`getSignedUser`, `getSignedUserElseThr
 ## Repository Pattern (Pattern B) — Enforced
 
 - **Repositories** (`src/domains/<domain>/repository/`) exclusively encapsulate Tier 2 Cache/Persistence (`cache`, `persistence`). They own cache key definitions and infinite-page transformations.
-- **Domain Services** (`src/services/<domain>/`) exclusively encapsulate Tier 2 Transport (`network`, `websocket`). They delegate persistence to injected Repositories.
+- **Domain Services** (`src/domains/<domain>/services/`) exclusively encapsulate Tier 2 Transport (`network`, `websocket`). They delegate persistence to injected Repositories.
 - **Direct `invalidateQueries` / `getQueryData` / `setQueryData` calls in Domain Services are forbidden** — must delegate via Repository.
 - Shared cache key builders (e.g., `postCacheKeys`) exported from `PostRepository` for cross-repo invalidation.
+
+---
+
+## Domain Facade Pattern (`domains/{domain}/index.js`) — Enforced
+
+Each vertical slice exposes a formal barrel file (`src/domains/auth/index.js`) as its **public API**. Outer layers (including `bootstrap.js`, `pages/`, other domains) must import from the facade, never deep internal paths.
+
+- **Must Do:** `import { authService } from '@/domains/auth'` or `@auth-domain` — facade re-exports `authService`, `AuthService` class, and `registerAuthServices(registry)`.
+- **Forbidden:** `import { authService } from '@/domains/auth/services/AuthService.js'` outside the domain. Internal `services/` layout may change without affecting consumers.
+
+## Pluggable Adapter Registration (`register<Domain>Services`)
+
+Domain facades export a `registerAuthServices(registry)` helper that registers all domain services at once.
+
+- **Must Do:** `export function registerAuthServices(registry){ registry.register('auth', authService); registry.register('loginForm', loginFormService); }` — one call per domain.
+- **Forbidden:** Manually `new AuthService()` for every service in `bootstrap.js`. `bootstrap.js` must be a declarative **assembly board**: `registerAuthServices(ServiceRegistry)`, `registerChatServices`, `registerFeedServices`, etc.
+
+## Co-Located Domain State (`domains/{domain}/stores/`)
+
+L1 state is no longer a monolithic `src/modules/store/stores.js` — each domain owns an isolated slice co-located with its services/components.
+
+- **Must Do:** `src/domains/auth/stores/useAuthStore.js`, `src/domains/chat/stores/chatStore.js` — each domain's `stores/` holds only its `useXStore` definitions, using `src/core` primitives (`createStore`, `signal`).
+- **Forbidden:** Centralizing all domain schemas in a single `stores.js` or importing `useAuthStore` from `src/domains/chat/stores/…` — cross-domain state reads must use selectors or `EventBus`, never direct cross-domain store imports.
+
+## Back-Referenced Cross-Domain Regex Guardrail
+
+`.dependency-cruiser.js` uses regex back-references to automatically forbid cross-domain static imports without maintaining a manual matrix.
+
+- **Must Do:** `forbidden: [{ name:'no-cross-domain-imports', from:{path:'^src/domains/([^/]+)/'}, to:{path:'^src/domains/([^/]+)/', pathNot:'^src/domains/$1/'} }]` — `$1` is the captured domain of the `from` file.
+- **Forbidden:** Any file under `src/domains/auth/` that statically `import … from '@/domains/chat/…'` or `from '@/domains/feed/…'` — fails the graph check. `src/core` and `src/modules` are globally excluded, so they remain portable.
 
 ---
 

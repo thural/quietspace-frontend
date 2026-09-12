@@ -242,6 +242,34 @@ Example: `PostCardPresenter` → `this.services.post.postComment()` → `Comment
 
 ---
 
+## Rule 12: Domain Facade Pattern (`domains/{domain}/index.js`)
+
+Each vertical slice exposes a formal barrel file (`src/domains/auth/index.js`) as its **public API**. Outer layers (including `bootstrap.js`) must import from the facade, never deep internal paths.
+
+* **Must Do:** `import { authService } from '@/domains/auth'` or `@auth-domain` — facade re-exports `authService`, `AuthService` class, and `registerAuthServices(registry)`.
+* **Forbidden:** `import { authService } from '@/domains/auth/services/AuthService.js'` outside the domain. Internal `services/` layout may change without affecting consumers.
+
+## Rule 13: Pluggable Adapter Registration (`register<Domain>Services`)
+
+Domain facades export a `registerAuthServices(registry)` helper that registers all domain services at once.
+
+* **Must Do:** `export function registerAuthServices(registry){ registry.register('auth', authService); registry.register('loginForm', loginFormService); }` — one call per domain.
+* **Forbidden:** Manually `new AuthService()` for every service in `bootstrap.js`. `bootstrap.js` must be a declarative **assembly board**: `registerAuthServices(ServiceRegistry)`, `registerChatServices`, `registerFeedServices`, etc.
+
+## Rule 14: Co-Located Domain State (`domains/{domain}/stores/`)
+
+L1 state is no longer a monolithic `src/modules/store/stores.js` — each domain owns an isolated slice co-located with its services/components.
+
+* **Must Do:** `src/domains/auth/stores/useAuthStore.js`, `src/domains/chat/stores/chatStore.js` — each domain's `stores/` holds only its `useXStore` definitions, using `src/core` primitives (`createStore`, `signal`).
+* **Forbidden:** Centralizing all domain schemas in a single `stores.js` or importing `useAuthStore` from `src/domains/chat/stores/…` — cross-domain state reads must use selectors or `EventBus`, never direct cross-domain store imports.
+
+## Rule 15: Back-Referenced Cross-Domain Regex Guardrail
+
+`.dependency-cruiser.js` uses regex back-references to automatically forbid cross-domain static imports without maintaining a manual matrix.
+
+* **Must Do:** `forbidden: [{ name:'no-cross-domain-imports', from:{path:'^src/domains/([^/]+)/'}, to:{path:'^src/domains/([^/]+)/', pathNot:'^src/domains/$1/'} }]` — `$1` is the captured domain of the `from` file.
+* **Forbidden:** Any file under `src/domains/auth/` that statically `import … from '@/domains/chat/…'` or `from '@/domains/feed/…'` — fails the graph check. `src/core` and `src/modules` are globally excluded, so they remain portable.
+
 ## Rule 10: Testing & Mocking Specification
 
 Every `L2` service must provide a standardized mock contract so Presenters and Factories can be unit-tested without complex module stubbing.

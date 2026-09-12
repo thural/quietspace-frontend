@@ -332,6 +332,43 @@ export function createMockFeedService(overrides = {}) {
 
 ---
 
+## 14. Domain Facade Pattern (`domains/{domain}/index.js`)
+
+Each vertical slice exposes a formal barrel file acting as its **public API**. Outer layers (including `bootstrap.js`) must import from the facade, never deep internal paths.
+
+*Concept:* `src/domains/auth/index.js` re-exports `authService`, `loginFormService`, `AuthService` class, and `registerAuthServices(registry)`.
+*Rule:* `import { authService } from '@/domains/auth/services/AuthService.js'` is **forbidden** outside the domain; use `import { authService } from '@/domains/auth'` or `@auth-domain` alias. The facade is the only stable contract; internal `services/` layout may change without affecting consumers. `bootstrap.js` must use facades.
+
+## 15. Pluggable Adapter Registration (`register<Domain>Services`)
+
+Domain facades export a `registerAuthServices(registry)` helper that registers all domain services at once.
+
+*Concept:* `export function registerAuthServices(registry){ registry.register('auth', authService); registry.register('loginForm', loginFormService); }`
+*Rule:* `bootstrap.js` stops manually `new AuthService()` for every service and instead calls `registerAuthServices(ServiceRegistry)`, `registerChatServices`, `registerFeedServices`, etc., turning `bootstrap.js` into a declarative **assembly board**. Domain registration is the only place that knows its internal service list.
+
+## 16. Cross-Repository Shared Key Builders
+
+Repositories export explicit key-builder functions for cross-entity invalidation, avoiding string duplication and raw cache access.
+
+*Concept:* `src/domains/feed/repository/postRepository.js` exports `export const postCacheKeys = { byUser:(userId)=>["posts",userId], feed:["posts"], byId:(postId)=>["posts",postId] }`
+*Rule:* A repository needing to invalidate another entity's cache (e.g., `ReactionRepository` invalidating a post) **must** call `postCacheKeys.byUser(userId)` from `PostRepository`, never hardcode `["posts", userId]` or call `invalidateQueries` with raw literals. `ReactionRepository` therefore `import { postCacheKeys } from "@feed-domain/repository/postRepository.js"` (same domain, allowed) instead of duplicating keys.
+
+## 17. Co-Located Domain State (`domains/{domain}/stores/`)
+
+L1 state is no longer a monolithic `src/modules/store/stores.js` — each domain owns an isolated slice co-located with its services/components.
+
+*Concept:* `src/domains/auth/stores/useAuthStore.js`, `src/domains/chat/stores/chatStore.js`, `src/domains/feed/stores/feedStore.js` — each domain's `stores/` holds only its `useXStore` definitions.
+*Rule:* Domain stores must maintain **Tier 1 purity** (only `createStore`, `signal`, `computed` primitives, no domain schemas leaked into `src/modules/store` primitives) and expose a facade (`useAuthStore`) for `L2`/`L3` inside the same domain. Cross-domain state reads use selectors or `EventBus`, never direct `import { useAuthStore } from '@/domains/chat/stores/…'` — that would be a cross-domain violation.
+
+## 18. Back-Referenced Cross-Domain Regex Guardrail
+
+`.dependency-cruiser.js` uses regex back-references to automatically forbid cross-domain static imports without maintaining a manual matrix.
+
+*Concept:* `forbidden: [{ name:'no-cross-domain-imports', from:{path:'^src/domains/([^/]+)/'}, to:{path:'^src/domains/([^/]+)/', pathNot:'^src/domains/$1/'} }]`
+*Rule:* Any file under `src/domains/auth/` that statically `import … from '@/domains/chat/…'` or `from '@/domains/feed/…'` fails the graph check — `$1` is the captured domain of the `from` file, so `pathNot: '^src/domains/$1/'` allows only same-domain imports. `src/core` and `src/modules` are globally excluded, so they remain portable. This is the concrete wall that makes the `Ag-nostic Core = src/core + src/modules` liftable to a new app.
+
+---
+
 ## Enforcement Checklist
 
 Before committing any service file, verify:

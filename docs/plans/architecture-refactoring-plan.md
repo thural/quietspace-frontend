@@ -123,24 +123,6 @@ src/
 │   │   └── index.js
 │   └── index.js                    # Optional: root domain registry
 │
-├── modules/                        # Tier 2: Pure Infrastructure (no domain logic)
-│   ├── network/                    # NetworkService (HTTP client)
-│   ├── websocket/                  # WebSocketService (raw STOMP primitives)
-│   ├── cache/                      # CacheService
-│   ├── store/                      # StoreService (primitives only)
-│   ├── validation/                 # ValidationService
-│   ├── error/                      # ErrorService
-│   ├── auth/                       # AuthService (token utils only)
-│   ├── logging/                    # LoggerService
-│   ├── connectivity/               # ConnectivityService
-│   ├── persistence/                # PersistenceService
-│   ├── config/                     # ConfigService
-│   ├── pwa/                        # OfflineService
-│   ├── router/                     # RouterService (primitive)
-│   ├── notification/               # NotificationService (primitives)
-│   ├── stomp/                      # STOMP client utils
-│   └── ...
-│
 ├── core/                           # L0: Agnostic Engine (reusable framework)
 │   ├── BaseView.js
 │   ├── BasePresenter.js

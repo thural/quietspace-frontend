@@ -22,6 +22,11 @@ The following 11 patterns are documented in `docs/patterns/` and enforced across
 | 9 | **Component Composition** | `docs/patterns/component-composition.md` | Parent-Child factory injection, `mountChildren`, `renderItem` |
 | 10 | **State Derivation & Reconciliation** | `docs/patterns/state-derivation-reconciliation.md` | L1 store-driven state, `OfflineQueue`, deterministic conflict resolution |
 | 11 | **Resilience & Performance** | `docs/patterns/resilience-performance.md` | Three-tier error boundaries, `IntersectionObserver` virtualization, Web Workers |
+| 12 | **Domain Facade** | `docs/architecture/service-layer-architecture.md#14` | `domains/{domain}/index.js` barrel, public API |
+| 13 | **Pluggable Adapter Registration** | `docs/architecture/service-layer-architecture.md#15` | `register<Domain>Services(registry)` assembly board |
+| 14 | **Cross-Repository Shared Key Builders** | `docs/architecture/service-layer-architecture.md#16` | `postCacheKeys.byUser()` cross-repo invalidation |
+| 15 | **Co-Located Domain State** | `docs/architecture/layered-architecture.md#co-located` | `domains/{domain}/stores/` isolated L1 |
+| 16 | **Back-Referenced Cross-Domain Guardrail** | `.dependency-cruiser.js:31` | `no-cross-domain-imports` with `$1` |
 
 ---
 
@@ -241,11 +246,12 @@ Forbidden: importing Views, Presenters, Factories, Router pages; direct DOM work
 
 ## L2 — Services
 
-Files: `src/services/socket/StompService.js` (singleton),
-`src/services/socket/OfflineQueue.js`, `src/services/socket/useSocket.js`,
-`src/services/hook/*/*Service.js` (e.g. `feed/feedService.js`,
-`feed/postService.js`, `feed/reactionService.js`, `chat/chatService.js`),
-`src/services/pwaService.js`, `src/services/errorService.js`.
+Files: `src/domains/chat/services/StompService.js` (singleton),
+`src/domains/chat/services/OfflineQueue.js` (if present),
+`src/domains/<domain>/services/*Service.js` (e.g. `feed/FeedService.js`,
+`feed/PostService.js`, `feed/ReactionService.js`, `chat/ChatService.js`, `auth/AuthService.js`),
+`src/domains/<domain>/repository/*Repository.js` (Pattern B),
+`src/workers/payloadParserService.js`, `src/modules/error/*`.
 
 Responsibilities:
 
@@ -287,7 +293,41 @@ Factories. Views never import Services directly.
 
 ---
 
-## L3 — MVP Components (`src/components/{domain}/{component-name}/`)
+## Vertical Domain Slices (DDD Bounded Contexts) — Hybrid Clean Architecture
+
+The codebase blends strict horizontal layering (L0–L5) with **Domain-Driven Design** vertical slices (`src/domains/*`) to make `src/core` + `src/modules` portable.
+
+```
+src/
+├── core/          # L0 agnostic engine (reusable) — BaseView, ServiceRegistry, EventBus
+├── modules/       # Tier 2 pure infra — network, websocket, cache, store
+├── domains/       # Vertical slices — auth, chat, feed, notification, profile, search, shared, navigation
+│   ├── auth/services + components + stores + index.js (facade)
+│   ├── chat/services + repository + components + stores
+│   └── feed/services + repository + components + stores
+├── pages/         # L5
+└── bootstrap.js   # L5 assembly board
+```
+
+## Domain Facade Pattern (`domains/{domain}/index.js`)
+
+Each slice exposes a barrel `src/domains/auth/index.js` as its **public API** (`registerAuthServices`, `authService`, `useAuthStore`). Outer layers must `import from '@/domains/auth'` (`@auth-domain`), never `from '@/domains/auth/services/AuthService.js'`.
+
+## Pluggable Adapter Registration
+
+`bootstrap.js` is an assembly board: `registerAuthServices(ServiceRegistry)`, `registerChatServices`, `registerFeedServices` … — one call per domain, not manual `new AuthService()` per service. Domain facades own their internal service list.
+
+## Co-Located Domain State (`domains/{domain}/stores/`)
+
+L1 is co-located, not monolithic: `src/domains/auth/stores/useAuthStore.js` owns `auth` state, `src/domains/chat/stores/*` owns chat. Stores use `src/core` primitives (`createStore`) and remain Tier 1 pure. Cross-domain reads via selectors/`EventBus`, never `import {useAuthStore} from '@/domains/chat/stores/…'`.
+
+## Back-Referenced Cross-Domain Regex Guardrail
+
+`.dependency-cruiser.js:31` `no-cross-domain-imports` uses `from:'^src/domains/([^/]+)/' → to:'^src/domains/([^/]+)/', pathNot:'^src/domains/$1/'` — `$1` is the `from` domain. `src/domains/auth` cannot import `src/domains/chat`. `src/core`/`src/modules` excluded, so they stay portable.
+
+---
+
+## L3 — MVP Components (`src/domains/<domain>/components/{component-name}/`)
 
 Split into three sub-roles governed by the **Component Composition & Factory Method** pattern (**`docs/patterns/component-composition.md`**).
 
