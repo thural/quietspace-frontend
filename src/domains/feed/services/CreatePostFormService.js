@@ -1,4 +1,5 @@
-import { postService } from "@/services/post/PostService";
+import { fetchCreatePost } from "@/api/requests/postRequests";
+import { postService } from "@/domains/feed/services/PostService.js";
 import { ValidationService } from "@/modules/validation";
 import { DomainErrorCode } from "@/services/types";
 
@@ -28,9 +29,6 @@ export class CreatePostFormService {
         const formData = new FormData();
         formData.append('post', new Blob([JSON.stringify(postData)], { type: 'application/json' }));
         formData.append('photoData', photoFile);
-        // Note: fetchCreatePost handles FormData, but we need to call it directly
-        // For now, delegate to postService which will need to handle FormData
-        const { fetchCreatePost } = await import("@/api/requests/postRequests");
         data = await fetchCreatePost(formData);
       } else {
         const result = await this.#postService.createPost(postData);
