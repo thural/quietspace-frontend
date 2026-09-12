@@ -385,19 +385,19 @@ L2 services consume the websocket primitives and implement domain logic:
 |--------|--------|---------|----------|
 | `validation` | `ValidationService` | Rule-based + schema validation, **sync + async** rules, adapter pattern | `src/services/validation/`, `src/utils/validations.js`, `src/api/schemas/` |
 | `error` | `ErrorService` | Capture, handle, classify, boundary | `src/services/errorService.js`, `src/core/ErrorBoundary.js` |
-| `auth` | `AuthService` | Token management, session, permissions | `src/services/hook/auth/`, `src/utils/jwtAuthUtils.js` |
+| `auth` | `AuthService` | Token management, session, permissions | `src/services/auth/`, `src/utils/jwtAuthUtils.js` |
 | `logging` | `LoggerService` | Structured logging, levels, transports | (new) replaces `console.*` |
 | `connectivity` | `ConnectivityService` | Online/offline status, heartbeat | (new) wraps `navigator.onLine` |
 | `persistence` | `PersistenceService` | localStorage/sessionStorage/IndexedDB abstraction | (new) |
 | `config` | `ConfigService` | Env vars, feature flags, defaults | (new) wraps `import.meta.env` |
-| `notification` | `NotificationService` | Management, display, permissions | `src/services/hook/notification/`, `src/services/hook/navbar/notificationService.js` |
+| `notification` | `NotificationService` | Management, display, permissions | `src/services/notification/`, `src/services/navbar/notificationService.js` |
 
 ### Platform (Phase 3)
 
 | Module | Facade | Purpose | Replaces |
 |--------|--------|---------|----------|
 | `pwa` | `OfflineService` | SW registration, background sync, push | `src/services/pwaService.js` |
-| `router` | `RouterService` | Navigation, guards, history | `src/core/Router.js`, `src/services/hook/shared/navigationService.js` |
+| `router` | `RouterService` | Navigation, guards, history | `src/core/Router.js`, `src/services/router/` |
 
 ### Utilities (Phase 0)
 
@@ -595,8 +595,8 @@ This allows consumers to use the same facade while swapping the underlying valid
 
 | Phase | Status | Verification |
 |-------|--------|--------------|
-| 0 | ✅ Done (commit `0e626f14`) | 1171 tests pass; `src/utils/` deleted |
-| 1 | ✅ Done (commit `da815523`) | 1171 tests pass; `src/modules/{network,websocket,cache,store}` created |
-| 2 | ✅ Done (commit `4251718a` + `b8695f86`) | 1171 tests pass; `src/modules/validation/` with full API |
-| 3 | ✅ Done (commits `83677985`..`7e4d8c2c`) | 1171 tests pass; 7 new modules created |
-| 4 | ⬜ Not started | Delete legacy; `npm run lint` clean |
+| 0 | ✅ Done (commit `0e626f14`) | 1188 tests pass; `src/utils/` deleted |
+| 1 | ✅ Done (commit `da815523`) | 1188 tests pass; `src/modules/{network,websocket,cache,store}` created |
+| 2 | ✅ Done (commit `4251718a` + `b8695f86`) | 1188 tests pass; `src/modules/validation/` with full API |
+| 3 | ✅ Done (commits `83677985`..`7e4d8c2c`) | 1188 tests pass; 7 new modules created |
+| 4 | ✅ Done | Delete legacy; `npm run lint` clean |

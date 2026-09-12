@@ -63,7 +63,7 @@ Modules are categorized into three distinct tiers governing which layers may imp
 | **Tier 3** | **Cross-Cutting Facades** | `router`, `validation`, `notification`, `logging` | L2 Services, **L3 Components** | **Context-Dependent** (UI flow = L3; Domain rules = L2) |
 
 Testing / lint (`test/`, `npm run lint`, `NODE_OPTIONS=--experimental-vm-modules jest`).
-Baseline: 139 suites / 1171 tests green; keep green after each phase.
+Baseline: 111 suites / 1188 tests green; keep green after each phase.
 
 ## L0 — Core Foundations (`src/core/`)
 
@@ -223,7 +223,7 @@ Forbidden: Module facades importing from L1-L5. They are the foundation for uppe
 
 ## L1 — Global State / Data Access
 
-Files: `src/services/store/zustand.js`, `src/services/data/use*Data.js`,
+Files: `src/modules/store/stores.js`, `src/modules/store/selectors.js`,
 `src/api/*`, `src/constants/*`.
 
 Responsibilities:
@@ -231,6 +231,7 @@ Responsibilities:
 - Own shared client state (auth, chat, feed snapshots) and fetch/transform helpers.
 - No DOM access, no View imports, no STOMP lifecycle.
 - Expose subscribe/get/mutate APIs consumed by L2 and L3-Presenter only.
+- Provide selectors (`getSignedUser`, `getSignedUserElseThrow`) for signed-in user access.
 
 Depends on: L0 only (`createStore`, `queryCache`, `Signal`).
 
@@ -277,13 +278,14 @@ Factories. Views never import Services directly.
 
 > **Authoritative Specification:** See `docs/architecture/service-layer-architecture.md` for the full L2 service contract, taxonomy, and DI pipeline.
 
-### Offline Sync Conflict Resolution (L2)
+### Repository Pattern (Pattern B) — Enforced
 
-Governed by the **State Derivation & Reconciliation** pattern (**`docs/patterns/state-derivation-reconciliation.md`**):
+- **Repositories** (`src/services/repositories/`) exclusively encapsulate Tier 2 Cache/Persistence (`cache`, `persistence`). They own cache key definitions and infinite-page transformations.
+- **Domain Services** (`src/services/<domain>/`) exclusively encapsulate Tier 2 Transport (`network`, `websocket`). They delegate persistence to injected Repositories.
+- **Direct `invalidateQueries` / `getQueryData` / `setQueryData` calls in Domain Services are forbidden** — must delegate via Repository.
+- Shared cache key builders (e.g., `postCacheKeys`) exported from `PostRepository` for cross-repo invalidation.
 
-- **Deterministic merging strategy:** Establish a formal conflict resolution strategy within the L2 `OfflineQueue`. If a user mutates a post offline, but a real-time STOMP event updates the exact same post upon reconnection, the system needs a strict rule (e.g., `serverTimestamp > clientTimestamp`) before flushing the queue.
-- **Conflict precedence rules:** `CONFLICT_STRATEGY` enum: `SERVER_TIMESTAMP`, `CLIENT_OVERRIDE`, `LAST_WRITE`. `OfflineQueue.flush()` sorts by timestamp and resolves conflicts deterministically.
-- **Idempotent mutation markers:** Each enqueued mutation carries `mutationId` (unique) and `idempotentKey` (`type:key`) for deduplication within `dedupWindowMs`. `OfflineQueue.deduplicate()` keeps only the most recent mutation per key.
+---
 
 ## L3 — MVP Components (`src/components/{domain}/{component-name}/`)
 
@@ -424,3 +426,5 @@ L4 <-> L2 (platform API boundary only)
 - Error boundaries isolate failures -> **Resilience & Performance** — `docs/patterns/resilience-performance.md`.
 - Functionality preserved + tests green -> L5 destroy-chain + cross-cutting suite.
 - Module facades provide single stable API -> **Module Facade & Adapter** — `docs/patterns/module-facade-adapter.md`.
+- Cache keys and infinite-page transforms isolated in Repositories; services delegate via Repository (**Pattern B** — `docs/architecture/service-layer-architecture.md`).
+- No direct `invalidateQueries` / `getQueryData` / `setQueryData` in Domain Services — must delegate via Repository.

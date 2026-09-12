@@ -125,10 +125,11 @@ Views are **dumb render engines** that:
 - ✅ `template()` — returns HTML string
 - ✅ `render()` — creates DOM elements (calls `this.mountChildren()` and `this.bindEvents()` via BaseView)
 - ✅ `mountChildren()` — creates and mounts child views
-- ✅ `bindEvents()` — captures raw events, forwards via delegation or props callbacks
+- ✅ `bindEvents()` — captures raw events, forwards via delegation or `props.onXxx?.()` callbacks
 - ✅ Update methods: `updatePosts()`, `updateLoading()`, `updateError()`, `updateLikeCount()`, `showEditForm()`, `hideEditForm()`, etc.
 - ✅ `setProps()` — for incremental prop updates via `patchProps()`
 - ✅ `setError()`, `setData()`, `setLoaded()`, etc. — state setters
+- ✅ **Composition via render() overrides**: Fully overriding `render()` without calling `super.render()` is approved ONLY when the View utilizes `mountChildren` and `bindEvents` for composition. Substitutability holds via the identical `mount`/`destroy` contract.
 
 ### Presenter Responsibilities (L3b)
 
@@ -177,6 +178,8 @@ Extracting a 4th "UI Logic" file is an anti-pattern because:
 1. **Hollow Presenter Anti-Pattern:** If a separate `UiLogic.js` handles UI states and formatting, the Presenter is left doing nothing except forwarding calls between `UiLogic` and L2 Services.
 2. **Unnecessary Indirection:** A simple user action requires jumping through four files (`View` → `UiLogic` → `Presenter` → `Service` → `Store`).
 3. **File Explosion:** Every UI component would require four files (`WidgetView.js`, `WidgetPresenter.js`, `WidgetFactory.js`, `WidgetUiLogic.js`), drastically increasing cognitive overhead.
+
+**Naming Convention Note:** React-style `use*` file prefixes (e.g., `useAuth.js`) are strictly forbidden in this Vanilla JS architecture. Store facade exports (e.g., `useAuthStore`) are the sole exception.
 
 #### What to Do When a Presenter Gets Too Large
 
@@ -254,6 +257,7 @@ Factories are **thin wrappers** that:
 - ✅ Call `presenter.onInit(props)`
 - ✅ Return `{ mount(container), destroy() }` with proper ordering:
   - `presenter.destroy(); view.destroy()`
+- ✅ **Inject bound methods for cross-boundary callbacks**: When passing service methods to Presenters as callables, Factories must explicitly bind them (e.g., `fetchUserQuery: search.fetchUserQuery.bind(search)`). Never pass unbound instances to be invoked as functions — this crashes when the service attempts to access private fields (`this.#repo`).
 - ✅ **No business logic**, no DOM building, no service implementation
 - ✅ **No View class imports** — factories are framework glue only
 
@@ -262,11 +266,13 @@ Factories are **thin wrappers** that:
 - ❌ DOM building
 - ❌ Service implementation
 - ❌ View class importing other Views
+- ❌ Fetching `*Repository` instances from the `ServiceRegistry` to pass to Presenters. Factories should only inject the top-level Domain Services into the Presenter.
 
 **Required in Factories:**
 - ✅ `createViewPresenterFactory(ViewClass, PresenterClass, services)`
 - ✅ Proper mount/destroy ordering
 - ✅ Service injection before `onInit()` call
+- ✅ Inject bound methods for all service methods passed to Presenters
 
 
 ## Component Dependency Diagram
@@ -368,4 +374,71 @@ L0 Core Foundations       (BaseView, BasePresenter,
 
 - **Module Tier Compliance**: Views/Presenters/Factories must follow the 3-Tier Module Categorization Model — Tier 1 utilities may be imported directly; Tier 2 and Tier 3 modules must be accessed through appropriate layer boundaries (L2 DI for Tier 2, conditional facade usage for Tier 3 in UI contexts only).
 ```
+---
+
+## Enforcement Checklist
+
+Before committing any component file, verify:
+
+### MVP Triad Structure
+- [ ] Component has exactly 3 files: `XxxView.js`, `XxxPresenter.js`, `createXxxFactory.js` (`Rule 1`)
+- [ ] No 4th "UI Logic" file exists (`Rule 6`)
+- [ ] No `use*` prefix file names (store facade exports like `useAuthStore` are the sole exception) (`Rule 1`)
+
+### File Size Limits
+- [ ] Factory ≤ 100 lines (`Rule 1`)
+- [ ] View ≤ 300 lines (`Rule 1`)
+- [ ] Presenter ≤ 300 lines (`Rule 1`)
+
+### View (L3a)
+- [ ] No service imports, store imports, fetch calls, EventBus business subscriptions (`Rule 3`)
+- [ ] No `document.querySelector` — uses `this.$()` only (`Rule 3`)
+- [ ] Only DOM rendering, event delegation, and update methods (`Rule 3`)
+- [ ] Fully overriding `render()` without `super.render()` is approved ONLY when View uses `mountChildren`/`bindEvents` composition (`Rule 3`)
+
+### Presenter (L3b)
+- [ ] No DOM access, no View/Factory imports, no direct service imports (`Rule 4`)
+- [ ] UI state (`loading`, `isEditing`, `error`) lives in `this.state` (`Rule 4`, `Rule 8`)
+- [ ] Uses `this.services.*` for all service calls (`Rule 4`)
+- [ ] Implements `constructor`, `injectServices`, `onInit`, `onStateChange`, `setState`, `autoDispose`, `destroy` (`Rule 4`)
+- [ ] No raw network I/O, payload normalization, domain validation, realtime handling, offline queuing, retry logic (`Rule 7`)
+- [ ] **No direct consumption or DI injection of L2 Repositories** (`Rule 4`)
+
+### Factory (L3c)
+- [ ] No business logic, DOM building, service implementation (`Rule 5`)
+- [ ] Pulls services from `ServiceRegistry.getAll()` or receives as arg (`Rule 5`)
+- [ ] Calls `injectServices()` before `onInit()` (`Rule 5`)
+- [ ] Returns `{ mount, destroy }` with `presenter.destroy(); view.destroy()` ordering (`Rule 5`)
+- [ ] **No fetching `*Repository` instances from the `ServiceRegistry`** (`Rule 5`)
+- [ ] **Injects bound methods for all service methods passed to Presenters** (`Rule 5`)
+
+### Module Tier Compliance
+- [ ] Views only import Tier 1 utils directly (`Rule 2`)
+- [ ] Presenters only import Tier 1 utils + conditional Tier 3 facades for UI checks (`Rule 2`)
+- [ ] Factories only import Tier 1 utils + conditional Tier 3 facades for wiring (`Rule 2`)
+
+### State & Communication
+- [ ] Unidirectional flow: mutations → L1 Stores (`Rule 8`)
+- [ ] EventBus only for transient app-wide signals (`Rule 8`)
+- [ ] No direct sibling component imports — EventBus or props only (`Rule 9`)
+- [ ] UI state not extracted to separate file (`Rule 6`, `Rule 8`)
+
+### L2/L3 Boundary
+- [ ] Services contain no UI state, navigation, DOM, component imports, or view updates (`Rule 7`)
+- [ ] Presenters contain no raw I/O, payload normalization, domain validation, realtime protocols, offline queuing, retry logic (`Rule 7`)
+- [ ] **Presenters must NOT consume Repositories → Services (L2) consume Repositories → Repositories consume Tier 2 Cache** (`Rule 10`)
+
+### LSP Contracts
+- [ ] Presenters extending base classes implement `super.destroy()` in `destroy()` and `super.setState()` in `setState()`
+
+---
+
+## Related Documentation
+
+- [`docs/architecture/component-architecture.md`](./../architecture/component-architecture.md) — Canonical specification with full MVP triad, lifecycle, and anti-pattern guidance.
+- [`docs/architecture/service-layer-architecture.md`](./../architecture/service-layer-architecture.md) — L2 Service contract that Presenters consume via DI.
+- [`docs/architecture/layered-architecture.md`](./../architecture/layered-architecture.md) — Layer reference (`L0`–`L5`) and dependency direction rules.
+- [`docs/rules/layered-architecture-rules.md`](./layered-architecture-rules.md) — Enforceable rules for all architecture layers.
+- [`docs/rules/service-layer-architecture-rules.md`](./service-layer-architecture-rules.md) — Enforceable rules for L2 Services.
+- [`docs/rules/component-architecture-rules.md`](./component-architecture-rules.md) — Enforceable rules for L3 MVP components.
 
