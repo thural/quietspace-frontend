@@ -7,12 +7,12 @@ import { UserDetailsFactory } from '@/components/shared/UserDetailsFactory.js';
 import { FollowToggleFactory } from '@/components/shared/follow-toggle/FollowToggleFactory.js';
 import { ErrorComponentFactory } from '@/components/shared/errors/ErrorComponentFactory.js';
 
-const { store } = ServiceRegistry.getAll();
+const { router, store } = ServiceRegistry.getAll();
 
 const baseFactory = createViewPresenterFactory(
   UserQueryItemView,
   UserQueryItemPresenter,
-  { getSignedUser: store.getSignedUser.bind(store) }
+  { getSignedUser: store.getSignedUser.bind(store), navigatePath: router.navigatePath?.bind(router) }
 );
 
 export const UserQueryItemFactory = (props) => baseFactory({

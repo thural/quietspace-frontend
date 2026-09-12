@@ -1,6 +1,5 @@
 import { BasePresenter } from '@/core/BasePresenter';
 import { StringUtils } from '@/modules/utils';
-import { navigatePath } from '@/modules/router/index.js';
 
 export class ChatCardPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -48,7 +47,7 @@ export class ChatCardPresenter extends BasePresenter {
   }
 
   onOpenChat(chatId) {
-    navigatePath(`/chat/${chatId}`);
+    this.services.navigatePath?.(`/chat/${chatId}`);
   }
 }
 

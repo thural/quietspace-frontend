@@ -1,6 +1,5 @@
 import { BasePresenter } from '@/core/BasePresenter';
 import { emit, EVENT, createScopedEmitter } from '@/core/EventBus';
-import { navigatePath } from '@/modules/router/index.js';
 
 export class NavMenuPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -33,7 +32,7 @@ export class NavMenuPresenter extends BasePresenter {
   }
 
   onNavigate(path) {
-    navigatePath(path);
+    this.services.navigatePath?.(path);
   }
 
   getThemeToggle() {

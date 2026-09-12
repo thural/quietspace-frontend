@@ -1,11 +1,16 @@
 import { createViewPresenterFactory } from '@/core/ViewPresenterFactory';
 import { NavMenuView } from './NavMenu.js';
 import { NavMenuPresenter } from './NavMenuPresenter';
-import { useThemeStore } from '@/modules/store/stores.js';
+import { ServiceRegistry } from '@/core/ServiceRegistry';
+
+const { router, store } = ServiceRegistry.getAll();
 
 export const NavMenuFactory = createViewPresenterFactory(
   NavMenuView,
   NavMenuPresenter,
-  { themeStore: useThemeStore }
+  { 
+    themeStore: store, 
+    navigatePath: router.navigatePath?.bind(router) 
+  }
 );
 export default NavMenuFactory;

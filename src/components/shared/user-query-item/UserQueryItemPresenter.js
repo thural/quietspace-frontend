@@ -1,5 +1,4 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { navigatePath } from '@/modules/router/index.js';
 
 export class UserQueryItemPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -34,10 +33,10 @@ export class UserQueryItemPresenter extends BasePresenter {
     if (!data || !this.options.props?.handleItemClick) return;
 
     if (data.id === signedUser?.id) {
-      navigatePath('/profile');
+      this.services.navigatePath?.('/profile');
     } else {
       this.options.props.handleItemClick(event);
-      navigatePath(`/profile/${data.id}`);
+      this.services.navigatePath?.(`/profile/${data.id}`);
     }
   }
 }
