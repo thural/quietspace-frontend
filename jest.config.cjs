@@ -30,10 +30,21 @@ module.exports = {
     '^@/domains/(.*)/stores/(.*)$': '<rootDir>/src/domains/$1/stores/$2',
     '^@/domains/(.*)$': '<rootDir>/src/domains/$1',
     
+    // Component paths (old structure -> new domain structure)
+    '^@/components/auth/(.*)$': '<rootDir>/src/domains/auth/components/$1',
+    '^@/components/chat/(.*)$': '<rootDir>/src/domains/chat/components/$1',
+    '^@/components/feed/(.*)$': '<rootDir>/src/domains/feed/components/$1',
+    '^@/components/notification/(.*)$': '<rootDir>/src/domains/notification/components/$1',
+    '^@/components/profile/(.*)$': '<rootDir>/src/domains/profile/components/$1',
+    '^@/components/search/(.*)$': '<rootDir>/src/domains/search/components/$1',
+    '^@/components/navbar/(.*)$': '<rootDir>/src/domains/navigation/components/$1',
+    '^@components/(.*)$': '<rootDir>/src/components/$1',
+    '^@shared/(.*)$': '<rootDir>/src/domains/shared/components/$1',
+    
     // Legacy paths
     '^@/(.*)$': '<rootDir>/src/$1',
     '^@components/(.*)$': '<rootDir>/src/components/$1',
-    '^@shared/(.*)$': '<rootDir>/src/components/shared/$1',
+    '^@shared/(.*)$': '<rootDir>/src/domains/shared/components/$1',
     '^@utils/(.*)$': '<rootDir>/src/utils/$1',
     '^@hooks/(.*)$': '<rootDir>/src/services/hook/$1',
     '\\.css$': 'identity-obj-proxy',
