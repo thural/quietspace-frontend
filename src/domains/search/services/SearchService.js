@@ -1,4 +1,4 @@
-import { DomainErrorCode } from "@/services/types";
+import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 import { createDebounce } from "@/modules/utils/index.js";
 
 export class SearchService {

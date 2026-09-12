@@ -10,7 +10,7 @@ jest.unstable_mockModule('@/services/repositories/chatRepository', () => ({
 
 const { chatRepository } = await import('@/services/repositories/chatRepository');
 const { chatQueryService } = await import('@/services/chat/ChatQueryService.js');
-const { DomainErrorCode } = await import('@/services/types');
+const { DomainErrorCode } = await import('@error-module/domainErrorCode.js');
 
 describe('ChatQueryService', () => {
   beforeEach(() => {

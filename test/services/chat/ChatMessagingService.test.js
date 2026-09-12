@@ -63,7 +63,7 @@ jest.unstable_mockModule('@/api/schemas/websocket', () => ({
 const { chatRepository } = await import('@/services/repositories/chatRepository');
 const { WebSocketService, STOMP_DESTINATIONS } = await import('@/modules/websocket');
 const { chatMessagingService } = await import('@/services/chat/ChatMessagingService.js');
-const { DomainErrorCode } = await import('@/services/types');
+const { DomainErrorCode } = await import('@error-module/domainErrorCode.js');
 
 describe('ChatMessagingService', () => {
   beforeEach(() => {

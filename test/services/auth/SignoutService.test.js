@@ -14,7 +14,7 @@ jest.unstable_mockModule('@/modules/cache', () => ({
 const { authService } = await import('@/services/auth/AuthService');
 const { clearQueryCache } = await import('@/modules/cache');
 const { signoutService } = await import('@/services/auth/SignoutService.js');
-const { DomainErrorCode } = await import('@/services/types');
+const { DomainErrorCode } = await import('@error-module/domainErrorCode.js');
 
 describe('SignoutService', () => {
   beforeEach(() => {

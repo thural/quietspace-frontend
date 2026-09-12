@@ -1,5 +1,5 @@
 import { chatMessagingService } from "@/services/chat/ChatMessagingService.js";
-import { DomainErrorCode } from "@/services/types";
+import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 
 export class MessageService {
   #chatMessagingService;

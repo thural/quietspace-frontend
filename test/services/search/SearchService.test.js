@@ -22,7 +22,7 @@ jest.unstable_mockModule('@/modules/utils/debounce', () => ({
 const { userService } = await import('@/services/user/UserService');
 const { postService } = await import('@/services/post/PostService');
 const { searchService } = await import('@/services/search/SearchService.js');
-const { DomainErrorCode } = await import('@/services/types');
+const { DomainErrorCode } = await import('@error-module/domainErrorCode.js');
 
 describe('SearchService', () => {
   beforeEach(() => {

@@ -1,4 +1,14 @@
 /**
+ * @typedef {Object} DomainErrorCode
+ * @property {string} NETWORK_ERROR - Network failure
+ * @property {string} VALIDATION_FAILED - Validation failure
+ * @property {string} UNAUTHORIZED - Unauthorized access
+ * @property {string} TIMEOUT - Request timeout
+ * @property {string} OFFLINE - Offline
+ * @property {string} SERVER_ERROR - Server error
+ */
+
+/**
  * @typedef {Object} ErrorService
  * @property {function(Object=): Function} createPresenterErrorBoundary - Wrap Presenter onInit with error handling
  * @property {function(Function, Object=): Function} withServiceBoundary - Wrap service call with try/catch
@@ -14,5 +24,6 @@
  * @property {function(Error): string} classifyError - Classify error into category
  * @property {function(Error): string} getUserMessage - Get user-friendly error message
  * @property {function(Error): string} getSeverity - Get error severity level
+ * @property {Object} DomainErrorCode - Shared domain error codes enum
  * @property {function(): ErrorService} createMock - Create mock instance
  */

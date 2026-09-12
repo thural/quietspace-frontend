@@ -1,6 +1,6 @@
 import { postService } from "@/services/post/PostService";
 import { ValidationService } from "@/modules/validation";
-import { DomainErrorCode } from "@/services/types";
+import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 
 export class EditPostFormService {
   #postService;

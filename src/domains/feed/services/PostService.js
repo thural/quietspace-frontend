@@ -12,7 +12,7 @@ import {
 } from "@/api/requests/postRequests";
 import { postRepository } from "@/services/repositories/postRepository";
 import { emit, EVENT } from "@/core/EventBus";
-import { DomainErrorCode } from "@/services/types";
+import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 import { buildPageParams } from "@/modules/fetch";
 
 export class PostService {

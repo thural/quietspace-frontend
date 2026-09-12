@@ -1,6 +1,6 @@
 import { fetchReaction } from "@/api/requests/postRequests";
 import { reactionRepository } from "@/services/repositories/reactionRepository";
-import { DomainErrorCode } from "@/services/types";
+import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 
 export class ReactionService {
   #repo;

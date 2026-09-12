@@ -15,7 +15,7 @@ jest.unstable_mockModule('@/modules/validation', () => ({
 const { authService } = await import('@/services/auth/AuthService');
 const { ValidationService } = await import('@/modules/validation');
 const { signupFormService } = await import('@/services/auth/SignupFormService.js');
-const { DomainErrorCode } = await import('@/services/types');
+const { DomainErrorCode } = await import('@error-module/domainErrorCode.js');
 
 describe('SignupFormService', () => {
   beforeEach(() => {

@@ -6,7 +6,7 @@ import {
 } from "@/api/requests/commentRequests";
 import { commentRepository } from "@/services/repositories/commentRepository";
 import { emit, EVENT } from "@/core/EventBus";
-import { DomainErrorCode } from "@/services/types";
+import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 
 export class CommentService {
   #repo;

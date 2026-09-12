@@ -1,6 +1,6 @@
 import { chatMessagingService } from "@/services/chat/ChatMessagingService.js";
 import { emit, EVENT } from "@/core/EventBus";
-import { DomainErrorCode } from "@/services/types";
+import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 
 export class BatchShareFormService {
   #chatMessagingService;

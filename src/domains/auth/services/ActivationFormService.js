@@ -1,7 +1,7 @@
 import { authService } from "@/services/auth/AuthService";
 import { fetchResendCode } from "@/api/requests/authRequests";
 import { ValidationService } from "@/modules/validation";
-import { DomainErrorCode } from "@/services/types";
+import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 
 export class ActivationFormService {
   #authService;

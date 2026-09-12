@@ -1,7 +1,7 @@
 import { chatRepository } from "@/services/repositories/chatRepository";
 import { WebSocketService } from "@/modules/websocket";
 import { STOMP_DESTINATIONS } from "@/constants/stompPaths";
-import { DomainErrorCode } from "@/services/types";
+import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 
 export class ChatMessagingService {
   #repo;

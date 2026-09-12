@@ -27,7 +27,7 @@ const chatRequestsMock = await import('@/api/requests/chatRequests');
 const messageRequestsMock = await import('@/api/requests/messageRequests');
 const { chatRepository } = await import('@/services/repositories/chatRepository');
 const { chatService } = await import('@/services/chat/ChatService.js');
-const { DomainErrorCode } = await import('@/services/types');
+const { DomainErrorCode } = await import('@error-module/domainErrorCode.js');
 
 describe('ChatService', () => {
   beforeEach(() => {

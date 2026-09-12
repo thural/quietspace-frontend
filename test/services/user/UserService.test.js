@@ -41,7 +41,7 @@ const userRequestsMock = await import('@/api/requests/userRequests');
 const { userRepository } = await import('@/services/repositories/userRepository');
 const { emit, EVENT } = await import('@/core/EventBus');
 const { userService } = await import('@/services/user/UserService.js');
-const { DomainErrorCode } = await import('@/services/types');
+const { DomainErrorCode } = await import('@error-module/domainErrorCode.js');
 
 describe('UserService', () => {
   beforeEach(() => {

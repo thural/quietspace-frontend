@@ -1,6 +1,6 @@
 import { fetchPosts } from "@/api/requests/postRequests";
 import { postRepository } from "@/services/repositories/postRepository";
-import { DomainErrorCode } from "@/services/types";
+import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 
 export class FeedService {
   #repo;

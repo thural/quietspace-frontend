@@ -15,7 +15,7 @@ jest.unstable_mockModule('@/services/repositories/reactionRepository', () => ({
 const postRequestsMock = await import('@/api/requests/postRequests');
 const { reactionRepository } = await import('@/services/repositories/reactionRepository');
 const { reactionService } = await import('@/services/reaction/ReactionService.js');
-const { DomainErrorCode } = await import('@/services/types');
+const { DomainErrorCode } = await import('@error-module/domainErrorCode.js');
 
 describe('ReactionService', () => {
   beforeEach(() => {

@@ -1,6 +1,6 @@
 import { repostService } from "@/services/repost/RepostService";
 import { ValidationService } from "@/modules/validation";
-import { DomainErrorCode } from "@/services/types";
+import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 
 export class CreateRepostFormService {
   #repostService;

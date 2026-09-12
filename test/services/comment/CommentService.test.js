@@ -30,7 +30,7 @@ const commentRequestsMock = await import('@/api/requests/commentRequests');
 const { commentRepository } = await import('@/services/repositories/commentRepository');
 const { emit, EVENT } = await import('@/core/EventBus');
 const { commentService } = await import('@/services/comment/CommentService.js');
-const { DomainErrorCode } = await import('@/services/types');
+const { DomainErrorCode } = await import('@error-module/domainErrorCode.js');
 
 describe('CommentService', () => {
   beforeEach(() => {

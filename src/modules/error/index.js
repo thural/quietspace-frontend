@@ -14,6 +14,7 @@ import {
 } from './handlers.js';
 import { classifyError, getUserMessage, getSeverity } from './classifiers.js';
 import { createMockErrorService } from './mock.js';
+import { DomainErrorCode } from './domainErrorCode.js';
 
 /**
  * ErrorService facade.
@@ -36,8 +37,11 @@ export const ErrorService = {
   classifyError,
   getUserMessage,
   getSeverity,
+  DomainErrorCode,
   createMock: createMockErrorService,
 };
+
+export { DomainErrorCode };
 
 export default ErrorService;
 

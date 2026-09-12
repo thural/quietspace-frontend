@@ -13,7 +13,7 @@ jest.unstable_mockModule('@/services/repositories/postRepository', () => ({
 const postRequestsMock = await import('@/api/requests/postRequests');
 const { postRepository } = await import('@/services/repositories/postRepository');
 const { feedService } = await import('@/services/feed/FeedService.js');
-const { DomainErrorCode } = await import('@/services/types');
+const { DomainErrorCode } = await import('@error-module/domainErrorCode.js');
 
 describe('FeedService', () => {
   beforeEach(() => {

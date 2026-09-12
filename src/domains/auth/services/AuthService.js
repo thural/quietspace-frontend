@@ -1,7 +1,7 @@
 import { fetchLogin, fetchSignup, fetchActivation, fetchLogout, fetchAccessToken } from "@/api/requests/authRequests";
 import { extractRefreshToken, validateRefreshToken, getRefreshToken, setRefreshToken, clearAuthTokens } from "@/modules/auth";
 import { emit, EVENT } from "@/core/EventBus";
-import { DomainErrorCode } from "@/services/types";
+import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 import { toResult } from "@/modules/result";
 
 export class AuthService {

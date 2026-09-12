@@ -54,7 +54,7 @@ const notificationRequestsMock = await import('@/api/requests/notificationReques
 const { notificationRepository } = await import('@/services/repositories/notificationRepository');
 const { WebSocketService, STOMP_DESTINATIONS } = await import('@/modules/websocket');
 const { notificationService } = await import('@/services/notification/NotificationService.js');
-const { DomainErrorCode } = await import('@/services/types');
+const { DomainErrorCode } = await import('@error-module/domainErrorCode.js');
 
 describe('NotificationService', () => {
   beforeEach(() => {

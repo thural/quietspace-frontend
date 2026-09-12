@@ -43,7 +43,7 @@ const postRequestsMock = await import('@/api/requests/postRequests');
 const { postRepository } = await import('@/services/repositories/postRepository');
 const { emit, EVENT } = await import('@/core/EventBus');
 const { postService } = await import('@/services/post/PostService.js');
-const { DomainErrorCode } = await import('@/services/types');
+const { DomainErrorCode } = await import('@error-module/domainErrorCode.js');
 
 describe('PostService', () => {
   beforeEach(() => {

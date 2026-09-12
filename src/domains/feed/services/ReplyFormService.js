@@ -1,6 +1,6 @@
 import { commentService } from "@/services/comment/CommentService";
 import { ValidationService } from "@/modules/validation";
-import { DomainErrorCode } from "@/services/types";
+import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 
 export class ReplyFormService {
   #commentService;

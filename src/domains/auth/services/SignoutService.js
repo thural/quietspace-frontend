@@ -1,6 +1,6 @@
 import { authService } from "@/services/auth/AuthService";
 import { clearQueryCache } from "@/modules/cache";
-import { DomainErrorCode } from "@/services/types";
+import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 
 export class SignoutService {
   #authService;

@@ -20,7 +20,7 @@ const { authService } = await import('@/services/auth/AuthService');
 const { fetchResendCode } = await import('@/api/requests/authRequests');
 const { ValidationService } = await import('@/modules/validation');
 const { activationFormService } = await import('@/services/auth/ActivationFormService.js');
-const { DomainErrorCode } = await import('@/services/types');
+const { DomainErrorCode } = await import('@error-module/domainErrorCode.js');
 
 describe('ActivationFormService', () => {
   beforeEach(() => {

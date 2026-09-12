@@ -1,7 +1,7 @@
 import { fetchCreatePost } from "@/api/requests/postRequests";
 import { postService } from "@/domains/feed/services/PostService.js";
 import { ValidationService } from "@/modules/validation";
-import { DomainErrorCode } from "@/services/types";
+import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 
 export class CreatePostFormService {
   #postService;

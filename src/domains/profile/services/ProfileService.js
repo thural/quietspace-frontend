@@ -1,7 +1,7 @@
 import { fetchSaveSettings, fetchUploadPhoto } from "@/api/requests/userRequests";
 import { userRepository } from "@/services/repositories/userRepository";
 import { emit, EVENT } from "@/core/EventBus";
-import { DomainErrorCode } from "@/services/types";
+import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 
 export class ProfileService {
   async saveProfileSettings(settingsForm) {

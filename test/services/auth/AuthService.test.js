@@ -33,7 +33,7 @@ const { extractRefreshToken, validateRefreshToken, getRefreshToken, setRefreshTo
 const { toResult } = await import('@/modules/result');
 const { emit, EVENT } = await import('@/core/EventBus');
 const { authService } = await import('@/services/auth/AuthService.js');
-const { DomainErrorCode } = await import('@/services/types');
+const { DomainErrorCode } = await import('@error-module/domainErrorCode.js');
 
 describe('AuthService', () => {
   beforeEach(() => {
