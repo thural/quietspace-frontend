@@ -1,46 +1,25 @@
-import { ServiceRegistry } from './core/ServiceRegistry.js';
-import { registerNotificationService, registerNotificationProviders } from './modules/notification/index.js';
-import { LoggerService, registerLoggerService } from './modules/logging/index.js';
-import { registerConnectivityService } from './modules/connectivity/index.js';
-import { registerPersistenceService } from './modules/persistence/index.js';
-import { registerConfigService } from './modules/config/index.js';
+import { ServiceRegistry } from '/core/ServiceRegistry.js';
+import { registerNotificationService, registerNotificationProviders } from '@/modules/notification/index.js';
+import { LoggerService, registerLoggerService } from '@/modules/logging/index.js';
+import { registerConnectivityService } from '@/modules/connectivity/index.js';
+import { registerPersistenceService } from '@/modules/persistence/index.js';
+import { registerConfigService } from '@/modules/config/index.js';
 import { NetworkService, registerNetworkService } from '@/modules/network';
 import { WebSocketService, registerWebSocketService } from '@/modules/websocket';
 import { CacheService, registerCacheService } from '@/modules/cache';
 import { StoreService, registerStoreService } from '@/modules/store';
 import { ValidationService, registerValidationService } from '@/modules/validation';
-import { OfflineService, registerPWAService } from './modules/pwa/index.js';
-import { RouterService, registerRouterService } from './modules/router/index.js';
-import { ErrorService, registerErrorService } from './modules/error/index.js';
-import { feedService } from './services/feed/FeedService.js';
-import { postService } from './services/post/PostService.js';
-import { reactionService } from './services/reaction/ReactionService.js';
-import { chatService } from './services/chat/ChatService.js';
-import { chatMessagingService } from './services/chat/ChatMessagingService.js';
-import { chatQueryService } from './services/chat/ChatQueryService.js';
-import { commentFormService } from './services/feed/CommentFormService.js';
-import { replyFormService } from './services/feed/ReplyFormService.js';
-import { createPostFormService } from './services/feed/CreatePostFormService.js';
-import { editPostFormService } from './services/feed/EditPostFormService.js';
-import { createCommentFormService } from './services/feed/CreateCommentFormService.js';
-import { editCommentFormService } from './services/feed/EditCommentFormService.js';
-import { createRepostFormService } from './services/feed/CreateRepostFormService.js';
-import { pollService } from './services/poll/PollService.js';
-import { repostService } from './services/repost/RepostService.js';
+import { OfflineService, registerPWAService } from '@/modules/pwa/index.js';
+import { RouterService, registerRouterService } from '@/modules/router/index.js';
+import { ErrorService, registerErrorService } from '@/modules/error/index.js';
 import { useAuthStore, useThemeStore, viewStore } from '@/modules/store/stores.js';
-import { commentService } from './services/comment/CommentService.js';
-import { initStompService, getStompService } from './services/socket/StompService.js';
-import { authService } from './services/auth/AuthService.js';
-import { loginFormService } from './services/auth/LoginFormService.js';
-import { signupFormService } from './services/auth/SignupFormService.js';
-import { activationFormService } from './services/auth/ActivationFormService.js';
-import { signoutService } from './services/auth/SignoutService.js';
-import { userService } from './services/user/UserService.js';
-import { profileService } from './services/profile/ProfileService.js';
-import { searchService } from './services/search/SearchService.js';
-import { notificationService } from './services/notification/NotificationService.js';
-import { batchShareFormService } from './services/chat/BatchShareFormService.js';
-import { messageService } from './services/chat/MessageService.js';
+import { initStompService, getStompService } from '@/domains/chat/services/StompService.js';
+import { registerAuthServices } from '@/domains/auth/index.js';
+import { registerChatServices } from '@/domains/chat/index.js';
+import { registerFeedServices } from '@/domains/feed/index.js';
+import { registerNotificationServices } from '@/domains/notification/index.js';
+import { registerSearchServices } from '@/domains/search/index.js';
+import { registerProfileServices } from '@/domains/profile/index.js';
 
 let stompServiceInitialized = false;
 
@@ -92,7 +71,7 @@ export function registerService(service) {
  * Initialize all application services (WebSocket, data pre-fetching, token refresh).
  * No DOM operations — pure data/infrastructure setup.
  */
-export function initializeServices() {
+export async function initializeServices() {
   SERVICE_REGISTRY.forEach(({ name, init }) => {
     try {
       init?.();
@@ -115,49 +94,34 @@ export function initializeServices() {
   registerPersistenceService(ServiceRegistry);
   registerConfigService(ServiceRegistry);
   registerNotificationService(ServiceRegistry);
-  // Domain services (L2)
-  ServiceRegistry.register('feed', feedService);
-  ServiceRegistry.register('post', postService);
-  ServiceRegistry.register('reaction', reactionService);
-  ServiceRegistry.register('chat', chatService);
-  ServiceRegistry.register('chatMessaging', chatMessagingService);
-  ServiceRegistry.register('chatQuery', chatQueryService);
-  ServiceRegistry.register('comments', commentService);
-  ServiceRegistry.register('poll', pollService);
-  ServiceRegistry.register('repost', repostService);
-  ServiceRegistry.register('createPostForm', createPostFormService);
-  ServiceRegistry.register('editPostForm', editPostFormService);
-  ServiceRegistry.register('createCommentForm', createCommentFormService);
-  ServiceRegistry.register('editCommentForm', editCommentFormService);
-  ServiceRegistry.register('createRepostForm', createRepostFormService);
-  ServiceRegistry.register('replyForm', replyFormService);
-  ServiceRegistry.register('commentForm', commentFormService);
-  ServiceRegistry.register('stomp', getStompService());
-  ServiceRegistry.register('auth', authService);
-  ServiceRegistry.register('loginForm', loginFormService);
-  ServiceRegistry.register('signupForm', signupFormService);
-  ServiceRegistry.register('activationForm', activationFormService);
-  ServiceRegistry.register('signout', signoutService);
-  ServiceRegistry.register('user', userService);
-  ServiceRegistry.register('profile', profileService);
-  ServiceRegistry.register('search', searchService);
-  ServiceRegistry.register('notification', notificationService);
-  ServiceRegistry.register('batchShareForm', batchShareFormService);
-  ServiceRegistry.register('message', messageService);
+  
+  // Register domain services (L2) via domain facades
+  await registerAuthServices(ServiceRegistry);
+  await registerChatServices(ServiceRegistry);
+  await registerFeedServices(ServiceRegistry);
+  await registerNotificationServices(ServiceRegistry);
+  await registerSearchServices(ServiceRegistry);
+  await registerProfileServices(ServiceRegistry);
 
   // Inject cross-service dependencies (L2-L2 injection)
-  chatMessagingService.setUserService(userService);
-  chatMessagingService.setChatService(chatService);
+  const { chatMessaging } = ServiceRegistry.getAll();
+  const { userService } = await import('@/domains/auth/services/AuthService.js');
+  const { chatService } = await import('@/domains/chat/services/ChatService.js');
+  const { chatQueryService } = await import('@/domains/chat/services/ChatQueryService.js');
+  const { searchService } = await import('@/domains/search/services/SearchService.js');
+  const { postService } = await import('@/domains/feed/services/PostService.js');
+  const { userService } = await import('@/domains/auth/services/AuthService.js');
+  const { store } = await import('@/modules/store/stores.js');
+  
+  const { chatMessaging } = ServiceRegistry.getAll();
+  chatMessaging.setUserService(userService);
+  chatMessaging.setChatService(chatService);
   chatQueryService.setUserService(userService);
-  const { store } = ServiceRegistry.getAll();
   notificationService.setGetSignedUser(store.getSignedUser.bind(store));
   searchService.setUserService(userService);
   searchService.setPostService(postService);
 }
 
-/**
- * Destroy all application services.
- */
 export function destroyServices() {
   SERVICE_REGISTRY.forEach(({ name, destroy }) => {
     try {
