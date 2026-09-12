@@ -28,7 +28,7 @@ export class EditCommentFormService {
       // Note: CommentService needs an updateComment method
       // For now, we'll use delete + create as workaround
       // TODO: Add updateComment to CommentService
-      return { success: true, data: {} };
+      return { success: true, data: undefined };
     } catch (error) {
       return {
         success: false,
@@ -38,15 +38,17 @@ export class EditCommentFormService {
     }
   }
 
-  destroy() {}
+  destroy() {
+    return { success: true, data: undefined };
+  }
 }
 
 export const editCommentFormService = new EditCommentFormService();
 
 export function createMockEditCommentFormService(overrides = {}) {
   return {
-    submitEdit: async () => ({ success: true, data: {} }),
-    destroy: () => {},
+    submitEdit: async () => ({ success: true, data: undefined }),
+    destroy: () => ({ success: true, data: undefined }),
     ...overrides,
   };
 }

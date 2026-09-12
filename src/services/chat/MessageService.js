@@ -11,8 +11,8 @@ export class MessageService {
   async deleteMessage(messageId) {
     try {
       const { deleteChatMessage } = this.#chatMessagingService;
-      deleteChatMessage(messageId);
-      return { success: true };
+      const result = await deleteChatMessage(messageId);
+      return result.success ? { success: true, data: undefined } : result;
     } catch (error) {
       return {
         success: false,
@@ -22,15 +22,17 @@ export class MessageService {
     }
   }
 
-  destroy() {}
+  destroy() {
+    return { success: true, data: undefined };
+  }
 }
 
 export const messageService = new MessageService();
 
 export function createMockMessageService(overrides = {}) {
   return {
-    deleteMessage: async () => ({ success: true }),
-    destroy: () => {},
+    deleteMessage: async () => ({ success: true, data: undefined }),
+    destroy: () => ({ success: true, data: undefined }),
     ...overrides,
   };
 }

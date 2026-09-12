@@ -16,30 +16,38 @@ export class ActivationFormService {
 
   calculateTimeLeft(period) {
     const difference = period - +new Date();
-    if (difference > 0) return {
-      hasTimeOut: false,
-      days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-      hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-      minutes: Math.floor((difference / 1000 / 60) % 60),
-      seconds: Math.floor((difference / 1000) % 60),
-    };
-    return { hasTimeOut: true, days: 0, hours: 0, minutes: 0, seconds: 0 };
+    if (difference > 0) {
+      return {
+        success: true,
+        data: {
+          hasTimeOut: false,
+          days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+          hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+          minutes: Math.floor((difference / 1000 / 60) % 60),
+          seconds: Math.floor((difference / 1000) % 60),
+        },
+      };
+    }
+    return { success: true, data: { hasTimeOut: true, days: 0, hours: 0, minutes: 0, seconds: 0 } };
   }
 
   startTimer() {
     const expireDate = 15 * 60 * 1000 + +new Date();
-    this.#timerState = this.calculateTimeLeft(expireDate);
+    this.#timerState = this.calculateTimeLeft(expireDate).data;
     if (this.#timerIntervalId) clearInterval(this.#timerIntervalId);
     this.#timerIntervalId = setInterval(() => {
-      this.#timerState = this.calculateTimeLeft(expireDate);
+      this.#timerState = this.calculateTimeLeft(expireDate).data;
     }, 1000);
+    return { success: true, data: undefined };
   }
 
   resetTimer() {
     this.startTimer();
+    return { success: true, data: undefined };
   }
 
   get tokenTimer() {
+    // Raw getter - intentional selector exemption (documented)
     return {
       timeLeft: this.#timerState,
       resetTimer: () => this.resetTimer(),
@@ -50,7 +58,7 @@ export class ActivationFormService {
     try {
       await fetchResendCode(email);
       this.resetTimer();
-      return { success: true };
+      return { success: true, data: undefined };
     } catch (error) {
       return {
         success: false,
@@ -87,6 +95,7 @@ export class ActivationFormService {
       clearInterval(this.#timerIntervalId);
       this.#timerIntervalId = 0;
     }
+    return { success: true, data: undefined };
   }
 }
 
@@ -95,9 +104,12 @@ export const activationFormService = new ActivationFormService();
 export function createMockActivationFormService(overrides = {}) {
   return {
     tokenTimer: { timeLeft: { hasTimeOut: false }, resetTimer: () => {} },
-    resendCode: async () => ({ success: true }),
+    calculateTimeLeft: () => ({ success: true, data: { hasTimeOut: false, days: 0, hours: 0, minutes: 0, seconds: 0 } }),
+    startTimer: () => ({ success: true, data: undefined }),
+    resetTimer: () => ({ success: true, data: undefined }),
+    resendCode: async () => ({ success: true, data: undefined }),
     submitActivation: async () => ({ success: true, data: {} }),
-    destroy: () => {},
+    destroy: () => ({ success: true, data: undefined }),
     ...overrides,
   };
 }
