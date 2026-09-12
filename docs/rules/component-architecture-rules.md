@@ -27,6 +27,8 @@ Every component **must** consist of exactly three files:
 
 **Forbidden:** Creating a 4th "UI Logic" file (e.g., `XxxUiLogic.js`). The Presenter **is** the UI logic owner. See `Rule 6`.
 
+**Naming Convention Note:** React-style `use*` file prefixes (e.g., `useAuth.js`) are strictly forbidden in this Vanilla JS architecture. Store facade exports (e.g., `useAuthStore`) are the sole exception.
+
 ### File Size Limits (Enforceable Hard Limits)
 
 | Sub-layer | Target | Hard Limit | Violation Signal |
@@ -61,6 +63,7 @@ Every component **must** consist of exactly three files:
 - Update methods: `updatePosts()`, `updateLoading()`, `updateError()`, `updateLikeCount()`, `showEditForm()`, `hideEditForm()`, etc.
 - `setProps()` — for incremental prop updates via `patchProps()`
 - `setError()`, `setData()`, `setLoaded()` — state setters
+- **Composition via render() overrides**: Fully overriding `render()` without calling `super.render()` is approved ONLY when the View utilizes `mountChildren` and `bindEvents` for composition. Substitutability holds via the identical `mount`/`destroy` contract.
 
 ### Forbidden in Views
 - ❌ Service imports (`import { feedService }`)
@@ -110,6 +113,15 @@ Every component **must** consist of exactly three files:
 - Call `presenter.onInit(props)`
 - Return `{ mount(container), destroy() }` with proper ordering:
   - `presenter.destroy(); view.destroy()`
+
+### Must Do
+- Sole constructor of View+Presenter pairs
+- Pull services from `ServiceRegistry.getAll()` or receive as third argument
+- Call `presenter.injectServices(services)`
+- Call `presenter.onInit(props)`
+- Return `{ mount(container), destroy() }` with proper ordering:
+  - `presenter.destroy(); view.destroy()`
+- **Inject bound methods for cross-boundary callbacks**: When passing service methods to Presenters as callables, Factories must explicitly bind them (e.g., `fetchUserQuery: search.fetchUserQuery.bind(search)`). Never pass unbound instances to be invoked as functions — this crashes when the service attempts to access private fields (`this.#repo`).
 
 ### Forbidden in Factories
 - ❌ Business logic
