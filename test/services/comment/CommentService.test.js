@@ -7,7 +7,7 @@ jest.unstable_mockModule('@/api/requests/commentRequests', () => ({
   fetchLatestComment: jest.fn(),
 }));
 
-jest.unstable_mockModule('@/services/repositories/commentRepository', () => ({
+jest.unstable_mockModule('@feed-domain/repository/commentRepository', () => ({
   commentRepository: {
     setPostComments: jest.fn(),
     insertComment: jest.fn(),
@@ -27,7 +27,7 @@ jest.unstable_mockModule('@/core/EventBus', () => ({
 }));
 
 const commentRequestsMock = await import('@/api/requests/commentRequests');
-const { commentRepository } = await import('@/services/repositories/commentRepository');
+const { commentRepository } = await import('@feed-domain/repository/commentRepository');
 const { emit, EVENT } = await import('@/core/EventBus');
 const { commentService } = await import('@/services/comment/CommentService.js');
 const { DomainErrorCode } = await import('@error-module/domainErrorCode.js');

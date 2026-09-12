@@ -7,7 +7,7 @@ jest.unstable_mockModule('@/modules/cache', () => ({
 }));
 
 const { getQueryData, setQueryData } = await import('@/modules/cache');
-const { userRepository } = await import('@/services/repositories/userRepository');
+const { userRepository } = await import('@profile-domain/repository/userRepository');
 
 describe('UserRepository', () => {
   beforeEach(() => {

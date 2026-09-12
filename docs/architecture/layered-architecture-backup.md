@@ -280,7 +280,7 @@ Factories. Views never import Services directly.
 
 ### Repository Pattern (Pattern B) — Enforced
 
-- **Repositories** (`src/services/repositories/`) exclusively encapsulate Tier 2 Cache/Persistence (`cache`, `persistence`). They own cache key definitions and infinite-page transformations.
+- **Repositories** (`src/domains/<domain>/repository/`) exclusively encapsulate Tier 2 Cache/Persistence (`cache`, `persistence`). They own cache key definitions and infinite-page transformations.
 - **Domain Services** (`src/services/<domain>/`) exclusively encapsulate Tier 2 Transport (`network`, `websocket`). They delegate persistence to injected Repositories.
 - **Direct `invalidateQueries` / `getQueryData` / `setQueryData` calls in Domain Services are forbidden** — must delegate via Repository.
 - Shared cache key builders (e.g., `postCacheKeys`) exported from `PostRepository` for cross-repo invalidation.

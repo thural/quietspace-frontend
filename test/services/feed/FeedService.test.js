@@ -4,14 +4,14 @@ jest.unstable_mockModule('@/api/requests/postRequests', () => ({
   fetchPosts: jest.fn(),
 }));
 
-jest.unstable_mockModule('@/services/repositories/postRepository', () => ({
+jest.unstable_mockModule('@feed-domain/repository/postRepository', () => ({
   postRepository: {
     setFeed: jest.fn(),
   },
 }));
 
 const postRequestsMock = await import('@/api/requests/postRequests');
-const { postRepository } = await import('@/services/repositories/postRepository');
+const { postRepository } = await import('@feed-domain/repository/postRepository');
 const { feedService } = await import('@/services/feed/FeedService.js');
 const { DomainErrorCode } = await import('@error-module/domainErrorCode.js');
 

@@ -5,7 +5,7 @@ jest.unstable_mockModule('@/api/requests/userRequests', () => ({
   fetchUploadPhoto: jest.fn(),
 }));
 
-jest.unstable_mockModule('@/services/repositories/userRepository', () => ({
+jest.unstable_mockModule('@profile-domain/repository/userRepository', () => ({
   userRepository: {
     invalidateCurrentUser: jest.fn(),
   },
@@ -19,7 +19,7 @@ jest.unstable_mockModule('@/core/EventBus', () => ({
 }));
 
 const userRequestsMock = await import('@/api/requests/userRequests');
-const { userRepository } = await import('@/services/repositories/userRepository');
+const { userRepository } = await import('@profile-domain/repository/userRepository');
 const { emit, EVENT } = await import('@/core/EventBus');
 const { profileService } = await import('@/services/profile/ProfileService.js');
 const { DomainErrorCode } = await import('@error-module/domainErrorCode.js');

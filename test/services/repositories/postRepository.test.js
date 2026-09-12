@@ -23,7 +23,7 @@ jest.unstable_mockModule('@/constants/params', () => ({
 
 const { getQueryData, setQueryData } = await import('@/modules/cache');
 const { DataUtils } = await import('@/modules/utils/data');
-const { postRepository } = await import('@/services/repositories/postRepository');
+const { postRepository } = await import('@feed-domain/repository/postRepository');
 
 describe('PostRepository', () => {
   beforeEach(() => {

@@ -222,7 +222,7 @@ export function createMockFeedService(overrides = {}) {
 
 ### Must Do
 
-- Cache key arrays (e.g., `["posts", postId, "comments"]`) and infinite-page mutation algorithms (e.g., pushing to a specific page block) must be strictly isolated as private members inside `src/services/repositories/*Repository.js`.
+- Cache key arrays (e.g., `["posts", postId, "comments"]`) and infinite-page mutation algorithms (e.g., pushing to a specific page block) must be strictly isolated as private members inside `src/domains/<domain>/repository/*Repository.js`.
 - Domain Services must delegate state persistence to injected Repositories (e.g., `this.#repo.insertComment(data)`).
 - Cross-repo invalidation uses shared key builders (e.g., `postCacheKeys.byUser(userId)` from `PostRepository`).
 

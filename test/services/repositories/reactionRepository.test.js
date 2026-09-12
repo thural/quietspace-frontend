@@ -6,7 +6,7 @@ jest.unstable_mockModule('@/modules/cache', () => ({
   setQueryData: jest.fn(),
 }));
 
-jest.unstable_mockModule('@/services/repositories/postRepository', () => ({
+jest.unstable_mockModule('@feed-domain/repository/postRepository', () => ({
   postCacheKeys: {
     byId: (postId) => ["posts", postId],
     feed: ["posts"],
@@ -15,8 +15,8 @@ jest.unstable_mockModule('@/services/repositories/postRepository', () => ({
 }));
 
 const { invalidateQueries } = await import('@/modules/cache');
-const { postCacheKeys } = await import('@/services/repositories/postRepository');
-const { reactionRepository } = await import('@/services/repositories/reactionRepository');
+const { postCacheKeys } = await import('@feed-domain/repository/postRepository');
+const { reactionRepository } = await import('@feed-domain/repository/reactionRepository');
 
 describe('ReactionRepository', () => {
   beforeEach(() => {

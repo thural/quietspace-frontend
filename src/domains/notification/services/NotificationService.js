@@ -1,5 +1,5 @@
 import { fetchNotifications, fetchCountOfPendingNotifications } from "@/api/requests/notificationRequests";
-import { notificationRepository } from "@/services/repositories/notificationRepository";
+import { notificationRepository } from "@notification-domain/repository/notificationRepository";
 import { buildPageParams } from "@/modules/fetch";
 import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 import { WebSocketService } from "@/modules/websocket";

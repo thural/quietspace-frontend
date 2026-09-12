@@ -22,7 +22,7 @@ jest.unstable_mockModule('@/constants/params', () => ({
 
 const { getQueryData, setQueryData } = await import('@/modules/cache');
 const { DataUtils } = await import('@/modules/utils/data');
-const { notificationRepository } = await import('@/services/repositories/notificationRepository');
+const { notificationRepository } = await import('@notification-domain/repository/notificationRepository');
 
 describe('NotificationRepository', () => {
   beforeEach(() => {

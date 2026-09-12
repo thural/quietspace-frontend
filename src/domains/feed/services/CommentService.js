@@ -4,7 +4,7 @@ import {
   fetchDeleteComment,
   fetchLatestComment,
 } from "@/api/requests/commentRequests";
-import { commentRepository } from "@/services/repositories/commentRepository";
+import { commentRepository } from "@feed-domain/repository/commentRepository";
 import { emit, EVENT } from "@/core/EventBus";
 import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 

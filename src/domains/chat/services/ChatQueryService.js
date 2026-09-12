@@ -1,4 +1,4 @@
-import { chatRepository } from "@/services/repositories/chatRepository";
+import { chatRepository } from "@chat-domain/repository/chatRepository";
 import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 
 export class ChatQueryService {

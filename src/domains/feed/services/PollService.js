@@ -1,5 +1,5 @@
 import { fetchVotePoll } from "@/api/requests/postRequests";
-import { postRepository } from "@/services/repositories/postRepository";
+import { postRepository } from "@feed-domain/repository/postRepository";
 import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 
 export class PollService {

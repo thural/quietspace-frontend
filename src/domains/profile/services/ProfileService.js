@@ -1,5 +1,5 @@
 import { fetchSaveSettings, fetchUploadPhoto } from "@/api/requests/userRequests";
-import { userRepository } from "@/services/repositories/userRepository";
+import { userRepository } from "@profile-domain/repository/userRepository";
 import { emit, EVENT } from "@/core/EventBus";
 import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 

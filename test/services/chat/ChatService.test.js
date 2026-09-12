@@ -10,7 +10,7 @@ jest.unstable_mockModule('@/api/requests/messageRequests', () => ({
   fetchMessages: jest.fn(),
 }));
 
-jest.unstable_mockModule('@/services/repositories/chatRepository', () => ({
+jest.unstable_mockModule('@chat-domain/repository/chatRepository', () => ({
   chatRepository: {
     setChats: jest.fn(),
     insertInitChatCache: jest.fn(),
@@ -25,7 +25,7 @@ jest.unstable_mockModule('@/modules/fetch', () => ({
 
 const chatRequestsMock = await import('@/api/requests/chatRequests');
 const messageRequestsMock = await import('@/api/requests/messageRequests');
-const { chatRepository } = await import('@/services/repositories/chatRepository');
+const { chatRepository } = await import('@chat-domain/repository/chatRepository');
 const { chatService } = await import('@/services/chat/ChatService.js');
 const { DomainErrorCode } = await import('@error-module/domainErrorCode.js');
 

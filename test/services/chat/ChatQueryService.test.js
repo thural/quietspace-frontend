@@ -1,6 +1,6 @@
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 
-jest.unstable_mockModule('@/services/repositories/chatRepository', () => ({
+jest.unstable_mockModule('@chat-domain/repository/chatRepository', () => ({
   chatRepository: {
     getCachedChats: jest.fn(),
     insertMessage: jest.fn(),
@@ -8,7 +8,7 @@ jest.unstable_mockModule('@/services/repositories/chatRepository', () => ({
   },
 }));
 
-const { chatRepository } = await import('@/services/repositories/chatRepository');
+const { chatRepository } = await import('@chat-domain/repository/chatRepository');
 const { chatQueryService } = await import('@/services/chat/ChatQueryService.js');
 const { DomainErrorCode } = await import('@error-module/domainErrorCode.js');
 

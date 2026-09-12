@@ -4,7 +4,7 @@ jest.unstable_mockModule('@/api/requests/postRequests', () => ({
   fetchReaction: jest.fn(),
 }));
 
-jest.unstable_mockModule('@/services/repositories/reactionRepository', () => ({
+jest.unstable_mockModule('@feed-domain/repository/reactionRepository', () => ({
   reactionRepository: {
     invalidatePostCache: jest.fn(),
     invalidateFeedCache: jest.fn(),
@@ -13,7 +13,7 @@ jest.unstable_mockModule('@/services/repositories/reactionRepository', () => ({
 }));
 
 const postRequestsMock = await import('@/api/requests/postRequests');
-const { reactionRepository } = await import('@/services/repositories/reactionRepository');
+const { reactionRepository } = await import('@feed-domain/repository/reactionRepository');
 const { reactionService } = await import('@/services/reaction/ReactionService.js');
 const { DomainErrorCode } = await import('@error-module/domainErrorCode.js');
 

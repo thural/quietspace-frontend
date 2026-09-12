@@ -4,7 +4,7 @@ jest.unstable_mockModule('@/api/requests/postRequests', () => ({
   fetchVotePoll: jest.fn(),
 }));
 
-jest.unstable_mockModule('@/services/repositories/postRepository', () => ({
+jest.unstable_mockModule('@feed-domain/repository/postRepository', () => ({
   postRepository: {
     getCachedPostById: jest.fn(),
     updatePost: jest.fn(),
@@ -12,7 +12,7 @@ jest.unstable_mockModule('@/services/repositories/postRepository', () => ({
 }));
 
 const postRequestsMock = await import('@/api/requests/postRequests');
-const { postRepository } = await import('@/services/repositories/postRepository');
+const { postRepository } = await import('@feed-domain/repository/postRepository');
 const { pollService } = await import('@/services/poll/PollService.js');
 const { DomainErrorCode } = await import('@error-module/domainErrorCode.js');
 

@@ -1,5 +1,5 @@
 import { fetchReaction } from "@/api/requests/postRequests";
-import { reactionRepository } from "@/services/repositories/reactionRepository";
+import { reactionRepository } from "@feed-domain/repository/reactionRepository";
 import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 
 export class ReactionService {

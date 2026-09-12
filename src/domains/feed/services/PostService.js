@@ -10,7 +10,7 @@ import {
   fetchSavePost,
   fetchPostQuery,
 } from "@/api/requests/postRequests";
-import { postRepository } from "@/services/repositories/postRepository";
+import { postRepository } from "@feed-domain/repository/postRepository";
 import { emit, EVENT } from "@/core/EventBus";
 import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 import { buildPageParams } from "@/modules/fetch";

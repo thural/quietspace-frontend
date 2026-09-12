@@ -200,7 +200,7 @@ src/
    - Change `files: ['src/components/**/*.js'...]` to `files: ['src/domains/*/components/**/*.js', 'src/pages/**/*.js']`
    - Change `files: ['**/*Presenter.js', 'src/services/**/*.js']` to `files: ['**/*Presenter.js', 'src/domains/*/services/**/*.js']`
    - Change `group: ['**/services/**']` to `group: ['**/domains/*/services/**']`
-   - Update Pattern B files scope: `files: ['src/domains/*/services/**/*.js']`, `ignores: ['src/domains/*/services/repositories/**/*.js']`
+   - Update Pattern B files scope: `files: ['src/domains/*/services/**/*.js']`, `ignores: ['src/domains/*/repository/**/*.js']`
 
 **Validation:**
 - `npx depcruise src --config .dependency-cruiser.js` → 0 violations
@@ -540,7 +540,7 @@ Make the following path adjustments in `eslint.config.js`:
 - Change `files: ['src/components/**/*.js'...]` to `files: ['src/domains/*/components/**/*.js', 'src/pages/**/*.js']`
 - Change `files: ['**/*Presenter.js', 'src/services/**/*.js']` to `files: ['**/*Presenter.js', 'src/domains/*/services/**/*.js']`
 - Change `group: ['**/services/**']` to `group: ['**/domains/*/services/**']`
-- Update the Pattern B files scope to: `files: ['src/domains/*/services/**/*.js']` and `ignores: ['src/domains/*/services/repositories/**/*.js']`
+- Update the Pattern B files scope to: `files: ['src/domains/*/services/**/*.js']` and `ignores: ['src/domains/*/repository/**/*.js']`
 
 ### How This Protects Your Vision
 

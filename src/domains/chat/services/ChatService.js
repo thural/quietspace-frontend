@@ -1,6 +1,6 @@
 import { fetchChatByUserId, fetchCreateChat, fetchDeleteChat } from "@/api/requests/chatRequests";
 import { fetchMessages } from "@/api/requests/messageRequests";
-import { chatRepository } from "@/services/repositories/chatRepository";
+import { chatRepository } from "@chat-domain/repository/chatRepository";
 import { buildPageParams } from "@/modules/fetch";
 import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 

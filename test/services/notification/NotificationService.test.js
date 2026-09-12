@@ -5,7 +5,7 @@ jest.unstable_mockModule('@/api/requests/notificationRequests', () => ({
   fetchCountOfPendingNotifications: jest.fn(),
 }));
 
-jest.unstable_mockModule('@/services/repositories/notificationRepository', () => ({
+jest.unstable_mockModule('@notification-domain/repository/notificationRepository', () => ({
   notificationRepository: {
     setNotifications: jest.fn(),
     insertNotification: jest.fn(),
@@ -51,7 +51,7 @@ jest.unstable_mockModule('@/modules/store/stores.js', () => ({
 }));
 
 const notificationRequestsMock = await import('@/api/requests/notificationRequests');
-const { notificationRepository } = await import('@/services/repositories/notificationRepository');
+const { notificationRepository } = await import('@notification-domain/repository/notificationRepository');
 const { WebSocketService, STOMP_DESTINATIONS } = await import('@/modules/websocket');
 const { notificationService } = await import('@/services/notification/NotificationService.js');
 const { DomainErrorCode } = await import('@error-module/domainErrorCode.js');

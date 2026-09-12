@@ -114,8 +114,8 @@ export default [
     },
   },
   {
-    files: ['src/domains/*/services/**/*.js'],
-    ignores: ['src/domains/*/services/repositories/**/*.js'],
+    files: ['src/domains/*/services/**/*.js', 'src/domains/*/repository/**/*.js'],
+    ignores: ['src/domains/*/services/repositories/**/*.js', 'src/domains/*/repository/**/*.js'],
     rules: {
       'no-restricted-imports': [
         'error',

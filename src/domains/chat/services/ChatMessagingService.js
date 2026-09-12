@@ -1,4 +1,4 @@
-import { chatRepository } from "@/services/repositories/chatRepository";
+import { chatRepository } from "@chat-domain/repository/chatRepository";
 import { WebSocketService } from "@/modules/websocket";
 import { STOMP_DESTINATIONS } from "@/constants/stompPaths";
 import { DomainErrorCode } from "@error-module/domainErrorCode.js";
