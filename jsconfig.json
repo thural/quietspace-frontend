@@ -60,7 +60,11 @@
       "@validation-module/*": ["src/modules/validation/*"],
       "@validation-module": ["src/modules/validation"],
       "@websocket-module/*": ["src/modules/websocket/*"],
-      "@websocket-module": ["src/modules/websocket"]
+      "@websocket-module": ["src/modules/websocket"],
+      "@workers/*": ["src/workers/*"],
+      "@workers": ["src/workers"],
+      "@services/workers/*": ["src/workers/*"],
+      "@services/workers": ["src/workers"]
     }
   },
   "exclude": ["node_modules", "public", "coverage"]
