@@ -1,4 +1,4 @@
-import { ServiceRegistry } from '/core/ServiceRegistry.js';
+import { ServiceRegistry } from '@/core/ServiceRegistry.js';
 import { registerNotificationService, registerNotificationProviders } from '@/modules/notification/index.js';
 import { LoggerService, registerLoggerService } from '@/modules/logging/index.js';
 import { registerConnectivityService } from '@/modules/connectivity/index.js';
@@ -12,7 +12,7 @@ import { ValidationService, registerValidationService } from '@/modules/validati
 import { OfflineService, registerPWAService } from '@/modules/pwa/index.js';
 import { RouterService, registerRouterService } from '@/modules/router/index.js';
 import { ErrorService, registerErrorService } from '@/modules/error/index.js';
-import { useAuthStore, useThemeStore, viewStore } from '@/modules/store/stores.js';
+import { useAuthStore } from '@/modules/store/stores.js';
 import { initStompService, getStompService } from '@/domains/chat/services/StompService.js';
 import { registerAuthServices } from '@/domains/auth/index.js';
 import { registerChatServices } from '@/domains/chat/index.js';
@@ -22,12 +22,6 @@ import { registerSearchServices } from '@/domains/search/index.js';
 import { registerProfileServices } from '@/domains/profile/index.js';
 
 let stompServiceInitialized = false;
-
-// Wire L2 notification implementations into the L0 facade (bound closures)
-registerNotificationProviders({
-  socketService: () => notificationService.createSocketService(),
-  badgeService: () => notificationService.createBadgeService(),
-});
 
 const SERVICE_REGISTRY = [
   {
@@ -40,7 +34,10 @@ const SERVICE_REGISTRY = [
   },
   {
     name: 'notificationSocket',
-    init: () => notificationService.createSocketService(),
+    init: () => {
+      const svc = ServiceRegistry.getAll().notification;
+      if (svc) svc.createSocketService();
+    },
   },
   {
     name: 'stomp',
@@ -55,7 +52,10 @@ const SERVICE_REGISTRY = [
   },
   {
     name: 'tokenRefresh',
-    init: () => authService.startTokenAutoRefresh(),
+    init: () => {
+      const auth = ServiceRegistry.getAll().auth;
+      if (auth) auth.startTokenAutoRefresh();
+    },
   },
 ];
 
@@ -94,7 +94,7 @@ export async function initializeServices() {
   registerPersistenceService(ServiceRegistry);
   registerConfigService(ServiceRegistry);
   registerNotificationService(ServiceRegistry);
-  
+
   // Register domain services (L2) via domain facades
   await registerAuthServices(ServiceRegistry);
   await registerChatServices(ServiceRegistry);
@@ -103,25 +103,37 @@ export async function initializeServices() {
   await registerSearchServices(ServiceRegistry);
   await registerProfileServices(ServiceRegistry);
 
-  // Inject cross-service dependencies (L2-L2 injection)
-  const { chatMessaging } = ServiceRegistry.getAll();
-  const { userService } = await import('@/domains/auth/services/AuthService.js');
-  const { chatService } = await import('@/domains/chat/services/ChatService.js');
-  const { chatQueryService } = await import('@/domains/chat/services/ChatQueryService.js');
-  const { searchService } = await import('@/domains/search/services/SearchService.js');
-  const { postService } = await import('@/domains/feed/services/PostService.js');
-  const { userService } = await import('@/domains/auth/services/AuthService.js');
-  const { store } = await import('@/modules/store/stores.js');
-  
-  const { chatMessaging } = ServiceRegistry.getAll();
-  chatMessaging.setUserService(userService);
-  chatMessaging.setChatService(chatService);
-  chatQueryService.setUserService(userService);
-  notificationService.setGetSignedUser(store.getSignedUser.bind(store));
-  searchService.setUserService(userService);
-  searchService.setPostService(postService);
+  // Wire L2 notification implementations into the L0 facade (bound closures) - after registration
+  {
+    const { notification } = ServiceRegistry.getAll();
+    if (notification) {
+      registerNotificationProviders({
+        socketService: () => notification.createSocketService(),
+        badgeService: () => notification.createBadgeService(),
+      });
+    }
+  }
+
+  // Inject cross-service dependencies (L2-L2 injection) - retrieve from registry
+  {
+    const { store, notification, chatMessaging, chatQuery, search, auth, chat, post } = ServiceRegistry.getAll();
+    const user = ServiceRegistry.getAll().user;
+    if (notification && store) notification.setGetSignedUser(store.getSignedUser.bind(store));
+    if (chatMessaging && user && chat) {
+      chatMessaging.setUserService(user);
+      chatMessaging.setChatService(chat);
+    }
+    if (chatQuery && user) chatQuery.setUserService(user);
+    if (search && user && post) {
+      search.setUserService(user);
+      search.setPostService(post);
+    }
+  }
 }
 
+/**
+ * Destroy all application services.
+ */
 export function destroyServices() {
   SERVICE_REGISTRY.forEach(({ name, destroy }) => {
     try {
