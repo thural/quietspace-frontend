@@ -3,24 +3,27 @@
 ## Current State Assessment
 
 ### Verified Reality
-All 9 domain stores directories are **empty**:
-- `src/domains/auth/stores/` — empty
-- `src/domains/chat/stores/` — empty
-- `src/domains/feed/stores/` — empty
-- `src/domains/notification/stores/` — empty
-- `src/domains/profile/stores/` — empty
-- `src/domains/search/stores/` — empty
-- `src/domains/settings/stores/` — empty
-- `src/domains/shared/stores/` — empty
-- `src/domains/navigation/stores/` — empty
+**Phase A complete:** All 9 domain stores have been created and are functional:
+- `src/domains/auth/stores/useAuthStore.js` ✅
+- `src/domains/chat/stores/useChatStore.js` ✅
+- `src/domains/feed/stores/useFeedStore.js` ✅
+- `src/domains/notification/stores/useNotificationStore.js` ✅
+- `src/domains/profile/stores/useProfileStore.js` ✅
+- `src/domains/search/stores/useSearchStore.js` ✅
+- `src/domains/settings/stores/useSettingsStore.js` ✅
+- `src/domains/shared/stores/useSharedStore.js` ✅
+- `src/domains/navigation/stores/useNavigationStore.js` ✅
 
-### What Exists Instead
-- **Old centralized store**: `src/modules/store/stores.js` with `useAuthStore`, `useChatStore`, etc.
-- **No domain-scoped stores**: The co-located domain store pattern documented in layered-architecture.md (pattern 14) has not been implemented
-- **Documentation references** the new pattern but code hasn't been migrated
+**Phase B in progress:** Code imports updated to use domain stores:
+- `src/App.js` → `@/domains/auth/stores/useAuthStore.js`
+- `src/bootstrap.js` → `@/domains/auth/stores/useAuthStore.js`
+- `src/domains/chat/services/StompService.js` → `@/domains/chat/stores/useChatStore.js` (primary) + `@/modules/store/stores.js` (fallback for `useStompStore`)
+
+**What exists alongside domain stores:**
+- **Old centralized store**: `src/modules/store/stores.js` continues as fallback during transition. All `@/modules/store/stores.js` imports have been removed from source code.
 
 ### Root Cause
-The migration stopped before creating domain-scoped store files. The existing `src/modules/store/stores.js` continues to be used, but the architectural vision requires each domain to own its isolated state slice.
+The migration was previously incomplete - domain stores were planned but not created. Phase A has now created all 9 domain-scoped stores using `src/core/createStore` and `src/core/signal` primitives (L0 pure). Phase B is updating code imports to use these domain stores.
 
 ---
 
