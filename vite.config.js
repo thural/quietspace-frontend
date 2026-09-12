@@ -39,7 +39,6 @@ export default defineConfig({
       '@validation-module': path.resolve(__dirname, './src/modules/validation'),
       '@websocket-module': path.resolve(__dirname, './src/modules/websocket'),
       '@workers': path.resolve(__dirname, './src/workers'),
-      '@/services/workers': path.resolve(__dirname, './src/workers'),
     }
   },
   plugins: [

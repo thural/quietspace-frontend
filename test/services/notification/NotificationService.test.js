@@ -36,9 +36,6 @@ jest.unstable_mockModule('@/modules/websocket', () => ({
 jest.unstable_mockModule('@/workers/payloadParserService', () => ({
   parsePayload: jest.fn().mockResolvedValue({ parsed: {}, results: { notificationEvent: { success: true } } }),
 }));
-jest.unstable_mockModule('@/services/workers/payloadParserService', () => ({
-  parsePayload: jest.fn().mockResolvedValue({ parsed: {}, results: { notificationEvent: { success: true } } }),
-}));
 
 jest.unstable_mockModule('@/core/EventBus', () => ({
   emit: jest.fn(),

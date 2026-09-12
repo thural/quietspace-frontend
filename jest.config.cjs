@@ -74,8 +74,6 @@ module.exports = {
     '^@/services/repost/(.*)$': '<rootDir>/src/domains/feed/services/$1',
     '^@/services/comment/(.*)$': '<rootDir>/src/domains/feed/services/$1',
     '^@/services/poll/(.*)$': '<rootDir>/src/domains/feed/services/$1',
-    '^@/services/workers/(.*)$': '<rootDir>/src/workers/$1',
-    '^@/services/workers$': '<rootDir>/src/workers',
     '^@/services/socket/(.*)$': '<rootDir>/src/domains/chat/services/$1',
     '^@/services/(.*)$': '<rootDir>/src/services/$1',
     '^@/workers/(.*)$': '<rootDir>/src/workers/$1',

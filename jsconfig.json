@@ -62,9 +62,7 @@
       "@websocket-module/*": ["src/modules/websocket/*"],
       "@websocket-module": ["src/modules/websocket"],
       "@workers/*": ["src/workers/*"],
-      "@workers": ["src/workers"],
-      "@services/workers/*": ["src/workers/*"],
-      "@services/workers": ["src/workers"]
+      "@workers": ["src/workers"]
     }
   },
   "exclude": ["node_modules", "public", "coverage"]
