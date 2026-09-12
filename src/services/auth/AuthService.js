@@ -10,6 +10,7 @@ export class AuthService {
 
   setRefreshInterval(interval) {
     this.#refreshInterval = interval;
+    return { success: true, data: undefined };
   }
 
   async authenticate(formData) {
@@ -81,14 +82,16 @@ export class AuthService {
     this.stopTokenAutoRefresh();
     this.#refreshInterval = refreshInterval || this.#refreshInterval;
     this.fetchAndRefreshToken();
-    this.#refreshIntervalId = window.setInterval(() => this.fetchAndRefreshToken(), this.#refreshInterval);
+    this.#refreshIntervalId = setInterval(() => this.fetchAndRefreshToken(), this.#refreshInterval);
+    return { success: true, data: undefined };
   }
 
   stopTokenAutoRefresh() {
     if (this.#refreshIntervalId) {
-      window.clearInterval(this.#refreshIntervalId);
+      clearInterval(this.#refreshIntervalId);
       this.#refreshIntervalId = 0;
     }
+    return { success: true, data: undefined };
   }
 
   async fetchAndRefreshToken() {
@@ -105,6 +108,7 @@ export class AuthService {
 
   destroy() {
     this.stopTokenAutoRefresh();
+    return { success: true, data: undefined };
   }
 }
 
@@ -117,10 +121,11 @@ export function createMockAuthService(overrides = {}) {
     activate: async () => ({ success: true, data: {} }),
     signout: async () => ({ success: true, data: null }),
     refreshAccessToken: async () => ({ success: true, data: {} }),
-    startTokenAutoRefresh: () => {},
-    stopTokenAutoRefresh: () => {},
+    setRefreshInterval: () => ({ success: true, data: undefined }),
+    startTokenAutoRefresh: () => ({ success: true, data: undefined }),
+    stopTokenAutoRefresh: () => ({ success: true, data: undefined }),
     fetchAndRefreshToken: async () => ({ success: true, data: {} }),
-    destroy: () => {},
+    destroy: () => ({ success: true, data: undefined }),
     ...overrides,
   };
 }
