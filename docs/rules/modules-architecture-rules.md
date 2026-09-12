@@ -12,7 +12,10 @@ Each module must provide a single export object acting as the main facade and st
 
 Each module must provide a registration function for the ServiceRegistry.
 
-Each module must include a mock factory (`createMockModuleNameService`) returning `vi.fn()` for all methods to enable testing.
+Each module must include a mock factory (`createMockModuleNameService`) returning `vi.fn()` for all methods to enable testing. In Jest, use the bridge:
+```js
+globalThis.vi = { fn: jest.fn };
+```
 
 Each module must provide a default export for convenience.
 
@@ -25,9 +28,9 @@ Type definitions must be provided via JSDoc `@typedef` in a `types.js` file; Typ
 2. **Registration Function**: Each module must provide a registration function for the ServiceRegistry (e.g., `registerNetworkService(registry)`).
 
 3. **Mock Factory**: Each module must include a mock factory (`createMockModuleNameService`) returning `vi.fn()` for all methods to enable testing. In Jest, use the bridge:
-   ```js
-   globalThis.vi = { fn: jest.fn };
-   ```
+```js
+globalThis.vi = { fn: jest.fn };
+```
 
 4. **Default Export**: Each module must provide a default export for convenience.
 
@@ -76,7 +79,7 @@ Infrastructure modules (like websocket) must expose only raw primitives (e.g., `
 
 **Module Tier Compliance:** Infrastructure modules must expose only raw primitives (Tier 2). Domain logic and STOMP destinations reside in L2 Services. The Store module remains Tier 1-primitives-only, with domain schemas exclusively in L1.
 
-Domain logic, specific STOMP destinations, and schemas must reside in L2 Services.
+Domain logic, specific STOMP destinations, and schemas must reside in L2 Services (`src/services/<domain>/`).
 
 ### Detailed Requirements
 
@@ -86,7 +89,7 @@ Domain logic, specific STOMP destinations, and schemas must reside in L2 Service
 
 3. **Infrastructure Module Purity**: Infrastructure modules (like websocket) must expose only raw primitives (e.g., `connect`, `disconnect`, `subscribe`, `send`) and contain zero domain logic or domain-specific constants.
 
-4. **L2 Domain Logic**: Domain logic, specific STOMP destinations, and schemas must reside in L2 Services (`src/services/hook/`, `src/services/data/`).
+4. **L2 Domain Logic**: Domain logic, specific STOMP destinations, and schemas must reside in L2 Services (`src/services/<domain>/`).
 
 ### Layer Reference
 
@@ -96,7 +99,7 @@ Domain logic, specific STOMP destinations, and schemas must reside in L2 Service
 |-------|------|----------|
 | L0 Core Foundations | `src/core/`, `src/config/` | Primitive utilities, config |
 | L1 Domain Stores | `src/modules/store/stores.js` | Domain store definitions |
-| L2 Services | `src/services/hook/`, `src/services/data/` | Domain logic, STOMP destinations |
+| L2 Services | `src/services/<domain>/` | Domain logic, STOMP destinations |
 | L3 UI Components | `src/components/` | Presenters, views |
 | L4 Pages/Views | `src/pages/` | Page components |
 | L5 Bootstrap | `src/bootstrap.js` | Application initialization |
@@ -119,7 +122,7 @@ Forbidden: Module facades importing anything from L1, L2, L3, or L5.
 
 2. **Forbidden Dependencies**: Module facades are strictly forbidden from importing anything from:
    - ❌ L1: `src/modules/store/stores.js`
-   - ❌ L2: `src/services/hook/**`, `src/services/data/**`
+   - ❌ L2: `src/services/**`
    - ❌ L3: `src/components/**`
    - ❌ L5: `src/bootstrap.js`
    - ❌ Sibling module facades (e.g., `result` importing from `auth`)
@@ -161,10 +164,10 @@ import { notificationManager } from '@/services/hook/notification/notificationMa
 ## Testing Standards
 
 1. **Mock Bridge**: All module mocks use `vi.fn()`. In Jest, add the bridge at the top of test files:
-   ```js
-   import { jest } from '@jest/globals';
-   globalThis.vi = { fn: jest.fn };
-   ```
+```js
+import { jest } from '@jest/globals';
+globalThis.vi = { fn: jest.fn };
+```
 
 2. **Architecture Compliance Tests**: Maintain dedicated tests that verify all 4 rules continuously. See `test/modules/architecture.test.js` for the compliance test suite.
 
@@ -186,10 +189,10 @@ NODE_OPTIONS=--experimental-vm-modules npx jest test/modules/architecture.test.j
 - [ ] All 16 modules have: facade object, register function, default export, mock.js, types.js
 - [ ] No module `index.js` imports from `@/services/`, `@/api/`, `@/constants/`, or sibling modules
 - [ ] No `src/modules/*/index.js` imports from `src/modules/store/stores.js` (L1)
-- [ ] No `src/modules/*/index.js` imports from `src/services/hook/**` (L2)
+- [ ] No `src/modules/*/index.js` imports from `src/services/**` (L2)
 - [ ] No `src/modules/*/index.js` imports from `src/components/**` (L3)
 - [ ] No `src/modules/*/index.js` imports from `src/bootstrap.js` (L5)
-- [ ] No legacy/dead code remains (no `services/socket/`, `services/store/zustand.js`, etc.)
+- [ ] No legacy/dead code remains (no `services/hook/`, `services/data/`, `services/socket/`, `services/store/zustand.js`, etc.)
 - [ ] All consumers import from module facades, not internal implementation files
 - [ ] Store facade exports only primitives (no domain stores)
 - [ ] WebSocket/infrastructure modules contain zero domain logic
@@ -198,7 +201,7 @@ NODE_OPTIONS=--experimental-vm-modules npx jest test/modules/architecture.test.j
 
 ## Current Compliance Status
 
-- ✅ **141 test suites** passing (1206 tests)
+- ✅ **111 test suites** passing (1188 tests)
 - ✅ **56 architecture compliance tests** covering all 4 rules
 - ✅ **16/16 modules** fully compliant with Rule 1
 - ✅ **0 legacy/dead code** files remaining

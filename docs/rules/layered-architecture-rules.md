@@ -50,7 +50,7 @@ L0 provides: `EventBus`, `BaseView`, `BasePresenter`, `ServiceRegistry`, `Router
 - **Forbidden:** View imports
 - **Forbidden:** STOMP lifecycle management
 
-L1 provides: Stores (Zustand), data hooks (`usePostData`, `useCommentData`, etc.), API query utilities
+L1 provides: Stores (Zustand), selectors (`getSignedUser`, `getSignedUserElseThrow`), API query utilities
 
 ---
 
@@ -61,6 +61,7 @@ L1 provides: Stores (Zustand), data hooks (`usePostData`, `useCommentData`, etc.
 - **StompService:** Must act as a singleton, managing the WebSocket lifecycle (lazy init, exponential backoff) and serving as the sole domain manager that parses schemas and emits domain events
 - **Validation:** Logic must be extracted from Presenters and centralized in a dedicated L2 Validation Service
 - **OfflineQueue:** Must utilize a formal, deterministic merging strategy with explicit conflict precedence rules and idempotent mutation markers
+- **Repository Pattern:** Domain Services must delegate cache/persistence operations to injected Repository classes (Pattern B)
 - **Forbidden:**
   - DOM access, touching `this.element`, calling `view.*` methods
   - Importing Views, Presenters, or Factories
@@ -145,10 +146,17 @@ L1 provides: Stores (Zustand), data hooks (`usePostData`, `useCommentData`, etc.
 
 ---
 
+## Repository Pattern (Pattern B) — Enforced
+
+- **Repositories** (`src/services/repositories/`) exclusively encapsulate Tier 2 Cache/Persistence (`cache`, `persistence`). They own cache key definitions and infinite-page transformations.
+- **Domain Services** (`src/services/<domain>/`) exclusively encapsulate Tier 2 Transport (`network`, `websocket`). They delegate persistence to injected Repositories.
+- **Direct `invalidateQueries` / `getQueryData` / `setQueryData` calls in Domain Services are forbidden** — must delegate via Repository.
+- Shared cache key builders (e.g., `postCacheKeys`) exported from `PostRepository` for cross-repo invalidation.
+
 ---
 
 ## Enforcement
 
-- **Test Suite:** 144 test suites / 1233 tests must pass
+- **Test Suite:** 111 test suites / 1188 tests must pass
 - **Lint:** `npx eslint .` must pass
 - **Step-by-Step:** Each architectural fix must be self-contained: fix + test + commit

@@ -97,6 +97,7 @@ Every component **must** consist of exactly three files:
 - ❌ Direct service imports (must use `this.services.*` via DI)
 - ❌ Tier 2 Infrastructure modules directly
 - ❌ Tier 3 facades for business validation (use L2 Validation Service instead)
+- ❌ **Direct consumption or DI injection of L2 Repositories** — Presenters must only interact with L2 Domain Services
 
 ---
 
@@ -115,6 +116,7 @@ Every component **must** consist of exactly three files:
 - ❌ DOM building
 - ❌ Service implementation
 - ❌ View class importing other Views
+- ❌ Fetching `*Repository` instances from the `ServiceRegistry` to pass to Presenters. Factories should only inject the top-level Domain Services into the Presenter.
 
 ---
 
@@ -198,6 +200,7 @@ The boundary between Layer 2 Services and Layer 3b Presenters is defined by stri
 - Services (L2) must NOT import: Views, Presenters, Factories
 - L0 Core must NOT import anything from L1-L5
 - Cross-component traffic: EventBus or props callbacks only (never direct sibling imports)
+- Presenters (L3b) must NOT consume Repositories → Services (L2) consume Repositories → Repositories consume Tier 2 Cache.
 ```
 
 ---
@@ -238,12 +241,14 @@ Before committing any component file, verify:
 - [ ] Uses `this.services.*` for all service calls (`Rule 4`)
 - [ ] Implements `constructor`, `injectServices`, `onInit`, `onStateChange`, `setState`, `autoDispose`, `destroy` (`Rule 4`)
 - [ ] No raw network I/O, payload normalization, domain validation, realtime handling, offline queuing, retry logic (`Rule 7`)
+- [ ] **No direct consumption or DI injection of L2 Repositories** (`Rule 4`)
 
 ### Factory (L3c)
 - [ ] No business logic, DOM building, service implementation (`Rule 5`)
 - [ ] Pulls services from `ServiceRegistry.getAll()` or receives as arg (`Rule 5`)
 - [ ] Calls `injectServices()` before `onInit()` (`Rule 5`)
 - [ ] Returns `{ mount, destroy }` with `presenter.destroy(); view.destroy()` ordering (`Rule 5`)
+- [ ] **No fetching `*Repository` instances from the `ServiceRegistry`** (`Rule 5`)
 
 ### Module Tier Compliance
 - [ ] Views only import Tier 1 utils directly (`Rule 2`)
@@ -259,6 +264,7 @@ Before committing any component file, verify:
 ### L2/L3 Boundary
 - [ ] Services contain no UI state, navigation, DOM, component imports, or view updates (`Rule 7`)
 - [ ] Presenters contain no raw I/O, payload normalization, domain validation, realtime protocols, offline queuing, retry logic (`Rule 7`)
+- [ ] **Presenters must NOT consume Repositories → Services consume Repositories → Repositories consume Tier 2 Cache** (`Rule 10`)
 
 ---
 
