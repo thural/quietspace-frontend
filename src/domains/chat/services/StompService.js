@@ -2,7 +2,7 @@ import { WebSocketService } from "@/modules/websocket";
 import { STOMP_DESTINATIONS } from "@/constants/stompPaths";
 import { useChatStore, useStompStore } from "@/modules/store/stores.js";
 import { emit, EVENT } from "@/core/EventBus";
-import { parsePayload } from "@/services/workers/payloadParserService";
+import { parsePayload } from "@/workers/payloadParserService";
 import { ZodError } from "zod";
 import { fromZodError } from 'zod-validation-error';
 import { SocketEventType } from "@/api/schemas/websocket";

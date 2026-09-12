@@ -18,7 +18,7 @@ class MockWorker {
 
 globalThis.Worker = MockWorker;
 
-const { parsePayload, terminateWorker } = await import('@/services/workers/payloadParserService');
+const { parsePayload, terminateWorker } = await import('@/workers/payloadParserService');
 
 describe('payloadParserService', () => {
     beforeEach(() => {

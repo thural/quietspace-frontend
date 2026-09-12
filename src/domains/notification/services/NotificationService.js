@@ -5,7 +5,7 @@ import { DomainErrorCode } from "@/services/types";
 import { WebSocketService } from "@/modules/websocket";
 import { STOMP_DESTINATIONS } from "@/constants/stompPaths";
 import { emit, EVENT, on } from "@/core/EventBus";
-import { parsePayload } from "@/services/workers/payloadParserService";
+import { parsePayload } from "@/workers/payloadParserService";
 import { useNotificationStore } from "@/modules/store/stores.js";
 
 export class NotificationService {

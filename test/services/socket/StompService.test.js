@@ -27,6 +27,9 @@ jest.unstable_mockModule('@/modules/store/stores.js', () => ({
   useStompStore: { getState: jest.fn(() => ({ clientContext: { subscribe: jest.fn(), isClientConnected: true } })) },
 }));
 
+jest.unstable_mockModule('@/workers/payloadParserService', () => ({
+  parsePayload: jest.fn().mockResolvedValue({ parsed: {}, results: { messageResponse: { success: false }, chatEvent: { success: false } } }),
+}));
 jest.unstable_mockModule('@/services/workers/payloadParserService', () => ({
   parsePayload: jest.fn().mockResolvedValue({ parsed: {}, results: { messageResponse: { success: false }, chatEvent: { success: false } } }),
 }));
