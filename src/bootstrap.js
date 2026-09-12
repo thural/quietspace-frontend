@@ -150,6 +150,8 @@ export function initializeServices() {
   chatMessagingService.setChatService(chatService);
   chatQueryService.setUserService(userService);
   notificationService.setGetSignedUser(store.getSignedUser.bind(store));
+  searchService.setUserService(userService);
+  searchService.setPostService(postService);
 }
 
 /**

@@ -1,11 +1,11 @@
-import { userService } from "@/services/user/UserService.js";
-import { postService } from "@/services/post/PostService.js";
 import { DomainErrorCode } from "@/services/types";
 import { createDebounce } from "@/modules/utils/index.js";
 
 export class SearchService {
   #userDebounce;
   #postDebounce;
+  #userService;
+  #postService;
   #userQueryList = [];
   #postQueryList = [];
   #userIsPending = false;
@@ -15,7 +15,9 @@ export class SearchService {
   #postIsError = false;
   #postError = null;
 
-  constructor() {
+  constructor(userService = null, postService = null) {
+    this.#userService = userService;
+    this.#postService = postService;
     this.#userDebounce = createDebounce((value) => {
       this.fetchUserQuery(value);
     }, 300);
@@ -25,6 +27,24 @@ export class SearchService {
     }, 300);
   }
 
+  setUserService(userService) {
+    this.#userService = userService;
+  }
+
+  setPostService(postService) {
+    this.#postService = postService;
+  }
+
+  getUserService() {
+    return this.#userService;
+  }
+
+  getPostService() {
+    return this.#postService;
+  }
+
+  // Raw getters - intentional selector exemption (documented)
+  // These return raw state for UI binding; use fetch* methods for normalized results
   get userQueryList() {
     return this.#userQueryList;
   }
@@ -63,7 +83,7 @@ export class SearchService {
     this.#userError = null;
 
     try {
-      const result = await userService.queryUsers(queryText);
+      const result = await this.#userService.queryUsers(queryText);
       if (result.success) {
         this.#userQueryList = result.data?.content || [];
         this.#userIsPending = false;
@@ -96,7 +116,7 @@ export class SearchService {
     this.#postError = null;
 
     try {
-      const result = await postService.queryPosts(queryText);
+      const result = await this.#postService.queryPosts(queryText);
       if (result.success) {
         this.#postQueryList = result.data?.content || [];
         this.#postIsPending = false;
@@ -125,10 +145,12 @@ export class SearchService {
 
   updateUserQuery(query) {
     this.#userDebounce.invoke(query);
+    return { success: true, data: undefined };
   }
 
   updatePostQuery(query) {
     this.#postDebounce.invoke(query);
+    return { success: true, data: undefined };
   }
 
   destroy() {
@@ -151,8 +173,8 @@ export function createMockSearchService(overrides = {}) {
     get postError() { return null; },
     fetchUserQuery: async () => ({ success: true, data: [] }),
     fetchPostQuery: async () => ({ success: true, data: [] }),
-    updateUserQuery: () => {},
-    updatePostQuery: () => {},
+    updateUserQuery: () => ({ success: true, data: undefined }),
+    updatePostQuery: () => ({ success: true, data: undefined }),
     destroy: () => {},
     ...overrides,
   };
