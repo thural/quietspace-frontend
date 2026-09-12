@@ -27,7 +27,7 @@ export default [
     settings: {
       'boundaries/elements': [
         { type: 'L0_Core', pattern: 'src/core/**', capture: ['path'] },
-        { type: 'L1_State', pattern: 'src/services/store/**', capture: ['path'] },
+        { type: 'L1_State', pattern: 'src/modules/store/stores.js', capture: ['path'] },
         { type: 'L2_Services', pattern: 'src/services/**', capture: ['path'] },
         { type: 'L3_MVP', pattern: 'src/components/**', capture: ['path'] },
         { type: 'L4_Platform', pattern: 'public/**', capture: ['path'] },
@@ -97,9 +97,30 @@ export default [
           selector: 'CallExpression[callee.name="getElementById"]',
           message: 'Direct getElementById forbidden in Presenters/Services',
         },
+{
+        selector: 'MemberExpression[object.name="document"][property.name="body"]',
+        message: 'document.body access forbidden in Presenters/Services',
+      },
+      {
+        selector: 'ImportExpression',
+        message: 'Dynamic imports (await import) are forbidden. L3 must use Factories, and L2 must use the bootstrap registry.',
+      },
+    ],
+    },
+  },
+  {
+    files: ['src/services/**/*.js'],
+    ignores: ['src/services/repositories/**/*.js'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
         {
-          selector: 'MemberExpression[object.name="document"][property.name="body"]',
-          message: 'document.body access forbidden in Presenters/Services',
+          patterns: [
+            {
+              group: ['**/modules/cache/**', '**/modules/persistence/**'],
+              message: 'Pattern B Violation: Only L2 Repositories may import cache or persistence modules. Domain Services must delegate to Repositories.',
+            },
+          ],
         },
       ],
     },

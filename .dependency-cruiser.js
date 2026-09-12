@@ -21,6 +21,12 @@ export default {
       from: { path: 'src/components' },
       to: { path: ['src/modules/websocket', 'src/modules/network', 'src/modules/cache', 'src/modules/store'] },
     },
+    {
+      name: 'pattern-b-repositories-only',
+      severity: 'error',
+      from: { path: 'src/services', pathNot: 'src/services/repositories' },
+      to: { path: ['src/modules/cache', 'src/modules/persistence'] },
+    },
   ],
   options: {},
 };
