@@ -1,0 +1,430 @@
+# Layered Project Architecture
+
+This document describes the target layering, per-layer responsibilities,
+and allowed communication / dependency directions.
+
+See `docs/patterns/` for formal documentation of each pattern referenced below.
+
+## Pattern Index
+
+The following 11 patterns are documented in `docs/patterns/` and enforced across the architecture layers:
+
+| # | Pattern | File | Key Concepts |
+|---|---------|------|-------------|
+| 1 | **Single Responsibility Principle** | `docs/patterns/single-responsibility.md` | View = DOM only; Presenter = business logic only |
+| 2 | **Open/Closed Principle** | `docs/patterns/open-closed-principle.md` | Extension via subclassing/hooks without modifying base |
+| 3 | **Liskov Substitution Principle** | `docs/patterns/liskov-substitution.md` | Behavioral subtyping contracts for `render()`, `destroy()`, `setState()` |
+| 4 | **Dependency Injection / IoC** | `docs/patterns/dependency-injection.md` | `ServiceRegistry` as IoC container, `injectServices()`, mocking |
+| 5 | **Explicit Lifecycle** | `docs/patterns/explicit-lifecycle.md` | `instantiate → render → bindEvents → destroy` pipeline |
+| 6 | **Observer / Pub-Sub** | `docs/patterns/observer-pub-sub.md` | EventBus signals, `deriveFromStore()`, unidirectional flow |
+| 7 | **Flyweight / Delegation** | `docs/patterns/flyweight-delegation.md` | `this.delegate()`, 1 listener for N children |
+| 8 | **Module Facade & Adapter** | `docs/patterns/module-facade-adapter.md` | Single facade exports, `validateAsync`, `createMock` |
+| 9 | **Component Composition** | `docs/patterns/component-composition.md` | Parent-Child factory injection, `mountChildren`, `renderItem` |
+| 10 | **State Derivation & Reconciliation** | `docs/patterns/state-derivation-reconciliation.md` | L1 store-driven state, `OfflineQueue`, deterministic conflict resolution |
+| 11 | **Resilience & Performance** | `docs/patterns/resilience-performance.md` | Three-tier error boundaries, `IntersectionObserver` virtualization, Web Workers |
+
+---
+
+## Layer overview (bottom = least dependent)
+
+```text
+L5  App Composition (App.js, bootstrap.js, Router, pages)
+         | calls only Factories, registers Services
+         v
+L4  Platform / PWA + Realtime Infra (sw.js, manifest, Background Sync)
+         | exposes registration / sync APIs to Services
+         v
+L3  MVP Components (View [dumb] + Presenter [brain] + Factory [wiring])
+         | View <-> Presenter via narrow interface; Presenter -> Services/Stores
+         v
+L2  Services (StompService singleton, hook/*Service, pwaService, OfflineQueue, errorService)
+         | pure logic + I/O, no DOM
+         v
+L1  Global State / Data Access (zustand stores, src/services/data/*, src/api/*, constants)
+         | stores + fetchers, no DOM, no View imports
+         v
+L0  Core Foundations (BaseView, BasePresenter, ViewPresenterFactory, ServiceRegistry,
+                       EventBus, delegation, dom, queryCache, createStore, Signal)
+         | zero app dependencies, pure JS + scoped DOM utils
+```
+
+Cross-cutting: **Module Facades** (`src/modules/`) — 13 infrastructure + cross-cutting modules
+with stable facade interfaces, DI registration, and test mocks. Replace scattered primitives
+in L0/L1/L2 with unified, swappable abstractions.
+
+### Module Categorization & Consumption Rules
+
+Modules are categorized into three distinct tiers governing which layers may import them directly versus through L2 encapsulation[cite: 13]:
+
+| Tier | Category | Modules | Allowed Consumers | Access Pattern |
+| :--- | :--- | :--- | :--- | :--- |
+| **Tier 1** | **Pure Utilities** | `utils/*` (string, date, type, data, storage, etc.) | L1, L2, **L3**, L4, L5 | **Direct Import** (no L2 wrapper required) |
+| **Tier 2** | **Infrastructure & Transport** | `websocket`, `network`, `pwa`, `persistence`, `cache` | **L2 Services Only** | **Encapsulated by L2** (Injected into L3 via DI) |
+| **Tier 3** | **Cross-Cutting Facades** | `router`, `validation`, `notification`, `logging` | L2 Services, **L3 Components** | **Context-Dependent** (UI flow = L3; Domain rules = L2) |
+
+Testing / lint (`test/`, `npm run lint`, `NODE_OPTIONS=--experimental-vm-modules jest`).
+Baseline: 111 suites / 1188 tests green; keep green after each phase.
+
+## L0 — Core Foundations (`src/core/`)
+
+Files: `BaseView.js`, `BasePresenter.js`, `ViewPresenterFactory.js`,
+`ServiceRegistry.js`, `EventBus.js`, `delegation.js`, `dom.js`,
+`queryCache.js`, `createStore.js`, `Signal.js`, `AbortManager.js`,
+`escapeHtml.js`, `mergeDeep.js`, `Router.js` (routing primitive only).
+
+Responsibilities:
+
+- `BaseView`: strict lifecycle `instantiate -> render -> bindEvents -> destroy` (**Explicit Lifecycle** pattern).
+  Provides `template()`, `render()`, `mountChildren()`, `bindEvents()`,
+  `setProps(partial)` + `patchProps(prev,next)` no-op hook,
+  `delegate(actionMap)`, `autoDispose(fn)`, `destroy()`,
+  scoped `$()` / `$$()`. Subclasses must honor the **Liskov Substitution Principle**: overriding `render()`, `destroy()`, `mountChildren()`, `bindEvents()`, or `setState()` must preserve base preconditions and postconditions — see `docs/patterns/liskov-substitution.md`.
+- `BasePresenter`: pure JS, no DOM. Owns `state`, `services`,
+  `injectServices()`, `setState()` + `onStateChange()`,
+  `autoDispose()`, `destroy()`. Subclasses must call `super.destroy()` and `super.setState()` — see **LSP** in `docs/patterns/liskov-substitution.md`.
+- `ViewPresenterFactory.createViewPresenterFactory(View, Presenter, services)`:
+  only place that constructs View+Presenter pairs and wires `mount/destroy`.
+- `ServiceRegistry`: `register(name, svc)`, `get(name)`, `getAll()`. Acts as the **IoC container** (**Dependency Injection / IoC** pattern — `docs/patterns/dependency-injection.md`).
+- `EventBus`: centralized pub/sub (**Observer / Pub-Sub** pattern — `docs/patterns/observer-pub-sub.md`). Presenters derive domain state from L1 via `deriveFromStore()` rather than local caches.
+- `delegation.js`: `createDelegationTracker(element, actionMap)` — implements the **Flyweight / Delegation** pattern (**`docs/patterns/flyweight-delegation.md`**).
+- `queryCache.js`, `createStore.js`, `Signal.js`: cache/store primitives.
+
+Depends on: nothing in the app.
+
+Used by: all upper layers.
+
+Forbidden: importing `src/services/*`, `src/components/*/`, `src/api/*`,
+`src/pages/*`; any `document.querySelector` (use `this.$`).
+
+---
+ 
+## Module Facades (`src/modules/`) — Cross-Cutting Layer
+
+Governed by the **Module Facade & Adapter** pattern (**`docs/patterns/module-facade-adapter.md`**). Every module exports a single facade object, a registration function, a `createMock` factory, and JSDoc types. Validation module supports the **Adapter Pattern** for Zod-ready swapping via `registerSchemaAdapter` and `validateAsync`. Store module provides **primitive-only** abstractions (`createStore`, `signal`, `computed`, `persist`); domain schemas live in L1.
+ 
+### Module Categories
+ 
+| Category | Modules | Purpose |
+|----------|---------|---------|
+| **Infrastructure** | `network`, `websocket`, `cache`, `store` | HTTP, real-time, caching, state primitives |
+| **Cross-Cutting** | `validation`, `error`, `auth`, `logging`, `connectivity`, `persistence`, `config`, `notification` | App-wide concerns with swappable implementations |
+| **Platform** | `pwa`, `router` | PWA/offline, navigation |
+| **Utilities** | `utils/` (date, string, storage, type, data, enum, assertion, notification, random) | Pure helper functions, no side effects |
+ 
+### The WebSocket Boundary (Critical)
+ 
+The **websocket module** (`WebSocketService`) sits in the **Infrastructure** category and must remain **strictly domain-agnostic**. It provides only raw transport primitives:
+ 
+| Primitive | Purpose |
+|-----------|---------|
+| `connect()` / `disconnect()` | Raw WebSocket/STOMP connection lifecycle |
+| `subscribe(topic, callback)` | Generic STOMP subscription, returns unsubscribe function |
+| `send(destination, message)` | Raw STOMP frame send |
+| `onConnectionChange(cb)` | Connection state notifications (connected/disconnected/reconnecting) |
+| `offlineQueue.enqueue(mutation)` | Generic offline mutation queuing |
+ 
+**Forbidden in the websocket module:**
+- Domain-specific STOMP destination constants (e.g., `SUB_CHAT_EVENT`, `SUB_NOTIFICATIONS`)
+- Domain event schemas (`ChatEventSchema`, `NotificationEventSchema`)
+- Application event emissions (`EVENT.CHAT_MESSAGE`, `EVENT.NOTIFICATION_RECEIVED`)
+- Business logic for message routing, seen-state handling, etc.
+ 
+**L2 `StompService` (in `src/services/socket/StompService.js`)** owns the domain layer:
+- Singleton with lazy init, exponential backoff, heartbeat handling
+- Knows domain-specific STOMP destinations (`STOMP_DESTINATIONS.SUB_CHAT_EVENT`, etc.)
+- Parses domain event schemas (`ChatEventSchema`, `NotificationEventSchema`)
+- Emits domain events (`EVENT.CHAT_MESSAGE`, `EVENT.NOTIFICATION_RECEIVED`)
+- Handles application-specific logic: seen-state, message deduplication, optimistic UI updates
+ 
+**Rule**: The websocket module knows **nothing** about `/topic/feed`, `/user/queue/chat`, `ChatEventSchema`, or `EVENT.CHAT_MESSAGE`. The L2 `StompService` is the **sole domain manager** that consumes the websocket module's primitives to implement application-specific logic.
+ 
+---
+ 
+## Module Facade Contract (Enforced)
+
+Every module **MUST** provide:
+
+```javascript
+// 1. Main facade (stable API)
+export const ModuleNameService = { ... };
+
+// 2. Registration function
+export function registerModuleNameService(registry) { ... }
+
+// 3. Mock factory
+export function createMockModuleNameService(overrides = {}) { ... }
+
+// 4. Types in types.js (JSDoc typedefs)
+```
+
+- **Adapter Pattern**: Validation module ready for Zod swap via schema adapters
+
+### Design Principles
+
+- **Facade Pattern**: One export per module (`ModuleNameService`)
+- **Dependency Inversion**: Consumers depend on facade, not implementation
+- **Swappable**: Implementation hidden; can swap `fetch` → `axios` → `ky` without consumer changes
+- **Testable**: `createMockModuleNameService()` in every module
+- **JSDoc Types**: IDE support without TypeScript
+- **Zero Legacy**: Delete old code after migration, no shims
+- **Adapter Pattern**: Validation module ready for Zod swap via schema adapters
+
+### Module Implementations
+
+| Module | Facade | Key Features | Source Migration |
+|--------|--------|--------------|------------------|
+| `utils/date` | `DateUtils` | format, parse, relative time | `src/utils/dateUtils.js` |
+| `utils/string` | `StringUtils` | truncate, slugify, escape | `src/utils/stringUtils.js` |
+| `utils/storage` | `StorageUtils` | local/sessionStorage JSON wrappers | `src/utils/storageUtils.js` |
+| `utils/type` | `TypeUtils` | guards, coercion, shapes | `src/utils/typeUtils.js` |
+| `utils/data` | `DataUtils` | transform, compare, merge | `src/utils/dataUtils.js` + `src/core/mergeDeep.js` |
+| `utils/enum` | `EnumUtils` | values, flags | `src/utils/enumUtils.js` |
+| `utils/assertion` | `AssertionUtils` | assert, invariant, unreachable | `src/utils/assertions.js` |
+| `utils/notification` | `NotificationUtils` | format, group | `src/utils/notificationUtils.js` |
+| `utils/random` | `RandomUtils` | pfp, id generation | `src/utils/randomPfp.js` |
+| `network` | `NetworkService` | get/post/put/patch/delete, interceptors, auth token | `src/api/client.js` + `src/utils/fetchUtils.js` + `src/api/errors.js` |
+| `websocket` | `WebSocketService` | connect/disconnect/subscribe/send, STOMP, offline queue | `src/services/socket/` |
+| `cache` | `CacheService` | get/set/invalidate/clear/subscribe | `src/core/queryCache.js` |
+| `store` | `StoreService` | createStore, signal, computed, persist | `src/services/store/zustand.js` + `src/core/Signal.js` + `src/core/createStore.js` |
+| `validation` | `ValidationService` | validate*, registerValidator, schemas, adapter pattern | `src/services/validation/` + `src/utils/validations.js` + `src/api/schemas/` |
+| `pwa` | `OfflineService` | register, requestSync, onOnline, isOnline | `src/services/pwaService.js` |
+| `router` | `RouterService` | navigate, goBack, registerRoute, guards | `src/core/Router.js` + `src/services/hook/shared/navigationService.js` |
+| `logging` | `LoggerService` | debug/info/warn/error, levels, transports | (new) replaces `console.*` |
+| `connectivity` | `ConnectivityService` | isOnline, onChange, check | (new) wraps `navigator.onLine` |
+| `persistence` | `PersistenceService` | localStorage/sessionStorage unified | (new) |
+| `config` | `ConfigService` | env vars, feature flags, defaults | (new) wraps `import.meta.env` |
+| `notification` | `NotificationService` | socket + badge services | `src/services/hook/notification/` + `src/services/hook/navbar/notificationService.js` |
+
+### Dependency Rules
+
+```text
+Module Facades (cross-cutting)
+    |
+    +-- Can depend on: L0 Core Foundations only (ServiceRegistry, EventBus, BaseView, etc.)
+    |
+    +-- L1 (Global State) can depend on: Module Facades + L0
+    |
+    +-- L2 (Services) can depend on: Module Facades + L1 + L0
+    |
+    +-- L3 (MVP) can depend on: Module Facades (via DI) + L2 + L1 + L0
+    |
+    +-- L5 (App) registers: Module Facades + L2 in bootstrap.js
+```
+
+- **L3 Component Module Imports**:
+  - **Allowed (Direct)**: May directly import Tier 1 Pure Utilities (`@/modules/utils/*`) for UI formatting/transformations[cite: 13].
+  - **Allowed (Conditional)**: May directly import Tier 3 Facades (`router`, `validation`) strictly for view navigation and UI state checks[cite: 13].
+  - **FORBIDDEN (Direct Infrastructure)**: MUST NOT directly import Tier 2 Infrastructure (`websocket`, `network`, `pwa`, `persistence`)[cite: 13]. L3 Presenters must access transport/I/O capabilities strictly via L2 Services injected via DI (`this.services.*`)[cite: 13].
+  - **FORBIDDEN (Direct State Mutations)**: MUST NOT import store primitives directly to mutate global state; Presenters must read via `deriveFromStore()` and dispatch mutations through L1/L2 actions[cite: 13].
+
+Forbidden: Module facades importing from L1-L5. They are the foundation for upper layers.
+
+---
+
+## L1 — Global State / Data Access
+
+Files: `src/modules/store/stores.js`, `src/modules/store/selectors.js`,
+`src/api/*`, `src/constants/*`.
+
+Responsibilities:
+
+- Own shared client state (auth, chat, feed snapshots) and fetch/transform helpers.
+- No DOM access, no View imports, no STOMP lifecycle.
+- Expose subscribe/get/mutate APIs consumed by L2 and L3-Presenter only.
+- Provide selectors (`getSignedUser`, `getSignedUserElseThrow`) for signed-in user access.
+
+Depends on: L0 only (`createStore`, `queryCache`, `Signal`).
+
+Used by: L2 Services, L3 Presenters.
+
+Forbidden: importing Views, Presenters, Factories, Router pages; direct DOM work.
+
+## L2 — Services
+
+Files: `src/services/socket/StompService.js` (singleton),
+`src/services/socket/OfflineQueue.js`, `src/services/socket/useSocket.js`,
+`src/services/hook/*/*Service.js` (e.g. `feed/feedService.js`,
+`feed/postService.js`, `feed/reactionService.js`, `chat/chatService.js`),
+`src/services/pwaService.js`, `src/services/errorService.js`.
+
+Responsibilities:
+
+- `StompService`: sole WebSocket owner. Singleton with lazy init,
+  reconnect with exponential backoff, heartbeat handling,
+  central `subscribe(topic, cb)` / `unsubscribe` / `send()`.
+  Components never open sockets directly.
+- Hook services: API calls, payload transform, validation, optimistic-update helpers.
+- `OfflineQueue`: IndexedDB-backed mutation queue + `enqueueAndSync()`;
+  calls `pwaService.requestBackgroundSync()`.
+- `pwaService`: SW registration, `registerBackgroundSync()`,
+  `requestBackgroundSync()`, push handling glue.
+- No DOM access.
+
+Depends on: L0 + L1.
+
+Used by: L3 Presenters (via DI only), L5 bootstrap registration.
+
+Communication:
+
+- Upward to Presenter: return values / promises, subscription callbacks,
+  EventBus emits.
+- Downward to L1: store reads/writes, `api/*` calls.
+- Forbidden: importing Views/Presenters/Factories; calling
+  `view.*` methods; touching `this.element`.
+
+DI rule: Services are registered once in `src/bootstrap.js`
+(`ServiceRegistry.register(...)`) and injected into Presenters by
+Factories. Views never import Services directly.
+
+> **Authoritative Specification:** See `docs/architecture/service-layer-architecture.md` for the full L2 service contract, taxonomy, and DI pipeline.
+
+### Repository Pattern (Pattern B) — Enforced
+
+- **Repositories** (`src/services/repositories/`) exclusively encapsulate Tier 2 Cache/Persistence (`cache`, `persistence`). They own cache key definitions and infinite-page transformations.
+- **Domain Services** (`src/services/<domain>/`) exclusively encapsulate Tier 2 Transport (`network`, `websocket`). They delegate persistence to injected Repositories.
+- **Direct `invalidateQueries` / `getQueryData` / `setQueryData` calls in Domain Services are forbidden** — must delegate via Repository.
+- Shared cache key builders (e.g., `postCacheKeys`) exported from `PostRepository` for cross-repo invalidation.
+
+---
+
+## L3 — MVP Components (`src/components/{domain}/{component-name}/`)
+
+Split into three sub-roles governed by the **Component Composition & Factory Method** pattern (**`docs/patterns/component-composition.md`**).
+
+### State Management Discipline (L3b)
+
+- **Unidirectional flow:** If a post is liked, the Presenter must immediately dispatch the mutation to L1 Global State. All relevant Presenters should derive their state from L1 — never maintain isolated, divergent copies of domain data. (**State Derivation & Reconciliation** pattern — `docs/patterns/state-derivation-reconciliation.md`)
+- **EventBus scope:** Limit the L0 `EventBus` to transient, app-wide signals (e.g., `APP_OFFLINE`, `WS_RECONNECTING`). Do not pass heavy data payloads through the EventBus; this creates invisible dependencies and race conditions that bypass L1 entirely. (**Observer / Pub-Sub** pattern — `docs/patterns/observer-pub-sub.md`)
+- **State derivation rule:** Presenters must read domain data from L1 Stores via `deriveFromStore(key, deriveFn, defaultValue)`, tracking sources in `_stateSources` (`'store'`, `'store-fallback'`, `'local'`). Never maintain isolated domain copies.
+
+### LSP Subtyping Contract (All L3 Classes)
+
+All View and Presenter subclasses must honor the **Liskov Substitution Principle** (`docs/patterns/liskov-substitution.md`):
+
+- **`render()`**: Must set `this.element` and return it. Must ensure `mountChildren()` and `bindEvents()` are called (via `super.render()` or manually).
+- **`destroy()`**: Must recursively destroy `this.children`, run all `this.disposers`, remove DOM, set `this.element = null`. Must be idempotent. Subclasses may add cleanup before/after `super.destroy()`.
+- **`mountChildren()`**: Must push all child instances into `this.children` for recursive teardown.
+- **`bindEvents()`**: Must pair every `addEventListener` with `autoDispose(() => removeEventListener(...))`.
+- **`setState()`**: Must call `this.onStateChange(prevState, nextState)` after merging state.
+- **`onStateChange()`**: Must drive View updates via `this.view.updateXxx()` or `this.view.setXxx()`.
+
+### L3c — Factory (wiring only)
+
+Factories implement the **Factory Method** sub-pattern (**`docs/patterns/component-composition.md`**):
+
+- Sole constructor of View+Presenter pairs.
+- Pull services from `ServiceRegistry.getAll()`, call `presenter.injectServices(services)`, call `presenter.onInit(props)`.
+- Return `{ mount(container), destroy() }` with
+  `presenter.destroy(); view.destroy();` ordering.
+- No business logic, no DOM building.
+- Depends on: L0 (`ViewPresenterFactory`, `ServiceRegistry`), L3a+L3b classes.
+- Used by: L5 Router/pages.
+
+Parent Factories compose Child Factories by injecting them as props via `mountChildren()` — never via direct View instantiation in business logic. Stateless leaf views use `createViewFactory()` for a `{ mount, destroy }` interface. Virtualized lists receive `renderItem` builders that return `{ mount, destroy }` adapters.
+
+## L3b — Presenter Validation & Error Isolation
+
+Governed by the **Resilience & Performance** pattern (**`docs/patterns/resilience-performance.md`**), which defines a **three-tier error boundary** strategy:
+
+- **Tier 1 (Factory):** `ViewPresenterFactory` wraps `presenter.onInit()` in `try/catch`; on failure, destroys both Presenter and View and re-throws.
+- **Tier 2 (Presenter):** `createPresenterErrorBoundary()` wraps `onInit` with error handling, calls `presenter.view.setError()` or `onFallback()` for inline fallback UI.
+- **Tier 3 (Router):** `router.js` wraps component mounting in `try/catch`; on failure, mounts an inline fallback with retry button.
+
+Key utilities: `destroyComponentPair(presenter, view)` for safe teardown, `mountFallbackUI({ container, message, onRetry })` for inline fallback rendering.
+
+- **Dedicated validation service:** Extract complex input validation from Presenters into a dedicated L2 Validation Service. This keeps Presenters purely focused on flow coordination and keeps validation logic easily testable.
+- **Orchestrator error boundaries:** Wrap Presenter `onInit` and data parsing in L5 View Orchestrators with `try/catch` to catch localized failures. Destroy the broken component pair and mount a fallback UI without crashing the entire routing layer.
+- **State derivation rule:** Presenters must read domain data from L1 Global State via `deriveFromStore()`, never maintain isolated copies that can drift out of sync.
+
+## L4 — Platform / PWA + Realtime Infra
+
+Files: `public/sw.js`, `public/manifest.json`, `public/index.html`
+(manifest link, theme-color), `src/services/pwaService.js` glue
+(service impl lives in L2; SW script + manifest live here).
+
+Responsibilities:
+
+- SW `install` (cache-first shell: HTML/CSS/JS), `activate` (purge old caches),
+  `fetch` (network-first API, cache-first static), `sync` (`sync-queue` flush),
+  `push` (notifications), `SKIP_WAITING`.
+- Manifest for installability (`start_url`, `display: standalone`, icons).
+- Background Sync: app calls `registration.sync.register('sync-queue')`;
+  SW `sync` event flushes `OfflineQueue`.
+
+Depends on: browser APIs; build output.
+
+Used by: L2 (`OfflineQueue`, `pwaService`).
+
+Forbidden: importing app Views/Presenters; business logic in SW beyond
+cache routing + queue flush trigger.
+
+## L5 — App Composition (`src/App.js`, `src/bootstrap.js`, `src/pages/`, `src/core/Router.js` usage)
+
+Responsibilities:
+
+- `bootstrap.js`: register all L2 services once in `ServiceRegistry`.
+- `App.js`: routes map paths to factory functions only
+  (e.g. `component: createFeedContainerFactory()`), never to View classes.
+- Pages (`pages/feed/FeedPage.js`, `pages/auth/AuthPage.js`):
+  call factory `mount()`, on navigation call `instance.destroy()`
+  so `destroy()` recurses into `children` + `disposers`.
+- `Router.js`: call `currentInstance.destroy()` on route change.
+
+Depends on: L0-L4 (consumes Factories + ServiceRegistry).
+
+Forbidden: direct `new XxxView()`, direct service instantiation in routes,
+business logic in pages.
+
+## Dependency rules (enforced)
+
+Allowed direction is strictly downward (higher number may depend on lower
+number; never upward):
+
+```text
+L5 -> L3c -> { L3a, L3b } -> L2 -> L1 -> Module Facades -> L0
+L4 <-> L2 (platform API boundary only)
+```
+
+- **Module Facades** sit between L1 and L0. L1, L2, L3, L5 may depend on them.
+- Module Facades depend **only** on L0 (ServiceRegistry, EventBus, BaseView, etc.).
+- Views (L3a) must not import Services (L2), Stores (L1 beyond props),
+  sibling Views, or `document`. (**Single Responsibility Principle** — `docs/patterns/single-responsibility.md`)
+- Presenters (L3b) must not touch DOM or import Views/Factories/Router.
+  Presenters must use `this.services.*` via DI, never direct imports.
+  (**Dependency Injection / IoC** pattern — `docs/patterns/dependency-injection.md`)
+- Services (L2) must not import Views/Presenters/Factories.
+- L0 must not import anything from L1-L5.
+- Cross-component traffic goes via EventBus (L0) or props callbacks,
+  never via direct sibling imports. (**Observer / Pub-Sub** pattern — `docs/patterns/observer-pub-sub.md`)
+- Event listeners: prefer `this.delegate()` (**Flyweight / Delegation** pattern — `docs/patterns/flyweight-delegation.md`);
+  any raw `addEventListener` must be paired with `autoDispose(() => removeEventListener(...))`.
+- Rendering: `setProps/patchProps` for prop-only changes; `render()` only
+  for mount or structural change; never keep thousands of feed nodes
+  (**Component Composition** pattern — `docs/patterns/component-composition.md`).
+- Virtualization: `IntersectionObserver` renders only visible items + buffer
+  (**Resilience & Performance** pattern — `docs/patterns/resilience-performance.md`).
+- Animations: `transform` / `opacity` (+ `will-change`), never `top/left/height`
+  loops; heavy work (large STOMP JSON, image compression, search index)
+  goes to Web Workers (**Resilience & Performance** pattern — `docs/patterns/resilience-performance.md`).
+- Subclassing: all overrides must preserve base contracts for render/destroy/mountChildren/bindEvents/setState
+  (**Liskov Substitution Principle** — `docs/patterns/liskov-substitution.md`).
+- State management: Presenters derive from L1 via `deriveFromStore()`, never maintain isolated domain copies
+  (**State Derivation & Reconciliation** pattern — `docs/patterns/state-derivation-reconciliation.md`).
+- Offline queue: mutations use `idempotentKey` and `CONFLICT_STRATEGY` for deterministic conflict resolution
+  (**State Derivation & Reconciliation** pattern — `docs/patterns/state-derivation-reconciliation.md`).
+- Error boundaries: three-tier strategy (factory → presenter → router) with `destroyComponentPair` and `mountFallbackUI`
+  (**Resilience & Performance** pattern — `docs/patterns/resilience-performance.md`).
+
+## Success criteria traceability
+
+- No View contains API/STOMP/state logic -> enforced by L3a Forbidden list (**Single Responsibility Principle** — `docs/patterns/single-responsibility.md`).
+- All Presenters pure JS, no DOM -> enforced by L3b Forbidden list (**Single Responsibility Principle**).
+- Services injected, not imported by Views -> L2 DI rule + L3a Forbidden list (**Dependency Injection / IoC** — `docs/patterns/dependency-injection.md`).
+- Factory lifecycle used everywhere -> L3c sole-constructor rule + L5 route rule (**Explicit Lifecycle** — `docs/patterns/explicit-lifecycle.md`).
+- Subclass contracts preserved -> **Liskov Substitution Principle** — `docs/patterns/liskov-substitution.md`.
+- State flows unidirectionally from L1 -> **State Derivation & Reconciliation** — `docs/patterns/state-derivation-reconciliation.md`.
+- Error boundaries isolate failures -> **Resilience & Performance** — `docs/patterns/resilience-performance.md`.
+- Functionality preserved + tests green -> L5 destroy-chain + cross-cutting suite.
+- Module facades provide single stable API -> **Module Facade & Adapter** — `docs/patterns/module-facade-adapter.md`.
+- Cache keys and infinite-page transforms isolated in Repositories; services delegate via Repository (**Pattern B** — `docs/architecture/service-layer-architecture.md`).
+- No direct `invalidateQueries` / `getQueryData` / `setQueryData` in Domain Services — must delegate via Repository.
