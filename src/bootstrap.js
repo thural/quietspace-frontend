@@ -12,7 +12,7 @@ import { ValidationService, registerValidationService } from '@/modules/validati
 import { OfflineService, registerPWAService } from '@/modules/pwa/index.js';
 import { RouterService, registerRouterService } from '@/modules/router/index.js';
 import { ErrorService, registerErrorService } from '@/modules/error/index.js';
-import { useAuthStore } from '@/modules/store/stores.js';
+import { useAuthStore } from '@/domains/auth/stores/useAuthStore.js';
 import { initStompService, getStompService } from '@/domains/chat/services/StompService.js';
 import { registerAuthServices } from '@/domains/auth/index.js';
 import { registerChatServices } from '@/domains/chat/index.js';

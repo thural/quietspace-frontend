@@ -27,8 +27,30 @@ jest.unstable_mockModule('@/modules/store/stores.js', () => ({
   useStompStore: { getState: jest.fn(() => ({ clientContext: { subscribe: jest.fn(), isClientConnected: true } })) },
 }));
 
-jest.unstable_mockModule('@/workers/payloadParserService', () => ({
-  parsePayload: jest.fn().mockResolvedValue({ parsed: {}, results: { messageResponse: { success: false }, chatEvent: { success: false } } }),
+jest.unstable_mockModule('@/api/schemas/websocket', () => ({
+  SocketEventType: {
+    CONNECT: 'CONNECT',
+    DISCONNECT: 'DISCONNECT',
+    DELETE_MESSAGE: 'DELETE_MESSAGE',
+    SEEN_MESSAGE: 'SEEN_MESSAGE',
+    LEFT_CHAT: 'LEFT_CHAT',
+    EXCEPTION: 'EXCEPTION',
+    ERROR: 'ERROR',
+    RECONNECT: 'RECONNECT',
+  },
+}));
+
+jest.unstable_mockModule('@/constants/stompPaths', () => ({
+  CHAT_SEND: '/app/private/chat',
+  CHAT_DELETE: '/app/private/chat/delete',
+  CHAT_SEEN: '/app/private/chat/seen',
+  CHAT_JOIN: '/app/private/chat/join',
+  CHAT_LEAVE: '/app/private/chat/leave',
+  USER_SET_STATUS: '/app/user/setOnlineStatus',
+  USER_ONLINE_USERS: '/app/user/onlineUsers',
+  SUB_CHAT_EVENT: (id) => `/user/${id}/private/chat/event`,
+  SUB_CHAT_MESSAGE: (id) => `/user/${id}/private/chat`,
+  SUB_ERROR: (id) => `/user/${id}/error`,
 }));
 
 jest.unstable_mockModule('@/core/EventBus', () => ({
