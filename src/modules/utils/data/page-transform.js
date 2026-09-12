@@ -8,7 +8,7 @@
  * @returns {object} A new infinite data object with the transformed page
  * @throws {Error} If the page is not found
  */
-export function transformInfinetePages(data, entityId, pagePredicate, transformer, entity) {
+export function transformInfinitePages(data, entityId, pagePredicate, transformer, entity) {
   const pageIndex = data.pages.findIndex(page => pagePredicate(page, entityId));
 
   if (pageIndex === -1) throw new Error("page not found");

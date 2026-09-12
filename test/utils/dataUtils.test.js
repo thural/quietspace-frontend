@@ -10,7 +10,7 @@ const {
   isPageMatchesByNumber,
   pushToPageContent,
   setEntityContentSeen,
-  transformInfinetePages,
+  transformInfinitePages,
   updateEntityContent
 } = DataUtils;
 
@@ -121,7 +121,7 @@ describe('DataUtils', () => {
                 createPage([{ id: 2, name: 'Bob', createDate: '2024-01-01' }]),
             ]);
 
-            const result = transformInfinetePages(data, 2, isPageIncludesEntity, filterPageContentById);
+            const result = transformInfinitePages(data, 2, isPageIncludesEntity, filterPageContentById);
             expect(result.pages[0].content).toHaveLength(1);
             expect(result.pages[1].content).toHaveLength(0);
         });
@@ -131,7 +131,7 @@ describe('DataUtils', () => {
                 createPage([{ id: 1, name: 'Alice', createDate: '2024-01-01' }]),
             ]);
 
-            expect(() => transformInfinetePages(
+            expect(() => transformInfinitePages(
                 data, 99, isPageIncludesEntity, filterPageContentById
             )).toThrow('page not found');
         });

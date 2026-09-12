@@ -11,7 +11,7 @@ export function createMockDataUtils(overrides = {}) {
     filterPageContentById: vi.fn((page, id) => ({ ...page, content: page.content.filter(e => e.id !== id) })),
     isPageIncludesEntity: vi.fn(() => false),
     isPageMatchesByNumber: vi.fn(() => false),
-    transformInfinetePages: vi.fn((data) => data),
+    transformInfinitePages: vi.fn((data) => data),
     setEntityContentSeen: vi.fn((page) => page),
     updateEntityContent: vi.fn((page) => page),
     pushToPageContent: vi.fn((data) => data),

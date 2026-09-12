@@ -6,7 +6,7 @@
  * @property {function(object, string|number): object} filterPageContentById
  * @property {function(object, string|number): boolean} isPageIncludesEntity
  * @property {function(object, number): boolean} isPageMatchesByNumber
- * @property {function(object, string|number, function, function, object=): object} transformInfinetePages
+ * @property {function(object, string|number, function, function, object=): object} transformInfinitePages
  * @property {function(object, string|number): object} setEntityContentSeen
  * @property {function(object, string|number, object=): object} updateEntityContent
  * @property {function(object, object, function): object} pushToPageContent

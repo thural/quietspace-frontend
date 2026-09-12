@@ -1,11 +1,13 @@
 import { createViewPresenterFactory } from '@/core/ViewPresenterFactory';
 import { OverlayWithStoreView } from './OverlayWithStore.js';
 import { OverlayWithStorePresenter } from './OverlayWithStorePresenter.js';
-import { viewStore } from '@/modules/store/stores.js';
+import { ServiceRegistry } from '@/core/ServiceRegistry';
+
+const { store } = ServiceRegistry.getAll();
 
 export const OverlayWithStoreFactory = createViewPresenterFactory(
   OverlayWithStoreView,
   OverlayWithStorePresenter,
-  { viewStore }
+  { viewStore: store }
 );
 export default OverlayWithStoreFactory;

@@ -1,5 +1,5 @@
 import { isMatchingEntity, isNotMatchingById, isMatchingById, filterPageContentById, isPageIncludesEntity, isPageMatchesByNumber } from './transform.js';
-import { transformInfinetePages, setEntityContentSeen, updateEntityContent, pushToPageContent } from './page-transform.js';
+import { transformInfinitePages, setEntityContentSeen, updateEntityContent, pushToPageContent } from './page-transform.js';
 import { deepEqual, shallowEqual } from './compare.js';
 import { mergeDeep } from './merge.js';
 import { formatPhotoData } from './photo.js';
@@ -14,7 +14,7 @@ export const DataUtils = {
   filterPageContentById,
   isPageIncludesEntity,
   isPageMatchesByNumber,
-  transformInfinetePages,
+  transformInfinitePages,
   setEntityContentSeen,
   updateEntityContent,
   pushToPageContent,

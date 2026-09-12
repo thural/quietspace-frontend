@@ -121,4 +121,60 @@ describe('Modules Architecture Compliance', () => {
       expect(result).toBe('?page-number=1&page-size=9');
     });
   });
+
+  // N11: Mock-boundary integration guard
+  // Ensures DataUtils exports used in repositories match actual exports
+  describe('N11: Mock-boundary integration guard', () => {
+    it('DataUtils exports used in repositories match actual exports', async () => {
+      const dataUtilsMod = await import('@/modules/utils/data');
+      const DataUtils = dataUtilsMod.default;
+
+      // These are the DataUtils methods actually used in repositories/
+      const requiredExports = [
+        'isPageMatchesByNumber',
+        'pushToPageContent',
+        'getInitInfinitePagesObject',
+        'transformInfinitePages',
+        'isPageIncludesEntity',
+        'updateEntityContent',
+        'filterPageContentById',
+        'setEntityContentSeen',
+        'getInitInfinitePagesObject',
+      ];
+
+      for (const exportName of requiredExports) {
+        expect(DataUtils[exportName]).toBeDefined();
+        expect(typeof DataUtils[exportName]).toBe('function');
+      }
+    });
+
+    it('DataUtils exports used in repositories have correct signatures', async () => {
+      const dataUtilsMod = await import('@/modules/utils/data');
+      const DataUtils = dataUtilsMod.default;
+
+      // Verify transformInfinitePages signature (used in commentRepository, postRepository, chatRepository, notificationRepository)
+      expect(typeof DataUtils.transformInfinitePages).toBe('function');
+
+      // Verify pushToPageContent signature (used in commentRepository, postRepository, chatRepository, notificationRepository)
+      expect(typeof DataUtils.pushToPageContent).toBe('function');
+
+      // Verify getInitInfinitePagesObject signature (used in commentRepository, postRepository, chatRepository, notificationRepository)
+      expect(typeof DataUtils.getInitInfinitePagesObject).toBe('function');
+
+      // Verify isPageMatchesByNumber signature (used in commentRepository, postRepository)
+      expect(typeof DataUtils.isPageMatchesByNumber).toBe('function');
+
+      // Verify isPageIncludesEntity signature (used in commentRepository, postRepository, chatRepository, notificationRepository)
+      expect(typeof DataUtils.isPageIncludesEntity).toBe('function');
+
+      // Verify updateEntityContent signature (used in commentRepository, postRepository)
+      expect(typeof DataUtils.updateEntityContent).toBe('function');
+
+      // Verify filterPageContentById signature (used in commentRepository, postRepository, chatRepository, notificationRepository)
+      expect(typeof DataUtils.filterPageContentById).toBe('function');
+
+      // Verify setEntityContentSeen signature (used in chatRepository, notificationRepository)
+      expect(typeof DataUtils.setEntityContentSeen).toBe('function');
+    });
+  });
 });

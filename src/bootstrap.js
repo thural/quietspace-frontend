@@ -149,6 +149,7 @@ export function initializeServices() {
   chatMessagingService.setUserService(userService);
   chatMessagingService.setChatService(chatService);
   chatQueryService.setUserService(userService);
+  const { store } = ServiceRegistry.getAll();
   notificationService.setGetSignedUser(store.getSignedUser.bind(store));
   searchService.setUserService(userService);
   searchService.setPostService(postService);
