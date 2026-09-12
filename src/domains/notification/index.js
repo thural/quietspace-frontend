@@ -1,7 +1,7 @@
-import { NotificationService } from './services/NotificationService.js';
+import { NotificationService, notificationService } from './services/NotificationService.js';
 
-export { NotificationService };
+export { NotificationService, notificationService };
 
 export function registerNotificationServices(registry) {
-  registry.register('notification', new NotificationService());
+  registry.register('notification', notificationService);
 }

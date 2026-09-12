@@ -1,7 +1,7 @@
-import { SearchService } from './services/SearchService.js';
+import { SearchService, searchService } from './services/SearchService.js';
 
-export { SearchService };
+export { SearchService, searchService };
 
 export function registerSearchServices(registry) {
-  registry.register('search', new SearchService());
+  registry.register('search', searchService);
 }
