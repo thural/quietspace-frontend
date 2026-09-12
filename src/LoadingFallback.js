@@ -1,4 +1,4 @@
-import FullLoadingOverlay from './components/shared/FullLoadingOverlay.js';
+import FullLoadingOverlay from '@/domains/shared/components/FullLoadingOverlay.js';
 
 let instance = null;
 
