@@ -98,4 +98,13 @@ export class PostRepository {
   }
 }
 
+// Shared cache key builders for cross-repo invalidation
+export const postCacheKeys = {
+  feed: ["posts"],
+  byUser: (userId) => ["posts", userId],
+  byId: (postId) => ["posts", postId],
+  saved: ["posts", "saved"],
+  replied: ["posts", "replied"],
+};
+
 export const postRepository = new PostRepository();

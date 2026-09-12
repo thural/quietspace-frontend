@@ -1,5 +1,5 @@
 import { fetchSaveSettings, fetchUploadPhoto } from "@/api/requests/userRequests";
-import { invalidateQueries } from "@/modules/cache";
+import { userRepository } from "@/services/repositories/userRepository";
 import { emit, EVENT } from "@/core/EventBus";
 import { DomainErrorCode } from "@/services/types";
 
@@ -7,7 +7,7 @@ export class ProfileService {
   async saveProfileSettings(settingsForm) {
     try {
       const data = await fetchSaveSettings(settingsForm);
-      invalidateQueries(["user"]);
+      userRepository.invalidateCurrentUser();
       emit(EVENT.SETTINGS_UPDATED, { settings: data, updatedAt: Date.now() });
       return { success: true, data };
     } catch (error) {
@@ -22,7 +22,7 @@ export class ProfileService {
   async uploadProfilePhoto(formData) {
     try {
       const data = await fetchUploadPhoto(formData);
-      invalidateQueries(["user"]);
+      userRepository.invalidateCurrentUser();
       return { success: true, data };
     } catch (error) {
       return {

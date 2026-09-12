@@ -8,7 +8,6 @@ import {
   fetchUsersByQuery
 } from "@/api/requests/userRequests";
 import { userRepository } from "@/services/repositories/userRepository";
-import { invalidateQueries } from "@/modules/cache";
 import { emit, EVENT } from "@/core/EventBus";
 import { DomainErrorCode } from "@/services/types";
 import { buildPageParams } from "@/modules/fetch";
@@ -94,8 +93,8 @@ export class UserService {
   async toggleFollow(userId) {
     try {
       const data = await fetchToggleFollow(userId);
-      invalidateQueries(["followings", userId]);
-      invalidateQueries(["followers", userId]);
+      this.#repo.invalidateFollowingsCache(userId);
+      this.#repo.invalidateFollowersCache(userId);
       const nowFollowing = data?.following ?? data?.isFollowing ?? true;
       if (nowFollowing) {
         emit(EVENT.USER_FOLLOWED, { userId, followedAt: Date.now() });
@@ -115,8 +114,8 @@ export class UserService {
   async blockUser(userId) {
     try {
       const data = await fetchBlockUserById(userId);
-      invalidateQueries(["followings", userId]);
-      invalidateQueries(["followers", userId]);
+      this.#repo.invalidateFollowingsCache(userId);
+      this.#repo.invalidateFollowersCache(userId);
       return { success: true, data };
     } catch (error) {
       return {

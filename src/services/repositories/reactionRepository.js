@@ -1,19 +1,20 @@
 import { invalidateQueries } from "@/modules/cache";
+import { postCacheKeys } from "@/services/repositories/postRepository";
 
 export class ReactionRepository {
   // Reactions don't have a dedicated cache; they invalidate post cache
   // This repository exists for API consistency and future extensibility
 
   invalidatePostCache(postId) {
-    invalidateQueries(["posts", postId]);
+    invalidateQueries(postCacheKeys.byId(postId));
   }
 
   invalidateFeedCache() {
-    invalidateQueries(["posts"]);
+    invalidateQueries(postCacheKeys.feed);
   }
 
   invalidateUserPostsCache(userId) {
-    invalidateQueries(["posts", userId]);
+    invalidateQueries(postCacheKeys.byUser(userId));
   }
 }
 

@@ -5,8 +5,10 @@ jest.unstable_mockModule('@/api/requests/userRequests', () => ({
   fetchUploadPhoto: jest.fn(),
 }));
 
-jest.unstable_mockModule('@/modules/cache', () => ({
-  invalidateQueries: jest.fn(),
+jest.unstable_mockModule('@/services/repositories/userRepository', () => ({
+  userRepository: {
+    invalidateCurrentUser: jest.fn(),
+  },
 }));
 
 jest.unstable_mockModule('@/core/EventBus', () => ({
@@ -17,7 +19,7 @@ jest.unstable_mockModule('@/core/EventBus', () => ({
 }));
 
 const userRequestsMock = await import('@/api/requests/userRequests');
-const { invalidateQueries } = await import('@/modules/cache');
+const { userRepository } = await import('@/services/repositories/userRepository');
 const { emit, EVENT } = await import('@/core/EventBus');
 const { profileService } = await import('@/services/profile/ProfileService.js');
 const { DomainErrorCode } = await import('@/services/types');
@@ -36,7 +38,7 @@ describe('ProfileService', () => {
       const result = await profileService.saveProfileSettings(settingsForm);
 
       expect(userRequestsMock.fetchSaveSettings).toHaveBeenCalledWith(settingsForm);
-      expect(invalidateQueries).toHaveBeenCalledWith(['user']);
+      expect(userRepository.invalidateCurrentUser).toHaveBeenCalled();
       expect(emit).toHaveBeenCalledWith(EVENT.SETTINGS_UPDATED, { settings: mockResult, updatedAt: expect.any(Number) });
       expect(result).toEqual({ success: true, data: mockResult });
     });
@@ -61,7 +63,7 @@ describe('ProfileService', () => {
       const result = await profileService.uploadProfilePhoto(formData);
 
       expect(userRequestsMock.fetchUploadPhoto).toHaveBeenCalledWith(formData);
-      expect(invalidateQueries).toHaveBeenCalledWith(['user']);
+      expect(userRepository.invalidateCurrentUser).toHaveBeenCalled();
       expect(result).toEqual({ success: true, data: mockResult });
     });
 

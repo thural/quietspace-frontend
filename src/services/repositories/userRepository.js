@@ -1,4 +1,4 @@
-import { getQueryData, setQueryData } from "@/modules/cache";
+import { getQueryData, setQueryData, invalidateQueries } from "@/modules/cache";
 import { DataUtils } from "@/modules/utils/data";
 import { DEFAULT_PAGE_SIZE } from "@/constants/params";
 
@@ -67,6 +67,23 @@ export class UserRepository {
 
   setSavedPosts(userId, data) {
     setQueryData(this.#keys.savedPosts(userId), data);
+  }
+
+  // Invalidation helpers using repo's own key shapes
+  invalidateCurrentUser() {
+    invalidateQueries(this.#keys.current);
+  }
+
+  invalidateFollowersCache(userId) {
+    invalidateQueries(this.#keys.followers(userId));
+  }
+
+  invalidateFollowingsCache(userId) {
+    invalidateQueries(this.#keys.followings(userId));
+  }
+
+  invalidateUserPostsCache(userId) {
+    invalidateQueries(this.#keys.posts(userId));
   }
 }
 

@@ -18,12 +18,10 @@ jest.unstable_mockModule('@/services/repositories/userRepository', () => ({
     setUserById: jest.fn(),
     setFollowers: jest.fn(),
     setFollowings: jest.fn(),
-    invalidateQueries: jest.fn(),
+    invalidateFollowingsCache: jest.fn(),
+    invalidateFollowersCache: jest.fn(),
+    invalidateFollowersCache: jest.fn(),
   },
-}));
-
-jest.unstable_mockModule('@/modules/cache', () => ({
-  invalidateQueries: jest.fn(),
 }));
 
 jest.unstable_mockModule('@/core/EventBus', () => ({
@@ -42,7 +40,6 @@ jest.unstable_mockModule('@/modules/fetch', () => ({
 const userRequestsMock = await import('@/api/requests/userRequests');
 const { userRepository } = await import('@/services/repositories/userRepository');
 const { emit, EVENT } = await import('@/core/EventBus');
-const { invalidateQueries } = await import('@/modules/cache');
 const { userService } = await import('@/services/user/UserService.js');
 const { DomainErrorCode } = await import('@/services/types');
 
@@ -52,7 +49,7 @@ describe('UserService', () => {
   });
 
   describe('getCurrentUser', () => {
-    it('fetches current user and stores in repository', async () => {
+    it('fetches user and stores in repository', async () => {
       const mockUser = { id: 'u1', username: 'test' };
       userRequestsMock.fetchUser.mockResolvedValue(mockUser);
 
@@ -74,14 +71,14 @@ describe('UserService', () => {
   });
 
   describe('queryUsers', () => {
-    it('queries users on success', async () => {
-      const mockResult = { content: [{ id: 'u2' }] };
-      userRequestsMock.fetchUsersByQuery.mockResolvedValue(mockResult);
+    it('returns users on success', async () => {
+      const mockUsers = { content: [{ id: 'u2' }] };
+      userRequestsMock.fetchUsersByQuery.mockResolvedValue(mockUsers);
 
       const result = await userService.queryUsers('test');
 
       expect(userRequestsMock.fetchUsersByQuery).toHaveBeenCalledWith('test');
-      expect(result).toEqual({ success: true, data: mockResult });
+      expect(result).toEqual({ success: true, data: mockUsers });
     });
 
     it('returns error on network failure', async () => {
@@ -96,7 +93,7 @@ describe('UserService', () => {
 
   describe('getUserById', () => {
     it('fetches user by id and stores in repository', async () => {
-      const mockUser = { id: 'u1' };
+      const mockUser = { id: 'u1', username: 'test' };
       userRequestsMock.fetchUserById.mockResolvedValue(mockUser);
 
       const result = await userService.getUserById('u1');
@@ -104,6 +101,15 @@ describe('UserService', () => {
       expect(userRequestsMock.fetchUserById).toHaveBeenCalledWith('u1');
       expect(userRepository.setUserById).toHaveBeenCalledWith('u1', mockUser);
       expect(result).toEqual({ success: true, data: mockUser });
+    });
+
+    it('returns error on network failure', async () => {
+      userRequestsMock.fetchUserById.mockRejectedValue(new Error('network'));
+
+      const result = await userService.getUserById('u1');
+
+      expect(result.success).toBe(false);
+      expect(result.code).toBe('NETWORK_ERROR');
     });
   });
 
@@ -118,6 +124,15 @@ describe('UserService', () => {
       expect(userRepository.setFollowers).toHaveBeenCalledWith('u1', mockFollowers);
       expect(result).toEqual({ success: true, data: mockFollowers });
     });
+
+    it('returns error on network failure', async () => {
+      userRequestsMock.fetchFollowers.mockRejectedValue(new Error('network'));
+
+      const result = await userService.getFollowers('u1', 0);
+
+      expect(result.success).toBe(false);
+      expect(result.code).toBe('NETWORK_ERROR');
+    });
   });
 
   describe('getFollowings', () => {
@@ -131,18 +146,27 @@ describe('UserService', () => {
       expect(userRepository.setFollowings).toHaveBeenCalledWith('u1', mockFollowings);
       expect(result).toEqual({ success: true, data: mockFollowings });
     });
+
+    it('returns error on network failure', async () => {
+      userRequestsMock.fetchFollowings.mockRejectedValue(new Error('network'));
+
+      const result = await userService.getFollowings('u1', 0);
+
+      expect(result.success).toBe(false);
+      expect(result.code).toBe('NETWORK_ERROR');
+    });
   });
 
   describe('toggleFollow', () => {
-    it('toggles follow and invalidates queries on success', async () => {
+    it('toggles follow and invalidates queries', async () => {
       const mockResult = { following: true };
       userRequestsMock.fetchToggleFollow.mockResolvedValue(mockResult);
 
       const result = await userService.toggleFollow('u2');
 
       expect(userRequestsMock.fetchToggleFollow).toHaveBeenCalledWith('u2');
-      expect(invalidateQueries).toHaveBeenCalledWith(['followings', 'u2']);
-      expect(invalidateQueries).toHaveBeenCalledWith(['followers', 'u2']);
+      expect(userRepository.invalidateFollowingsCache).toHaveBeenCalledWith('u2');
+      expect(userRepository.invalidateFollowersCache).toHaveBeenCalledWith('u2');
       expect(emit).toHaveBeenCalledWith(EVENT.USER_FOLLOWED, { userId: 'u2', followedAt: expect.any(Number) });
       expect(result).toEqual({ success: true, data: mockResult });
     });
@@ -174,8 +198,8 @@ describe('UserService', () => {
       const result = await userService.blockUser('u2');
 
       expect(userRequestsMock.fetchBlockUserById).toHaveBeenCalledWith('u2');
-      expect(invalidateQueries).toHaveBeenCalledWith(['followings', 'u2']);
-      expect(invalidateQueries).toHaveBeenCalledWith(['followers', 'u2']);
+      expect(userRepository.invalidateFollowingsCache).toHaveBeenCalledWith('u2');
+      expect(userRepository.invalidateFollowersCache).toHaveBeenCalledWith('u2');
       expect(result).toEqual({ success: true, data: mockResult });
     });
   });
