@@ -25,7 +25,7 @@ export class ChatMessagingService {
   async findOrCreateChat(recipientId, text, isGroupChat = false) {
     const result = await this.#userService.getCurrentUser();
     if (!result.success || !result.data) {
-      return { success: false, error: 'User not authenticated', code: 'UNAUTHORIZED' };
+      return { success: false, error: 'User not authenticated', code: DomainErrorCode.UNAUTHORIZED };
     }
     const user = result.data;
     const senderId = user.id;
@@ -62,7 +62,7 @@ export class ChatMessagingService {
     if (chatId) {
       const userResult = await this.#userService.getCurrentUser();
       if (!userResult.success || !userResult.data) {
-        return { success: false, error: 'User not authenticated', code: 'UNAUTHORIZED' };
+        return { success: false, error: 'User not authenticated', code: DomainErrorCode.UNAUTHORIZED };
       }
       const senderId = userResult.data.id;
 
@@ -82,7 +82,7 @@ export class ChatMessagingService {
       const newChatId = createResult.data.id;
       const userResult = await this.#userService.getCurrentUser();
       if (!userResult.success || !userResult.data) {
-        return { success: false, error: 'User not authenticated', code: 'UNAUTHORIZED' };
+        return { success: false, error: 'User not authenticated', code: DomainErrorCode.UNAUTHORIZED };
       }
       const senderId = userResult.data.id;
       return this.sendChatMessage({ chatId: newChatId, senderId, recipientId, text });
@@ -106,7 +106,7 @@ export class ChatMessagingService {
   async setOnlineStatus(status) {
     const result = await this.#userService.getCurrentUser();
     if (!result.success || !result.data) {
-      return { success: false, error: 'User not authenticated', code: 'UNAUTHORIZED' };
+      return { success: false, error: 'User not authenticated', code: DomainErrorCode.UNAUTHORIZED };
     }
 
     const user = result.data;
@@ -172,7 +172,7 @@ export class ChatMessagingService {
   async joinChat(chatId) {
     const result = await this.#userService.getCurrentUser();
     if (!result.success || !result.data) {
-      return { success: false, error: 'User not authenticated', code: 'UNAUTHORIZED' };
+      return { success: false, error: 'User not authenticated', code: DomainErrorCode.UNAUTHORIZED };
     }
 
     const user = result.data;
@@ -196,7 +196,7 @@ export class ChatMessagingService {
   async leaveChat(chatId) {
     const result = await this.#userService.getCurrentUser();
     if (!result.success || !result.data) {
-      return { success: false, error: 'User not authenticated', code: 'UNAUTHORIZED' };
+      return { success: false, error: 'User not authenticated', code: DomainErrorCode.UNAUTHORIZED };
     }
 
     const user = result.data;
@@ -219,11 +219,11 @@ export class ChatMessagingService {
 
   async setupSubscriptions(onSubscribe, onErrorSubscribe) {
     if (!WebSocketService.isConnected) {
-      return { success: false, error: 'WebSocket not connected', code: 'SERVER_ERROR' };
+      return { success: false, error: 'WebSocket not connected', code: DomainErrorCode.SERVER_ERROR };
     }
     const result = await this.#userService.getCurrentUser();
     if (!result.success || !result.data) {
-      return { success: false, error: 'User not authenticated', code: 'UNAUTHORIZED' };
+      return { success: false, error: 'User not authenticated', code: DomainErrorCode.UNAUTHORIZED };
     }
     const user = result.data;
 
