@@ -46,7 +46,7 @@ jest.unstable_mockModule('@/core/EventBus', () => ({
   },
 }));
 
-jest.unstable_mockModule('@/modules/store/stores.js', () => ({
+jest.unstable_mockModule('@notification-domain/stores/useNotificationStore.js', () => ({
   useNotificationStore: { getState: jest.fn(() => ({ setClientMethods: jest.fn() })) },
 }));
 

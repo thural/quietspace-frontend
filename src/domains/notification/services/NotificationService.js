@@ -6,7 +6,7 @@ import { WebSocketService } from "@/modules/websocket";
 import { STOMP_DESTINATIONS } from "@/constants/stompPaths";
 import { emit, EVENT, on } from "@/core/EventBus";
 import { parsePayload } from "@/workers/payloadParserService";
-import { useNotificationStore } from "@/modules/store/stores.js";
+import { useNotificationStore } from '@/domains/notification/stores/useNotificationStore.js';
 
 export class NotificationService {
   #repo;

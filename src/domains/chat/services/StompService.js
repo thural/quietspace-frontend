@@ -1,7 +1,6 @@
 import { WebSocketService } from "@/modules/websocket";
 import { STOMP_DESTINATIONS } from "@/constants/stompPaths";
-import { useChatStore } from '@/domains/chat/stores/useChatStore.js';
-import { useStompStore } from '@/domains/shared/stores/useStompStore.js';
+import { useChatStore, useStompStore } from "@/modules/store/stores.js";
 import { emit, EVENT } from "@/core/EventBus";
 import { parsePayload } from "@/workers/payloadParserService";
 import { ZodError } from "zod";
