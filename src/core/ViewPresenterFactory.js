@@ -38,4 +38,6 @@ export function createViewPresenterFactory(ViewClass, PresenterClass, services =
   };
 }
 
+export const ViewPresenterFactory = createViewPresenterFactory;
+
 export default createViewPresenterFactory;

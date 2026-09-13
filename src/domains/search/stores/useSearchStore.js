@@ -38,6 +38,16 @@ const useSearchStore = createStore({
     async clearResults() {
       useSearchStore.setState({ query: '', results: [], noResults: false });
     },
+    reset() {
+      useSearchStore.setState({
+        query: '',
+        results: [],
+        isLoading: false,
+        isError: false,
+        error: null,
+        noResults: false,
+      });
+    },
   },
 });
 

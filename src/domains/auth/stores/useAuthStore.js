@@ -50,6 +50,16 @@ const useAuthStore = createStore({
       // TODO: actual token refresh
       useAuthStore.setState({ isLoading: false });
     },
+    reset() {
+      useAuthStore.clearAuthData();
+      useAuthStore.setState({
+        isLoading: false,
+        isError: false,
+        error: null,
+        isActivationStage: false,
+        loginStatus: 'idle',
+      });
+    },
   },
 });
 

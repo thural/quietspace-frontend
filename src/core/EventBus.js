@@ -1,31 +1,22 @@
-const _builtinEvents = Object.freeze({
-  // Auth
+const _legacyEvents = Object.freeze({
   USER_LOGIN: 'app:user:login',
   USER_LOGOUT: 'app:user:logout',
   AUTH_LOGIN_STARTED: 'app:auth:loginStarted',
   AUTH_LOGIN_FAILED: 'app:auth:loginFailed',
   AUTH_LOGOUT_STARTED: 'app:auth:logoutStarted',
   AUTH_ERROR: 'app:auth:error',
-
-  // Posts
   POST_CREATED: 'app:post:created',
   POST_UPDATED: 'app:post:updated',
   POST_DELETED: 'app:post:deleted',
   POST_LIKE_CLICKED: 'app:post:likeClicked',
   POST_EDIT_REQUESTED: 'app:post:editRequested',
   POST_DELETE_REQUESTED: 'app:post:deleteRequested',
-
-     // Comments
   COMMENT_CREATED: 'app:comment:created',
   COMMENT_DELETED: 'app:comment:deleted',
   COMMENT_LIKE_CLICKED: 'app:comment:likeClicked',
   COMMENT_REPLY_REQUESTED: 'app:comment:replyRequested',
   COMMENT_DELETE_REQUESTED: 'app:comment:deleteRequested',
-
-   // Forms
   FORM_CLOSED: 'app:form:closed',
-
-  // Chat
   CHAT_MESSAGE: 'app:chat:message',
   CHAT_MESSAGE_RECEIVED: 'app:chat:message:received',
   CHAT_OPENED: 'app:chat:opened',
@@ -34,48 +25,103 @@ const _builtinEvents = Object.freeze({
   CHAT_LEFT: 'app:chat:left',
   USER_ONLINE: 'app:user:online',
   USER_OFFLINE: 'app:user:offline',
-
-  // Notifications
   NOTIFICATION_RECEIVED: 'app:notification:received',
   NOTIFICATION_READ: 'app:notification:read',
   NOTIFICATION_SEEN_REQUESTED: 'app:notification:seenRequested',
-
-  // User actions
   USER_FOLLOWED: 'app:user:followed',
   USER_UNFOLLOWED: 'app:user:unfollowed',
-
-  // Files
   FILE_UPLOADED: 'app:file:uploaded',
-
-  // Settings
   SETTINGS_UPDATED: 'app:settings:updated',
   THEME_CHANGE: 'app:theme:change',
-
-  // Routing
   ROUTE_NAVIGATE: 'app:route:navigate',
   ROUTE_BEFORE_ENTER: 'app:route:beforeEnter',
   ROUTE_AFTER_ENTER: 'app:route:afterEnter',
-
-  // WebSocket
   STOMP_CONNECTED: 'app:stomp:connected',
   STOMP_DISCONNECTED: 'app:stomp:disconnected',
   STOMP_RECONNECTING: 'app:stomp:reconnecting',
   STOMP_STATE_CHANGED: 'app:stomp:stateChanged',
-
-  // Error handling
   APP_ERROR: 'app:error',
-
-  // Offline queue
   STOMP_MESSAGE_QUEUED: 'app:stomp:messageQueued',
 });
 
+const DOMAIN_EVENTS = Object.freeze({
+  auth: {
+    USER_SIGNED_IN: 'auth:user:signed-in',
+    USER_SIGNED_OUT: 'auth:user:signed-out',
+    SESSION_REFRESHED: 'auth:session:refreshed',
+    SESSION_EXPIRED: 'auth:session:expired',
+  },
+  chat: {
+    MESSAGE: 'chat:message',
+    MESSAGE_SEEN: 'chat:message:seen',
+    UNREAD_COUNT_CHANGED: 'chat:unread-count-changed',
+    TYPING_START: 'chat:typing:start',
+    TYPING_STOP: 'chat:typing:stop',
+    PRESENCE_CHANGED: 'chat:presence:changed',
+  },
+  feed: {
+    POST_CREATED: 'feed:post:created',
+    POST_UPDATED: 'feed:post:updated',
+    POST_DELETED: 'feed:post:deleted',
+    POST_LIKED: 'feed:post:liked',
+    POST_REPOSTED: 'feed:post:reposted',
+    COMMENT_CREATED: 'feed:comment:created',
+    COMMENT_DELETED: 'feed:comment:deleted',
+    COMMENT_LIKED: 'feed:comment:liked',
+    REPOST_CREATED: 'feed:repost:created',
+    REACTION_ADDED: 'feed:reaction:added',
+    REACTION_REMOVED: 'feed:reaction:removed',
+  },
+  notification: {
+    RECEIVED: 'notification:received',
+    READ: 'notification:read',
+    CLEARED: 'notification:cleared',
+    SEEN_REQUESTED: 'notification:seen-requested',
+  },
+  profile: {
+    UPDATED: 'profile:updated',
+    AVATAR_CHANGED: 'profile:avatar:changed',
+    FOLLOWED: 'profile:followed',
+    UNFOLLOWED: 'profile:unfollowed',
+  },
+  search: {
+    QUERY_CHANGED: 'search:query:changed',
+    RESULTS_UPDATED: 'search:results:updated',
+  },
+  settings: {
+    THEME_CHANGED: 'settings:theme:changed',
+    UPDATED: 'settings:updated',
+  },
+  system: {
+    APP_OFFLINE: 'system:app:offline',
+    APP_ONLINE: 'system:app:online',
+    WS_RECONNECTING: 'system:ws:reconnecting',
+    WS_CONNECTED: 'system:ws:connected',
+    WS_DISCONNECTED: 'system:ws:disconnected',
+    ERROR: 'system:error',
+  },
+});
+
+function flattenEvents(obj, prefix = '') {
+  const result = {};
+  for (const [key, value] of Object.entries(obj)) {
+    const newKey = prefix ? `${prefix}.${key}` : key;
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      Object.assign(result, flattenEvents(value, newKey));
+    } else {
+      result[newKey] = value;
+    }
+  }
+  return result;
+}
+
+const FLAT_DOMAIN_EVENTS = Object.freeze(flattenEvents(DOMAIN_EVENTS));
+
 const _customEvents = {};
 
-/**
- * Read-only EVENT constant — built-in events merged with custom events.
- * Use registerEvent() to add new events at runtime.
- */
-const EVENT = new Proxy(_builtinEvents, {
+const BASE_EVENTS = Object.freeze({ ..._legacyEvents, ...DOMAIN_EVENTS, ...FLAT_DOMAIN_EVENTS });
+
+const EVENT = new Proxy(BASE_EVENTS, {
   get(target, prop) {
     if (prop in _customEvents) return _customEvents[prop];
     return target[prop];
@@ -84,7 +130,7 @@ const EVENT = new Proxy(_builtinEvents, {
     return prop in _customEvents || prop in target;
   },
   ownKeys() {
-    return [...Object.keys(_builtinEvents), ...Object.keys(_customEvents)];
+    return [...Object.keys(BASE_EVENTS), ...Object.keys(_customEvents)];
   },
   getOwnPropertyDescriptor(target, prop) {
     if (prop in _customEvents) {
@@ -94,36 +140,16 @@ const EVENT = new Proxy(_builtinEvents, {
   },
 });
 
-/**
- * Register a custom event constant.
- * Plugins and extensions use this to define new event names.
- *
- * @param {string} key - The event key (e.g. 'MY_PLUGIN_EVENT')
- * @param {string} value - The event string (e.g. 'app:my-plugin:event')
- */
 function registerEvent(key, value) {
   _customEvents[key] = value;
 }
 
-/**
- * Get all registered events (built-in + custom).
- * @returns {object}
- */
 function getAllEvents() {
-  return { ..._builtinEvents, ..._customEvents };
+  return { ...BASE_EVENTS, ..._customEvents };
 }
 
-/**
- * Maximum payload size for EventBus emissions (in bytes).
- * Larger payloads should be stored in L1 Global State and referenced by ID.
- */
-const MAX_EVENT_PAYLOAD_SIZE = 1024; // 1KB
+const MAX_EVENT_PAYLOAD_SIZE = 1024;
 
-/**
- * Check if an object is a large payload that should be stored in L1.
- * @param {*} detail - The payload to check
- * @returns {boolean} True if payload is too large
- */
 function isLargePayload(detail) {
   if (detail === null || detail === undefined) return false;
   if (typeof detail === 'string') return detail.length > MAX_EVENT_PAYLOAD_SIZE;
@@ -135,13 +161,6 @@ function isLargePayload(detail) {
   }
 }
 
-/**
- * Dispatch a CustomEvent on the document.
- * Enforces payload size limit to prevent invisible dependencies and race conditions.
- *
- * @param {string} eventName - The event name (use EVENT constants)
- * @param {*} detail - Event payload (must be < 1KB)
- */
 function emit(eventName, detail = {}) {
   if (isLargePayload(detail)) {
     console.warn(
@@ -152,25 +171,11 @@ function emit(eventName, detail = {}) {
   document.dispatchEvent(new CustomEvent(eventName, { detail }));
 }
 
-/**
- * Subscribe to a CustomEvent on the document.
- *
- * @param {string} eventName - The event name
- * @param {function(CustomEvent): void} handler - Event handler
- * @returns {function(): void} Unsubscribe function
- */
 function on(eventName, handler) {
   document.addEventListener(eventName, handler);
   return () => document.removeEventListener(eventName, handler);
 }
 
-/**
- * Subscribe to a CustomEvent, auto-removing after first call.
- *
- * @param {string} eventName - The event name
- * @param {function(CustomEvent): void} handler - Event handler
- * @returns {function(): void} Unsubscribe function
- */
 function once(eventName, handler) {
   const wrapper = (e) => {
     document.removeEventListener(eventName, wrapper);
@@ -216,3 +221,5 @@ function waitFor(eventName, { timeout = 5000, predicate = () => true } = {}) {
 function listEvents() { return Object.keys(getAllEvents()); }
 
 export { EVENT, emit, on, once, registerEvent, getAllEvents, emitTyped, createScopedEmitter, waitFor, listEvents };
+export { EventBus } from './events/DomainEvents.js';
+export { DOMAIN_EVENTS, FLAT_DOMAIN_EVENTS };

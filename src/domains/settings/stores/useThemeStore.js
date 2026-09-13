@@ -16,6 +16,9 @@ const useThemeStore = createStore({
     setTheme(theme) {
       useThemeStore.setState({ data: theme });
     },
+    reset() {
+      useThemeStore.setState({ data: false });
+    },
   },
 });
 

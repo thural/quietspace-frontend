@@ -43,6 +43,15 @@ const useProfileStore = createStore({
       // TODO: actual avatar upload
       useProfileStore.setState({ isLoading: false });
     },
+    reset() {
+      useProfileStore.setState({
+        profile: null,
+        isLoading: false,
+        isError: false,
+        error: null,
+        isEditing: false,
+      });
+    },
   },
 });
 

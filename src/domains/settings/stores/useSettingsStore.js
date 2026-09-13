@@ -37,6 +37,16 @@ const useSettingsStore = createStore({
       // TODO: actual password change
       useSettingsStore.setState({ isLoading: false });
     },
+    reset() {
+      useSettingsStore.setState({
+        theme: 'system',
+        notifications: { email: true, realtime: true },
+        privacy: { profileVisible: 'all', postsVisible: 'friends' },
+        isLoading: false,
+        isError: false,
+        error: null,
+      });
+    },
   },
 });
 

@@ -51,6 +51,18 @@ const useChatStore = createStore({
     async markMessagesSeen(chatId) {
       useChatStore.setState({ unreadCounts: { ...useChatStore.getState().unreadCounts, [chatId]: 0 } });
     },
+    reset() {
+      useChatStore.setState({
+        activeChatId: null,
+        messageInput: {},
+        chats: [],
+        unreadCounts: {},
+        isTyping: false,
+        isLoading: false,
+        isError: false,
+        error: null,
+      });
+    },
   },
 });
 

@@ -59,6 +59,17 @@ const useFeedStore = createStore({
       // TODO: actual comment
       useFeedStore.setState({ isLoading: false });
     },
+    reset() {
+      useFeedStore.setState({
+        posts: [],
+        postFormVisible: false,
+        isLoading: false,
+        isError: false,
+        error: null,
+        pagination: { page: 1, pageSize: 20, total: 0 },
+        selectedPost: null,
+      });
+    },
   },
 });
 

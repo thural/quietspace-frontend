@@ -55,6 +55,16 @@ const useNotificationStore = createStore({
       // TODO: actual clearing
       useNotificationStore.setState({ isLoading: false, notifications: [], unreadCount: 0 });
     },
+    reset() {
+      useNotificationStore.setState({
+        notifications: [],
+        unreadCount: 0,
+        isLoading: false,
+        isError: false,
+        error: null,
+        preferences: { email: true, realtime: true },
+      });
+    },
   },
 });
 

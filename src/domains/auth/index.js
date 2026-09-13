@@ -3,12 +3,54 @@ import { LoginFormService, loginFormService } from './services/LoginFormService.
 import { SignupFormService, signupFormService } from './services/SignupFormService.js';
 import { ActivationFormService, activationFormService } from './services/ActivationFormService.js';
 import { SignoutService, signoutService } from './services/SignoutService.js';
+import { useAuthStore } from './stores/useAuthStore.js';
+
+/** @type {import('@/core/events/DomainEvents').DomainModule} */
+export const authDomainModule = {
+  /** Initialize: register all domain services in ServiceRegistry */
+  init(registry) {
+    registerAuthServices(registry);
+  },
+
+  /** Mount: connect sockets, start timers, hydrate caches (called on route enter) */
+  async mount(registry) {
+    const store = registry.get('store');
+    const connectivity = registry.get('connectivity');
+    
+    // Hydrate auth state from persistence if needed
+    if (store?.getSignedUser) {
+      const user = store.getSignedUser();
+      if (user) {
+        useAuthStore.getState().setAuthData(user);
+      }
+    }
+    
+    // Start token refresh if authenticated
+    if (connectivity?.isOnline?.()) {
+      authService.startTokenAutoRefresh?.();
+    }
+  },
+
+  /** Unmount: disconnect sockets, stop timers, clear ephemeral caches (called on route leave) */
+  async unmount(registry) {
+    authService.stopTokenAutoRefresh?.();
+  },
+
+  /** Reset: full cleanup for sign-out (unmount + clear stores) */
+  async reset(registry) {
+    await this.unmount(registry);
+    useAuthStore.getState().reset();
+  },
+};
+
+export default authDomainModule;
 
 export { AuthService, authService };
 export { LoginFormService, loginFormService };
 export { SignupFormService, signupFormService };
 export { ActivationFormService, activationFormService };
 export { SignoutService, signoutService };
+export { useAuthStore };
 
 export function registerAuthServices(registry) {
   registry.register('auth', authService);

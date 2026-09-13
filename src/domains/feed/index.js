@@ -11,6 +11,44 @@ import { EditCommentFormService, editCommentFormService } from './services/EditC
 import { EditPostFormService, editPostFormService } from './services/EditPostFormService.js';
 import { ReplyFormService, replyFormService } from './services/ReplyFormService.js';
 import { CommentService, commentService } from './services/CommentService.js';
+import { useFeedStore } from './stores/useFeedStore.js';
+import { postRepository } from './repository/postRepository.js';
+import { reactionRepository } from './repository/reactionRepository.js';
+import { commentRepository } from './repository/commentRepository.js';
+
+/** @type {import('@/core/events/DomainEvents').DomainModule} */
+export const feedDomainModule = {
+  /** Initialize: register all domain services in ServiceRegistry */
+  init(registry) {
+    registerFeedServices(registry);
+  },
+
+  /** Mount: hydrate feed caches, start polling if needed */
+  async mount(registry) {
+    const connectivity = registry.get('connectivity');
+    
+    if (connectivity?.isOnline?.()) {
+      // Hydrate feed caches from persistence
+      await postRepository.hydrateFromPersistence?.();
+      await reactionRepository.hydrateFromPersistence?.();
+    }
+  },
+
+  /** Unmount: clear ephemeral caches, stop polling */
+  async unmount(registry) {
+    await postRepository.clearEphemeralCache?.();
+    await reactionRepository.clearEphemeralCache?.();
+    await commentRepository.clearEphemeralCache?.();
+  },
+
+  /** Reset: full cleanup for sign-out (unmount + clear stores) */
+  async reset(registry) {
+    await this.unmount(registry);
+    useFeedStore.getState().reset();
+  },
+};
+
+export default feedDomainModule;
 
 export { FeedService, feedService };
 export { PostService, postService };
@@ -25,6 +63,8 @@ export { EditCommentFormService, editCommentFormService };
 export { EditPostFormService, editPostFormService };
 export { ReplyFormService, replyFormService };
 export { CommentService, commentService };
+export { useFeedStore };
+export { postRepository, reactionRepository, commentRepository };
 
 export function registerFeedServices(registry) {
   registry.register('feed', feedService);

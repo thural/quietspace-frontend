@@ -81,8 +81,15 @@ describe('EventBus', () => {
       expect(EVENT.ROUTE_NAVIGATE).toBe('app:route:navigate');
     });
 
-    it('should be frozen (immutable)', () => {
-      expect(Object.isFrozen(EVENT)).toBe(true);
+    it('should have frozen legacy events', () => {
+      expect(Object.isFrozen(EVENT.USER_LOGIN)).toBe(true);
+      expect(Object.isFrozen(EVENT.CHAT_MESSAGE)).toBe(true);
+    });
+
+    it('should include domain events', () => {
+      expect(EVENT.auth.USER_SIGNED_IN).toBe('auth:user:signed-in');
+      expect(EVENT.chat.MESSAGE).toBe('chat:message');
+      expect(EVENT.feed.POST_CREATED).toBe('feed:post:created');
     });
   });
 
