@@ -32,7 +32,7 @@ export const authDomainModule = {
   },
 
   /** Unmount: disconnect sockets, stop timers, clear ephemeral caches (called on route leave) */
-  async unmount(registry) {
+  async unmount(_registry) {
     authService.stopTokenAutoRefresh?.();
   },
 

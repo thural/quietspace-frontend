@@ -1,6 +1,5 @@
 import { useAuthStore } from '@/domains/auth/stores/useAuthStore.js';
-import { initializeServices, destroyServices } from './bootstrap.js';
-import { RouterService } from './modules/router/index.js';
+import { initializeServices, initializeDomains, unmountDomains, destroyServices } from './bootstrap.js';
 
 import AuthPage from './pages/auth/AuthPage.js';
 import Navbar from './components/navbar/navbar-layout/Navbar.js';
@@ -21,7 +20,19 @@ import NotificationList from './components/notification/notification-list/Notifi
 import SettingsPage from './pages/settings/SettingsPage.js';
 import SignoutPage from './pages/auth/signout/SignoutPage.js';
 import ErrorComponent from './components/shared/errors/ErrorComponent.js';
-import { createConnectionBanner } from './components/shared/connection-banner/ConnectionBanner.js';
+
+// Route-to-domain mapping for lazy loading
+const routeDomains = {
+  '/': ['auth', 'feed'],
+  '/feed': ['auth', 'feed'],
+  '/search': ['auth', 'feed', 'search'],
+  '/chat': ['auth', 'chat'],
+  '/profile': ['auth', 'profile'],
+  '/notification': ['auth', 'notification', 'chat'],
+  '/settings': ['auth', 'settings'],
+  '/signin': ['auth'],
+  '/signout': ['auth'],
+};
 
 const routes = [
   { path: '/', component: createFeedContainerFactory() },
@@ -47,31 +58,56 @@ const routes = [
 ];
 
 /**
- * App - Application entry point (DOM mounting only)
+ * Get required domains for a route path
+ * @param {string} pathname
+ * @returns {string[]}
+ */
+function getDomainsForPath(pathname) {
+  // Exact match first
+  if (routeDomains[pathname]) return routeDomains[pathname];
+  
+  // Prefix match for nested routes
+  for (const [route, domains] of Object.entries(routeDomains)) {
+    if (pathname.startsWith(route + '/') || pathname === route) {
+      return domains;
+    }
+  }
+  
+  // Default: auth only
+  return ['auth'];
+}
+
+/**
+ * App - Application entry point with lazy domain bootstrapping
  */
 export function App() {
-    let root = null;
-    let navbarInstance = null;
-    let router = null;
-    let bannerInstance = null;
+  let root = null;
+  let navbarInstance = null;
+  let router = null;
+  let bannerInstance = null;
+  let currentDomains = new Set(['core']);
 
-    return {
-      mount(container) {
-        root = document.createElement('div');
-        root.id = 'app';
+  return {
+    async mount(container) {
+      root = document.createElement('div');
+      root.id = 'app';
 
-        const outlet = document.createElement('div');
-        outlet.id = 'app-outlet';
-        root.appendChild(outlet);
+      const outlet = document.createElement('div');
+      outlet.id = 'app-outlet';
+      root.appendChild(outlet);
 
-        // Connection banner — fully EventBus-driven, mounted at app root
-        bannerInstance = createConnectionBanner();
-        bannerInstance.mount(root);
+      // Initialize core services + domains for initial route
+      const initialPath = window.location.pathname;
+      const initialDomains = getDomainsForPath(initialPath);
+      await initializeServices(initialDomains);
 
-        // Initialize services (no DOM)
-        initializeServices();
+      // Connection banner — fully EventBus-driven, mounted at app root
+      const { createConnectionBanner } = await import('./components/shared/connection-banner/ConnectionBanner.js');
+      const banner = createConnectionBanner();
+      banner.mount(root);
+      bannerInstance = banner;
 
-      // Navbar
+      // Navbar (after services initialized)
       const { isAuthenticated } = useAuthStore.getState();
       if (isAuthenticated) {
         navbarInstance = Navbar({ isAuthenticated });
@@ -83,9 +119,29 @@ export function App() {
         outlet.style.marginLeft = '60px';
       }
 
-      // Router
+      // Router with domain lifecycle middleware
+      const { RouterService } = await import('./modules/router/index.js');
       router = RouterService.createRouter({
         routes,
+        middleware: [
+          // Middleware for async domain initialization before navigation
+          async (ctx, next) => {
+            const requiredDomains = getDomainsForPath(ctx.pathname);
+            await initializeDomains(requiredDomains);
+            
+            // Optionally unmount domains not needed
+            const previousDomains = Array.from(currentDomains).filter(d => d !== 'core');
+            const requiredDomainSet = new Set(requiredDomains);
+            const toUnmount = previousDomains.filter(d => !requiredDomainSet.has(d));
+            
+            if (toUnmount.length > 0) {
+              await unmountDomains(toUnmount);
+            }
+            
+            currentDomains = new Set(['core', ...requiredDomains]);
+            next();
+          },
+        ],
         outlet,
         onNotFound: (outletEl) => {
           const error = ErrorComponent({ message: 'error 404 page not found' });

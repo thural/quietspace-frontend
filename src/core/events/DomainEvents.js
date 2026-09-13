@@ -236,7 +236,7 @@ function getAllEvents() {
   return { ...FLAT_EVENTS };
 }
 
-function registerEvent(key, value) {
+function registerEvent(_key, _value) {
   console.warn('[DomainEvents] registerEvent is deprecated, use FLAT_EVENTS directly');
 }
 

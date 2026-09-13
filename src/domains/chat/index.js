@@ -23,10 +23,10 @@ export const chatDomainModule = {
     
     // Subscribe to chat-specific STOMP destinations
     if (stomp?.subscribe) {
-      stomp.subscribe('/user/queue/chat', (message) => {
+      stomp.subscribe('/user/queue/chat', (_message) => {
         // Handle chat messages
       });
-      stomp.subscribe('/topic/chat/presence', (message) => {
+      stomp.subscribe('/topic/chat/presence', (_message) => {
         // Handle presence updates
       });
     }
