@@ -1,10 +1,10 @@
 import { jest } from '@jest/globals';
-import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
-import { ErrorMessageView } from '@/components/shared/errors/ErrorMessage';
-import { ErrorContainerView } from '@/components/shared/errors/ErrorContainer';
-import { PostSkeletonView } from '@/components/shared/PostSkeleton';
-import { PostMessageSkeletonView } from '@/components/shared/PostMessageSkeleton';
-import { NotificationSkeletonView } from '@/components/shared/NotificationSkeleton';
+import { ErrorComponentView } from '@/modules/ui/components/errors/ErrorComponent';
+import { ErrorMessageView } from '@/modules/ui/components/errors/ErrorMessage';
+import { ErrorContainerView } from '@/modules/ui/components/errors/ErrorContainer';
+import { PostSkeletonView } from '@/modules/ui/components/PostSkeleton';
+import { PostMessageSkeletonView } from '@/modules/ui/components/PostMessageSkeleton';
+import { NotificationSkeletonView } from '@/modules/ui/components/NotificationSkeleton';
 
 describe('Error and Skeleton Components (BaseView classes)', () => {
   let container;

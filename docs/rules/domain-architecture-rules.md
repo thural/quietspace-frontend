@@ -1,0 +1,381 @@
+# Domain-Driven Design Architecture Rules (Enforceable)
+
+> **Reference:** For domain design philosophy, directory structure rationale, and lifecycle patterns, see [`docs/architecture/domain-architecture.md`](./../architecture/domain-architecture.md).
+>
+> **Horizontal Layer Rules:** See [`layered-architecture-rules.md`](./layered-architecture-rules.md), [`service-layer-architecture-rules.md`](./service-layer-architecture-rules.md), [`component-architecture-rules.md`](./component-architecture-rules.md).
+>
+> **Module Rules:** See [`modules-architecture-rules.md`](./modules-architecture-rules.md) for Tier 1–3 consumption.
+
+---
+
+## Overview
+
+This document contains **enforceable rules** for Domain-Driven Design vertical slices. All contributions adding or modifying domains must comply.
+
+---
+
+## Rule 1: Domain Directory Structure
+
+### Required Subdirectories
+
+Every domain under `src/domains/` **must** contain exactly these subdirectories:
+
+| Subdirectory | Layer | Required | Purpose |
+|-------------|-------|----------|---------|
+| `stores/` | L1 | ✅ Yes | Co-located domain state (Zustand stores) |
+| `services/` | L2 | ✅ Yes | Domain Feature Services, Form Orchestration Services |
+| `repository/` | L2 | ✅ Yes | Pattern B Repositories (cache/persistence) |
+| `components/` | L3 | ✅ Yes | MVP triads (View + Presenter + Factory) |
+| `index.js` | — | ✅ Yes | Domain Facade (public API) |
+
+### Forbidden Subdirectories
+
+- ❌ `utils/`, `helpers/`, `hooks/`, `constants/`, `types/` — Use `src/modules/utils/*` (Tier 1) or domain store for domain-specific types
+- ❌ `api/` — API calls belong in L2 Services or Repositories
+- ❌ `workers/` — Web Workers belong in `src/workers/` (L2 Infrastructure Glue)
+
+### File Naming Conventions
+
+| Artifact | Pattern | Example |
+|----------|---------|---------|
+| Store hook | `use<Domain>Store.js` | `useChatStore.js` |
+| Domain Service | `<Domain>Service.js` | `ChatService.js` |
+| Form Service | `<Action>FormService.js` | `CreateChatFormService.js` |
+| Repository | `<Domain>Repository.js` | `ChatRepository.js` |
+| Component View | `<Component>View.js` | `ChatPanelView.js` |
+| Component Presenter | `<Component>Presenter.js` | `ChatPanelPresenter.js` |
+| Component Factory | `create<Component>Factory.js` | `createChatPanelFactory.js` |
+
+---
+
+## Rule 2: Domain Facade Contract (`domains/{domain}/index.js`)
+
+### Required Exports
+
+```javascript
+// src/domains/<domain>/index.js — MUST provide all of the following:
+
+// 1. DomainModule lifecycle (default export for lazy loading)
+/** @type {DomainModule} */
+export const <domain>DomainModule = {
+  init(registry) { /* register services */ },
+  async mount(registry) { /* connect sockets, start timers */ },
+  async unmount(registry) { /* disconnect sockets, clear caches */ },
+  async reset(registry) { /* full cleanup for sign-out */ },
+};
+export default <domain>DomainModule;
+
+// 2. Public API (named exports only)
+export { <domain>Service } from './services/<Domain>Service.js';
+export { <action>FormService } from './services/<Action>FormService.js';
+export { use<Domain>Store } from './stores/use<Domain>Store.js';
+
+// 3. Registration function (for bootstrap.js)
+export function register<Domain>Services(registry) {
+  registry.register('<domain>', <domain>Service);
+  registry.register('<action>Form', <action>FormService);
+  // ...
+}
+```
+
+### Forbidden Exports
+
+- ❌ Repositories (`ChatRepository`, etc.) — Internal implementation detail
+- ❌ Components (Views, Presenters, Factories) — Consumed via DI/Factories only
+- ❌ Internal utilities, types, constants — Keep private to domain
+
+### Enforcement
+
+- **Architecture Test**: Verifies default export implements `DomainModule` interface
+- **Dependency Cruiser**: Blocks deep imports (`pathNot: '^src/domains/$1/'`)
+- **ESLint**: Flags named exports not in allowlist
+
+---
+
+## Rule 3: Cross-Domain Communication
+
+### Mechanism A: L0 EventBus (Decoupled)
+
+**Required:**
+- All `EventBus.emit()` / `EventBus.on()` use constants from `src/core/events/DomainEvents.js`
+- Import: `import { EVENT, emitTyped, onTyped } from '@/core/events/DomainEvents.js'`
+- Use typed helpers: `emitTyped(EVENT.CHAT_MESSAGE, payload)`, `onTyped(EVENT.CHAT_MESSAGE, handler)`
+
+**Forbidden:**
+- ❌ Raw string literals: `EventBus.emit('chat:message', ...)`
+- ❌ Direct `EventBus` import outside `DomainEvents.js` (except in `DomainEvents.js` itself)
+
+### Mechanism B: Service Registry / DI (Explicit Dependencies)
+
+**Required:**
+- Cross-domain service dependencies declared via constructor/setter injection
+- Wiring performed **only in `bootstrap.js`** after all services registered
+- Dependencies flow one direction (no cycles)
+
+```javascript
+// bootstrap.js — ONLY place for cross-domain wiring
+import { registerChatServices } from '@/domains/chat';
+import { registerAuthServices } from '@/domains/auth';
+
+registerAuthServices(ServiceRegistry);
+registerChatServices(ServiceRegistry);
+
+// Explicit wiring
+const authService = ServiceRegistry.get('auth');
+const chatService = ServiceRegistry.get('chat');
+chatService.setAuthService(authService); // Setter injection
+```
+
+**Forbidden:**
+- ❌ Static imports from other domains: `import { authService } from '@/domains/auth'`
+- ❌ Dynamic `await import('@/domains/...')` for service access (only for lazy loading facade)
+- ❌ Direct `ServiceRegistry.get()` inside domain module scope (only in `bootstrap.js` or `DomainModule.mount`)
+
+---
+
+## Rule 4: Domain Module Lifecycle (`DomainModule`)
+
+### Contract
+
+Every domain facade **must** export a default object implementing:
+
+```typescript
+interface DomainModule {
+  init(registry: ServiceRegistry): void;           // Register services (NO side effects)
+  mount(registry: ServiceRegistry): Promise<void>; // Connect sockets, start timers, hydrate
+  unmount(registry: ServiceRegistry): Promise<void>; // Disconnect sockets, stop timers, clear ephemeral
+  reset(registry: ServiceRegistry): Promise<void>;   // Full cleanup: unmount + clear stores
+}
+```
+
+### Method Rules
+
+| Method | Called By | Side Effects Allowed | Must Not |
+|--------|-----------|---------------------|----------|
+| `init(registry)` | `bootstrap.js` (app start or lazy) | Register services only | Connect sockets, start timers, access stores |
+| `mount(registry)` | Router (route enter) | Connect STOMP, start intervals, hydrate caches | Register services (already done) |
+| `unmount(registry)` | Router (route leave, optional) | Disconnect STOMP subs, clear intervals, clear ephemeral cache | Clear persistent stores |
+| `reset(registry)` | Auth (on `USER_SIGNED_OUT`) | Call `unmount()` + clear all domain stores | Leave any listeners/timers active |
+
+### Bootstrap Integration
+
+- `bootstrap.js` provides `initializeDomain(domainName, registry)` for lazy loading
+- Router calls `mount()`/`unmount()` on route transitions
+- `EVENT.USER_SIGNED_OUT` triggers `resetAllDomains(registry)`
+
+### Forbidden Patterns
+
+- ❌ Auto-connecting STOMP in `register<Domain>Services()` or module scope
+- ❌ Starting timers/intervals in `init()` or module scope
+- ❌ Accessing `ServiceRegistry` in module scope (only via `init`/`mount` params)
+
+---
+
+## Rule 5: Ubiquitous Language & Naming
+
+### Event Names (Defined in DomainEventCatalog)
+
+Format: `<domain>:<entity>:<action>` (lowercase, colon-separated)
+
+| Domain | Examples |
+|--------|----------|
+| `auth` | `auth:user:signed-in`, `auth:session:expired` |
+| `chat` | `chat:message`, `chat:unread-count-changed`, `chat:typing:start` |
+| `feed` | `feed:post:created`, `feed:post:liked`, `feed:post:deleted` |
+| `notification` | `notification:received`, `notification:read` |
+
+### Cache Key Structure
+
+```
+['<domain>', <entity>, <id>?, <relation>?]
+```
+
+Examples:
+- `['chat', 'messages', chatId]`
+- `['feed', 'posts', 'feed']`
+- `['profile', 'user', userId, 'followers']`
+
+### STOMP Destinations
+
+- User-specific: `/user/queue/<domain>/<action>` (e.g., `/user/queue/chat/events`)
+- Broadcast: `/topic/<domain>/<action>` (e.g., `/topic/feed/posts`)
+
+---
+
+## Rule 6: L1 Store as Aggregate Root
+
+### Store Requirements
+
+- Created using `createStore` from `src/modules/store` (Tier 1 primitives only)
+- Exposes **actions** (not raw setters) that encapsulate domain invariants
+- Provides `reset()` action for `DomainModule.reset()`
+- Selectors for derived state (e.g., `getActiveChat`, `getUnreadCount`)
+
+### Forbidden in Stores
+
+- ❌ Direct `fetch()` / API calls — Use Services/Repositories
+- ❌ STOMP subscriptions — Use Services
+- ❌ Importing other domain stores — Cross-domain reads via selectors or EventBus only
+- ❌ Side effects in store definition (no `onMount`, `persist` middleware with side effects)
+
+---
+
+## Rule 7: Pattern B Repository Ownership
+
+### Repository Responsibilities
+
+- **Exclusively** encapsulates Tier 2 `cache` and `persistence` modules
+- Owns cache key definitions (private `#keys` members)
+- Implements infinite-page transformations
+- Implements **Outbox Pattern** for mutations (see `service-layer-architecture.md`)
+
+### Service → Repository Delegation
+
+```javascript
+// ✅ CORRECT: Service delegates to Repository
+class ChatService {
+  constructor(repo = chatRepository) { this.#repo = repo; }
+  async sendMessage(msg) { return this.#repo.sendMessage(msg); }
+}
+
+// ❌ FORBIDDEN: Service uses cache/persistence directly
+class ChatService {
+  async sendMessage(msg) {
+    await CacheService.set(...); // Forbidden
+    await PersistenceService.put(...); // Forbidden
+  }
+}
+```
+
+---
+
+## Rule 8: Domain Scaffolding Compliance
+
+Before committing a new domain, verify:
+
+### Structure
+- [ ] `src/domains/<domain>/stores/use<Domain>Store.js` exists
+- [ ] `src/domains/<domain>/services/<Domain>Service.js` exists
+- [ ] `src/domains/<domain>/repository/<Domain>Repository.js` exists
+- [ ] `src/domains/<domain>/components/` contains MVP triads
+- [ ] `src/domains/<domain>/index.js` exists with all required exports
+
+### Facade
+- [ ] Default export = `DomainModule` with `init`, `mount`, `unmount`, `reset`
+- [ ] Named exports = public services, store hooks, `register<Domain>Services`
+- [ ] No re-export of repositories, components, internal utils
+
+### Cross-Domain
+- [ ] Events defined in `src/core/events/DomainEvents.js`
+- [ ] EventBus usage via `EVENT.*` constants and `emitTyped`/`onTyped`
+- [ ] Service dependencies wired in `bootstrap.js` only
+- [ ] Zero static imports from other domains (depcruise passes)
+
+### Lifecycle
+- [ ] `init()` registers services only (no side effects)
+- [ ] `mount()` connects sockets, starts timers, hydrates caches
+- [ ] `unmount()` disconnects sockets, stops timers, clears ephemeral cache
+- [ ] `reset()` calls `unmount()` + clears store state via `use<Domain>Store.getState().reset()`
+
+### Testing
+- [ ] `DomainModule` lifecycle unit tested with mocked `ServiceRegistry`
+- [ ] Repository outbox pattern tested (offline enqueue → online flush)
+- [ ] Service mock factories exported (`createMock<Domain>Service`)
+
+---
+
+## Rule 9: Dependency Cruiser Rules (Reference)
+
+The following rules in `.dependency-cruiser.js` enforce domain boundaries:
+
+```javascript
+// Forbidden: Cross-domain static imports
+{
+  name: 'no-cross-domain-imports',
+  severity: 'error',
+  from: { path: '^src/domains/([^/]+)/' },
+  to: { path: '^src/domains/([^/]+)/', pathNot: '^src/domains/$1/' }
+}
+
+// Forbidden: L3 components importing L2 services directly
+{
+  name: 'no-import-L3-to-L2',
+  severity: 'error',
+  from: { path: '^src/domains/([^/]+)/components' },
+  to: { path: '^src/domains/([^/]+)/services' }
+}
+
+// Forbidden: L2 services importing L3 components
+{
+  name: 'no-import-L2-to-L3',
+  severity: 'error',
+  from: { path: '^src/domains/([^/]+)/services' },
+  to: { path: '^src/domains/([^/]+)/components' }
+}
+
+// Pattern B: Only repositories consume cache/persistence
+{
+  name: 'pattern-b-repositories-only',
+  severity: 'error',
+  from: { path: '^src/domains/([^/]+)/services', pathNot: 'repository' },
+  to: { path: ['^src/modules/cache', '^src/modules/persistence'] }
+}
+```
+
+---
+
+## Rule 10: Domain vs. Feature Classification
+
+When creating new functionality, **you must classify it as either a new domain or a feature within an existing domain** before implementation. Apply the three boundary tests from `domain-architecture.md §7`:
+
+### Mandatory Classification
+
+| Boundary Test | New Domain (Create `src/domains/<new>/`) | Feature (Add to existing domain) |
+|---------------|------------------------------------------|----------------------------------|
+| **Aggregate Root** | Data has independent lifecycle, cache, store | Data coupled to existing Aggregate Root |
+| **Lazy-Load Lifecycle** | Only needed on isolated routes | Must run whenever parent domain mounts |
+| **Ubiquitous Language** | Terms diverge significantly | Terms shared and unambiguous |
+
+### Decision Rule
+
+- **2+ "New Domain" signals → Scaffold new domain**
+- **2+ "Feature" signals → Add to existing domain**
+- **Ambiguous → Start as feature; extract later if needed**
+
+### Enforcement
+
+- **Architecture Review**: PRs introducing significant new functionality must include classification justification
+- **Scaffolding Checklist**: `domain-architecture.md §6` must be completed for new domains
+
+---
+
+## Enforcement Checklist
+
+Before committing any domain-related change:
+
+- [ ] Domain follows mandatory directory structure (`Rule 1`)
+- [ ] Domain facade implements `DomainModule` contract (`Rule 2`, `Rule 4`)
+- [ ] All cross-domain communication via EventBus or DI (`Rule 3`)
+- [ ] EventBus uses `EVENT.*` constants from `DomainEvents.js` (`Rule 3`)
+- [ ] No deep imports from other domains (`Rule 2`, `Rule 3`)
+- [ ] L1 store acts as Aggregate Root with `reset()` action (`Rule 6`)
+- [ ] Repository encapsulates all cache/persistence (`Rule 7`)
+- [ ] Naming follows ubiquitous language conventions (`Rule 5`)
+- [ ] Architecture tests pass: `npm run test:arch`
+- [ ] Dependency Cruiser passes: `npx depcruise src --config .dependency-cruiser.js`
+
+---
+
+## Related Documentation
+
+| Document | Purpose |
+|----------|---------|
+| `docs/architecture/domain-architecture.md` | Design philosophy, patterns, scaffolding guide |
+| `docs/architecture/layered-architecture.md` | Horizontal layers (L0–L5) |
+| `docs/architecture/service-layer-architecture.md` | L2 Service contracts, Pattern B, Offline Outbox |
+| `docs/architecture/component-architecture.md` | L3 MVP component contracts |
+| `docs/architecture/modules-architecture.md` | Module facade tiers (Tier 1–3) |
+| `docs/rules/layered-architecture-rules.md` | Horizontal layer rules |
+| `docs/rules/service-layer-architecture-rules.md` | L2 Service rules |
+| `docs/rules/component-architecture-rules.md` | L3 Component rules |
+| `docs/rules/modules-architecture-rules.md` | Module consumption rules |

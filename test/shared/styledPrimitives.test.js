@@ -1,11 +1,11 @@
 import { jest } from '@jest/globals';
-import { LoaderStyledView } from '@/components/shared/LoaderStyled';
-import { DefaultContainerView } from '@/components/shared/DefaultContainer';
-import { FlexStyledView } from '@/components/shared/FlexStyled';
-import { NavStyledView } from '@/components/shared/NavStyled';
-import { FormStyledView } from '@/components/shared/FormStyled';
-import { InputBoxStyledView } from '@/components/shared/InputBoxStyled';
-import { BoxStyledView } from '@/components/shared/BoxStyled';
+import { LoaderStyledView } from '@/modules/ui/components/LoaderStyled';
+import { DefaultContainerView } from '@/modules/ui/components/DefaultContainer';
+import { FlexStyledView } from '@/modules/ui/components/FlexStyled';
+import { NavStyledView } from '@/modules/ui/components/NavStyled';
+import { FormStyledView } from '@/modules/ui/components/FormStyled';
+import { InputBoxStyledView } from '@/modules/ui/components/InputBoxStyled';
+import { BoxStyledView } from '@/modules/ui/components/BoxStyled';
 
 describe('Styled Primitives (BaseView classes)', () => {
   let container;

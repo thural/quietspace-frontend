@@ -10,9 +10,9 @@ class MockIntersectionObserver {
 // @ts-ignore
 global.IntersectionObserver = MockIntersectionObserver;
 
-import { VirtualListView } from '@/components/shared/VirtualList';
-import { InfinateScrollContainerView } from '@/components/shared/InfinateScrollContainer';
-import { ComponentListView } from '@/components/shared/ComponentList';
+import { VirtualListView } from '@/modules/ui/components/VirtualList';
+import { InfinateScrollContainerView } from '@/modules/ui/components/InfinateScrollContainer';
+import { ComponentListView } from '@/modules/ui/components/ComponentList';
 
 describe('Virtual Scrolling Components (BaseView classes)', () => {
   let container;

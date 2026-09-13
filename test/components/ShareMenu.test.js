@@ -1,6 +1,6 @@
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 
-jest.unstable_mockModule('@/components/shared/ListMenu', () => ({
+jest.unstable_mockModule('@/modules/ui/components/ListMenu', () => ({
   ListMenuView: class {
     constructor({ children = [] } = {}) {
       this.element = document.createElement('div');
@@ -20,7 +20,7 @@ jest.unstable_mockModule('@/components/shared/ListMenu', () => ({
   },
 }));
 
-const { ListMenuView } = await import('@/components/shared/ListMenu');
+const { ListMenuView } = await import('@/modules/ui/components/ListMenu');
 const { ShareMenuView } = await import('@/components/feed/fragments/ShareMenu.js');
 
 describe('ShareMenuView data-action attributes', () => {

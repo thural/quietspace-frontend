@@ -5,7 +5,7 @@ jest.unstable_mockModule('@/core/EventBus', () => ({
   EVENT: { THEME_CHANGE: 'app:theme:change' },
 }));
 
-const { CountdownTimerView } = await import('@/components/shared/CountdownTimer.js');
+const { CountdownTimerView } = await import('@/modules/ui/components/CountdownTimer.js');
 
 describe('CountdownTimerView', () => {
   afterEach(() => {

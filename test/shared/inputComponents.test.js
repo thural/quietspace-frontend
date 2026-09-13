@@ -1,9 +1,9 @@
 import { jest } from '@jest/globals';
-import { TextInputStyledView } from '@/components/shared/TextInputStyled';
-import { TextAreaStyledView } from '@/components/shared/TextAreaStyled';
-import { PassInputView } from '@/components/shared/PassInput';
-import { SwitchStyledView } from '@/components/shared/SwitchStyled';
-import { CheckBoxView } from '@/components/shared/CheckBox';
+import { TextInputStyledView } from '@/modules/ui/components/TextInputStyled';
+import { TextAreaStyledView } from '@/modules/ui/components/TextAreaStyled';
+import { PassInputView } from '@/modules/ui/components/PassInput';
+import { SwitchStyledView } from '@/modules/ui/components/SwitchStyled';
+import { CheckBoxView } from '@/modules/ui/components/CheckBox';
 
 describe('Input Components (BaseView classes)', () => {
   let container;

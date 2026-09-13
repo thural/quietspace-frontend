@@ -8,7 +8,7 @@ class MockIntersectionObserver {
 }
 globalThis.IntersectionObserver = MockIntersectionObserver;
 
-import { VirtualList, VirtualListView } from '@/components/shared/VirtualList';
+import { VirtualList, VirtualListView } from '@/modules/ui/components/VirtualList';
 
 describe('VirtualList (factory wrapper)', () => {
   let container;

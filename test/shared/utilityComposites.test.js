@@ -1,9 +1,9 @@
 import { jest } from '@jest/globals';
-import { EmojiTextView } from '@/components/shared/EmojiText';
-import { PhotoDisplayView } from '@/components/shared/PhotoDisplay';
-import { EmojiInputView } from '@/components/shared/EmojiInput';
-import { CountdownTimerView } from '@/components/shared/CountdownTimer';
-import { CustomLinkView } from '@/components/shared/routes/CustomLink';
+import { EmojiTextView } from '@/modules/ui/components/EmojiText';
+import { PhotoDisplayView } from '@/modules/ui/components/PhotoDisplay';
+import { EmojiInputView } from '@/modules/ui/components/EmojiInput';
+import { CountdownTimerView } from '@/modules/ui/components/CountdownTimer';
+import { CustomLinkView } from '@/modules/ui/components/routes/CustomLink';
 
 describe('Utility Composite Components (BaseView classes)', () => {
   let container;

@@ -26,7 +26,7 @@ jest.unstable_mockModule('@/modules/store/stores.js', () => ({
   },
 }));
 
-jest.unstable_mockModule('@/components/shared/ListMenu.js', () => ({
+jest.unstable_mockModule('@/modules/ui/components/ListMenu.js', () => ({
   ListMenuView: class {
     constructor(props) { this.props = props || {}; }
     render() {

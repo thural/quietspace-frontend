@@ -40,7 +40,7 @@ jest.unstable_mockModule('@/components/navbar/nav-menu/NavMenu.js', () => ({
   },
 }));
 
-jest.unstable_mockModule('@/components/shared/notification-badge/NotificationBadge.js', () => ({
+jest.unstable_mockModule('@/modules/ui/components/notification-badge/NotificationBadge.js', () => ({
   createNotificationBadge: () => ({ mount: () => document.createElement('span'), destroy: jest.fn() }),
 }));
 
@@ -54,7 +54,7 @@ jest.unstable_mockModule('@/core/EventBus', () => ({
   }),
 }));
 
-jest.unstable_mockModule('@/components/shared/errors/ErrorComponent', () => ({
+jest.unstable_mockModule('@/modules/ui/components/errors/ErrorComponent', () => ({
   ErrorComponentView: class {
     constructor() { this.element = document.createElement('div'); }
     render() { return this.element; }

@@ -1,7 +1,7 @@
 import { jest } from '@jest/globals';
-import { OverlayView } from '@/components/shared/overlay/Overlay';
-import { ModalStyledView } from '@/components/shared/ModalStyled';
-import { ListMenuView } from '@/components/shared/ListMenu';
+import { OverlayView } from '@/modules/ui/components/overlay/Overlay';
+import { ModalStyledView } from '@/modules/ui/components/ModalStyled';
+import { ListMenuView } from '@/modules/ui/components/ListMenu';
 
 describe('Overlay and Modal Components (BaseView classes)', () => {
   let container;

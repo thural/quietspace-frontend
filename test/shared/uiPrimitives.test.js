@@ -1,10 +1,10 @@
 import { jest } from '@jest/globals';
-import { ClickableView } from '@/components/shared/Clickable';
-import { ConditionalView } from '@/components/shared/Conditional';
-import { TypographyView } from '@/components/shared/Typography';
-import { CloseButtonStyledView } from '@/components/shared/CloseButtonStyled';
-import { PrivateBlockView } from '@/components/shared/PrivateBlock';
-import { FullLoadingOverlayView } from '@/components/shared/FullLoadingOverlay';
+import { ClickableView } from '@/modules/ui/components/Clickable';
+import { ConditionalView } from '@/modules/ui/components/Conditional';
+import { TypographyView } from '@/modules/ui/components/Typography';
+import { CloseButtonStyledView } from '@/modules/ui/components/CloseButtonStyled';
+import { PrivateBlockView } from '@/modules/ui/components/PrivateBlock';
+import { FullLoadingOverlayView } from '@/modules/ui/components/FullLoadingOverlay';
 
 describe('UI Primitives (BaseView classes)', () => {
   let container;

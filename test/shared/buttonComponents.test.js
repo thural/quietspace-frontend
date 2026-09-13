@@ -1,9 +1,9 @@
 import { jest } from '@jest/globals';
-import { GradientButtonView } from '@/components/shared/buttons/GradientButton';
-import { OutlineButtonView } from '@/components/shared/buttons/OutlineButton';
-import { DarkButtonView } from '@/components/shared/buttons/DarkButton';
-import { LightButtonView } from '@/components/shared/buttons/LightButton';
-import { CustomButtonView } from '@/components/shared/buttons/CustomButton';
+import { GradientButtonView } from '@/modules/ui/components/buttons/GradientButton';
+import { OutlineButtonView } from '@/modules/ui/components/buttons/OutlineButton';
+import { DarkButtonView } from '@/modules/ui/components/buttons/DarkButton';
+import { LightButtonView } from '@/modules/ui/components/buttons/LightButton';
+import { CustomButtonView } from '@/modules/ui/components/buttons/CustomButton';
 
 describe('Button Components (BaseView classes)', () => {
   let container;

@@ -5,7 +5,7 @@ jest.unstable_mockModule('@/core/EventBus', () => ({
   EVENT: { THEME_CHANGE: 'app:theme:change' },
 }));
 
-const { UserAvatarView } = await import('@/components/shared/UserAvatar.js');
+const { UserAvatarView } = await import('@/modules/ui/components/UserAvatar.js');
 
 describe('UserAvatarView', () => {
   it('renders chars when no src is provided', () => {

@@ -7,6 +7,29 @@ jest.unstable_mockModule('@/modules/websocket', () => ({
     subscribe: jest.fn(),
     send: jest.fn(),
   },
+  // STOMP_DESTINATIONS is exported from @/constants/stompPaths, not here
+}));
+
+jest.unstable_mockModule('@/modules/store/stores.js', () => ({
+  useChatStore: { getState: jest.fn(() => ({ setClientMethods: jest.fn() })) },
+  useStompStore: { getState: jest.fn(() => ({ clientContext: { subscribe: jest.fn(), isClientConnected: true } })) },
+}));
+
+jest.unstable_mockModule('@/api/schemas/websocket', () => ({
+  SocketEventType: {
+    CONNECT: 'CONNECT',
+    DISCONNECT: 'DISCONNECT',
+    DELETE_MESSAGE: 'DELETE_MESSAGE',
+    SEEN_MESSAGE: 'SEEN_MESSAGE',
+    LEFT_CHAT: 'LEFT_CHAT',
+    JOINED_CHAT: 'JOINED_CHAT',
+    EXCEPTION: 'EXCEPTION',
+    ERROR: 'ERROR',
+    RECONNECT: 'RECONNECT',
+  },
+}));
+
+jest.unstable_mockModule('@/constants/stompPaths', () => ({
   STOMP_DESTINATIONS: {
     CHAT_SEND: '/app/private/chat',
     CHAT_DELETE: '/app/private/chat/delete',
@@ -22,37 +45,6 @@ jest.unstable_mockModule('@/modules/websocket', () => ({
   },
 }));
 
-jest.unstable_mockModule('@/modules/store/stores.js', () => ({
-  useChatStore: { getState: jest.fn(() => ({ setClientMethods: jest.fn() })) },
-  useStompStore: { getState: jest.fn(() => ({ clientContext: { subscribe: jest.fn(), isClientConnected: true } })) },
-}));
-
-jest.unstable_mockModule('@/api/schemas/websocket', () => ({
-  SocketEventType: {
-    CONNECT: 'CONNECT',
-    DISCONNECT: 'DISCONNECT',
-    DELETE_MESSAGE: 'DELETE_MESSAGE',
-    SEEN_MESSAGE: 'SEEN_MESSAGE',
-    LEFT_CHAT: 'LEFT_CHAT',
-    EXCEPTION: 'EXCEPTION',
-    ERROR: 'ERROR',
-    RECONNECT: 'RECONNECT',
-  },
-}));
-
-jest.unstable_mockModule('@/constants/stompPaths', () => ({
-  CHAT_SEND: '/app/private/chat',
-  CHAT_DELETE: '/app/private/chat/delete',
-  CHAT_SEEN: '/app/private/chat/seen',
-  CHAT_JOIN: '/app/private/chat/join',
-  CHAT_LEAVE: '/app/private/chat/leave',
-  USER_SET_STATUS: '/app/user/setOnlineStatus',
-  USER_ONLINE_USERS: '/app/user/onlineUsers',
-  SUB_CHAT_EVENT: (id) => `/user/${id}/private/chat/event`,
-  SUB_CHAT_MESSAGE: (id) => `/user/${id}/private/chat`,
-  SUB_ERROR: (id) => `/user/${id}/error`,
-}));
-
 jest.unstable_mockModule('@/core/EventBus', () => ({
   emit: jest.fn(),
   EVENT: {
@@ -63,7 +55,8 @@ jest.unstable_mockModule('@/core/EventBus', () => ({
   },
 }));
 
-const { WebSocketService, STOMP_DESTINATIONS } = await import('@/modules/websocket');
+const { WebSocketService } = await import('@/modules/websocket');
+const { STOMP_DESTINATIONS } = await import('@/constants/stompPaths');
 const { useStompStore } = await import('@/modules/store/stores.js');
 const { StompService } = await import('@/services/socket/StompService.js');
 

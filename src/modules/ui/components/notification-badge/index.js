@@ -1,0 +1,1 @@
+export { NotificationBadge, NotificationBadgeFactory, NotificationBadgePresenter } from './NotificationBadge.js';

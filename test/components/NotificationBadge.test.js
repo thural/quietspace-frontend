@@ -20,7 +20,7 @@ jest.unstable_mockModule('@/core/BasePresenter', () => ({
   },
 }));
 
-const { NotificationBadgePresenter } = await import('@/components/shared/notification-badge/NotificationBadgePresenter.js');
+const { NotificationBadgePresenter } = await import('@/modules/ui/components/notification-badge/NotificationBadgePresenter.js');
 
 describe('NotificationBadgePresenter', () => {
   let presenter;

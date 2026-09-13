@@ -1,0 +1,1 @@
+export { UserAvatarPhoto, UserAvatarPhotoFactory, UserAvatarPhotoPresenter } from './UserAvatarPhoto.js';
