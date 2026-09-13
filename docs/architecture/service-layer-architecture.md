@@ -160,6 +160,7 @@ The `OfflineQueue` manages mutation persistence when the client is disconnected 
 - Parses domain event schemas (`ChatEventSchema`, `NotificationEventSchema`).
 - Emits structured domain events (`EVENT.CHAT_MESSAGE`, `EVENT.NOTIFICATION_RECEIVED`) that Presenters subscribe to via `EventBus`.
 - **Forbidden:** Exposing raw STOMP frames to `L3`.
+- **Event Contract**: All event names and payload shapes are defined in the centralized **Domain Event Catalog** (`src/core/events/DomainEvents.js`) — see `docs/architecture/layered-architecture.md#domain-event-catalog`. Raw string literals in `EventBus.emit/on` are forbidden; use `EVENT.CHAT_MESSAGE` constants.
 
 ### Conflict Resolution (`OfflineQueue.flush()`)
 
@@ -168,6 +169,287 @@ When reconnecting, queued mutations may conflict with concurrent server updates 
 - **Deterministic Precedence:** `CONFLICT_STRATEGY` enum defines strict rules: `SERVER_TIMESTAMP` | `CLIENT_OVERRIDE` | `LAST_WRITE`.
 - **Default Strategy:** `SERVER_TIMESTAMP`. If `serverTimestamp > clientTimestamp`, server state prevails; conflicting queued mutations for that entity are discarded.
 - **Idempotent Replay:** Before applying queued mutations, `OfflineQueue` verifies `idempotentKey` against server state to avoid double application.
+
+---
+
+## Pattern B Offline Outbox Queue (PWA Resilience)
+
+### Purpose
+
+Modern PWAs need to handle intermittent offline connectivity gracefully. The **Outbox pattern** is formalized within Pattern B Repositories. If `ConnectivityService` reports the network is down, repository mutation calls (e.g., `sendMessage`, `addReaction`) persist to IndexedDB via `PersistenceService`. Once reconnected, the Repository automatically flushes the queue without the Presenter or View needing to track retry states.
+
+### Architecture
+
+```javascript
+// src/domains/chat/repository/ChatRepository.js
+import { PersistenceService } from '@/modules/persistence';
+import { ConnectivityService } from '@/modules/connectivity';
+import { OfflineQueue } from '@/services/OfflineQueue.js';
+
+export class ChatRepository {
+  #persistence = PersistenceService;
+  #connectivity = ConnectivityService;
+  #outbox = new OfflineQueue('chat-outbox', { persistence: this.#persistence });
+  
+  constructor() {
+    // Auto-flush on reconnect
+    this.#connectivity.onChange((isOnline) => {
+      if (isOnline) this.flushOutbox();
+    });
+  }
+
+  /**
+   * Send a chat message — auto-queues if offline
+   * @param {Object} message - { chatId, content, tempId, clientTimestamp }
+   * @returns {Promise<{success: boolean, data?: any, error?: any}>}
+   */
+  async sendMessage(message) {
+    const isOnline = this.#connectivity.isOnline();
+    
+    if (!isOnline) {
+      // Offline: persist to IndexedDB outbox
+      const mutation = {
+        type: 'chat:sendMessage',
+        payload: message,
+        idempotentKey: `chat:sendMessage:${message.tempId}`,
+        clientTimestamp: Date.now(),
+        mutationId: crypto.randomUUID(),
+      };
+      
+      await this.#outbox.enqueue(mutation);
+      // Optimistic UI update already handled by Presenter via L1 store
+      return { success: true, data: { ...message, status: 'pending' } };
+    }
+    
+    // Online: direct API call
+    try {
+      const response = await this.#api.post('/chat/messages', message);
+      return { success: true, data: response.data };
+    } catch (err) {
+      // Network error during online: queue for retry
+      const mutation = {
+        type: 'chat:sendMessage',
+        payload: message,
+        idempotentKey: `chat:sendMessage:${message.tempId}`,
+        clientTimestamp: Date.now(),
+        mutationId: crypto.randomUUID(),
+      };
+      await this.#outbox.enqueue(mutation);
+      return { success: false, error: err, code: 'NETWORK_ERROR' };
+    }
+  }
+
+  /**
+   * Add reaction — auto-queues if offline
+   */
+  async addReaction({ postId, reactionType, tempId }) {
+    const isOnline = this.#connectivity.isOnline();
+    const mutation = {
+      type: 'feed:addReaction',
+      payload: { postId, reactionType, tempId },
+      idempotentKey: `feed:addReaction:${postId}:${reactionType}`,
+      clientTimestamp: Date.now(),
+      mutationId: crypto.randomUUID(),
+    };
+    
+    if (!isOnline) {
+      await this.#outbox.enqueue(mutation);
+      return { success: true, data: { status: 'pending' } };
+    }
+    
+    try {
+      const response = await this.#api.post(`/posts/${postId}/reactions`, { reactionType });
+      return { success: true, data: response.data };
+    } catch (err) {
+      await this.#outbox.enqueue(mutation);
+      return { success: false, error: err, code: 'NETWORK_ERROR' };
+    }
+  }
+
+  /**
+   * Flush outbox — called automatically on reconnect
+   */
+  async flushOutbox() {
+    const mutations = await this.#outbox.drain();
+    
+    for (const mutation of mutations) {
+      try {
+        await this.#executeMutation(mutation);
+        // Mutation succeeded — removed from queue automatically
+      } catch (err) {
+        // Re-queue with exponential backoff
+        await this.#outbox.requeue(mutation, { backoff: true });
+        break; // Stop flushing on first failure to preserve order
+      }
+    }
+  }
+
+  async #executeMutation(mutation) {
+    switch (mutation.type) {
+      case 'chat:sendMessage':
+        await this.#api.post('/chat/messages', mutation.payload);
+        break;
+      case 'feed:addReaction':
+        await this.#api.post(`/posts/${mutation.payload.postId}/reactions`, { 
+          reactionType: mutation.payload.reactionType 
+        });
+        break;
+      // ... other mutation types
+    }
+  }
+
+  destroy() {
+    this.#connectivity.offChange(this.flushOutbox);
+    this.#outbox.destroy();
+  }
+}
+```
+
+### Persistence Service Contract (IndexedDB)
+
+```javascript
+// src/modules/persistence/index.js
+export const PersistenceService = {
+  /**
+   * Initialize IndexedDB database
+   * @param {string} dbName
+   * @param {Object} stores - { storeName: { keyPath, indexes } }
+   */
+  async init(dbName, stores) { /* ... */ },
+
+  /**
+   * Put item in object store
+   * @param {string} storeName
+   * @param {Object} item
+   */
+  async put(storeName, item) { /* ... */ },
+
+  /**
+   * Get all items from store
+   * @param {string} storeName
+   */
+  async getAll(storeName) { /* ... */ },
+
+  /**
+   * Delete item by key
+   * @param {string} storeName
+   * @param {IDBValidKey} key
+   */
+  async delete(storeName, key) { /* ... */ },
+
+  /**
+   * Clear entire store
+   * @param {string} storeName
+   */
+  async clear(storeName) { /* ... */ },
+};
+```
+
+### OfflineQueue Implementation
+
+```javascript
+// src/services/OfflineQueue.js
+export class OfflineQueue {
+  constructor(queueName, { persistence }) {
+    this.queueName = queueName;
+    this.persistence = persistence;
+    this.storeName = `outbox:${queueName}`;
+  }
+
+  async enqueue(mutation) {
+    await this.persistence.put(this.storeName, mutation);
+  }
+
+  async drain() {
+    const mutations = await this.persistence.getAll(this.storeName);
+    // Sort by clientTimestamp for deterministic replay order
+    return mutations.sort((a, b) => a.clientTimestamp - b.clientTimestamp);
+  }
+
+  async requeue(mutation, { backoff = false } = {}) {
+    if (backoff) {
+      mutation.retryCount = (mutation.retryCount || 0) + 1;
+      mutation.nextRetryAt = Date.now() + Math.min(1000 * 2 ** mutation.retryCount, 30000);
+    }
+    await this.persistence.put(this.storeName, mutation);
+  }
+
+  async clear() {
+    await this.persistence.clear(this.storeName);
+  }
+
+  destroy() { /* cleanup listeners */ }
+}
+```
+
+### Presenter Usage (Zero Retry Logic)
+
+```javascript
+// Presenter — NO retry logic, NO offline state tracking
+class ChatPresenter {
+  async handleSendMessage(content) {
+    const tempId = `temp-${Date.now()}`;
+    
+    // Optimistic update immediately
+    this.services.chatStore.addOptimisticMessage({ tempId, content, status: 'sending' });
+    
+    // Repository handles offline queuing transparently
+    const result = await this.services.chatRepository.sendMessage({
+      chatId: this.state.chatId,
+      content,
+      tempId,
+      clientTimestamp: Date.now(),
+    });
+    
+    if (result.success) {
+      // Replace optimistic with server response (or keep pending)
+      this.services.chatStore.confirmMessage(tempId, result.data);
+    } else {
+      // Mark as failed — Repository will retry automatically
+      this.services.chatStore.markMessageFailed(tempId, result.error);
+    }
+  }
+}
+```
+
+### Conflict Resolution (Deterministic)
+
+When flushing, mutations may conflict with server state delivered via STOMP:
+
+```javascript
+// In Repository flushOutbox()
+async #executeMutation(mutation) {
+  const response = await this.#api.post(/* ... */);
+  
+  // Check for conflict using CONFLICT_STRATEGY
+  if (mutation.type === 'chat:sendMessage') {
+    const serverMessage = response.data;
+    const strategy = CONFLICT_STRATEGY.SERVER_TIMESTAMP; // default
+    
+    if (strategy === CONFLICT_STRATEGY.SERVER_TIMESTAMP) {
+      // If server has newer version, discard local mutation
+      if (serverMessage.timestamp > mutation.payload.clientTimestamp) {
+        // Server version wins — notify Presenter to replace
+        EventBus.emit(EVENT.CHAT_MESSAGE, serverMessage);
+        return; // Mutation discarded
+      }
+    }
+  }
+  
+  // Local mutation wins — confirm in store
+  EventBus.emit(`${mutation.type}:confirmed`, { idempotentKey: mutation.idempotentKey });
+}
+```
+
+### Enforcement Rules
+
+- **Required**: All Repository mutation methods check `ConnectivityService.isOnline()` before API calls
+- **Required**: Offline mutations enqueued with `idempotentKey`, `mutationId`, `clientTimestamp`
+- **Required**: `OfflineQueue` auto-flushes on `ConnectivityService.onChange(isOnline => true)`
+- **Required**: Conflict resolution uses `CONFLICT_STRATEGY` enum (`SERVER_TIMESTAMP` | `CLIENT_OVERRIDE` | `LAST_WRITE`)
+- **Forbidden**: Presenters checking `isOnline` or implementing retry logic — Repository handles transparently
+- **Forbidden**: Domain Services calling `fetch` directly for mutations — must delegate to Repository
+- **CI Check**: Architecture test verifies all Repositories implement outbox pattern for mutations
 
 ---
 

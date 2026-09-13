@@ -166,6 +166,73 @@ This matrix defines allowed touchpoints to prevent unregulated mutations.
 
 ---
 
+## Rule 8a: Domain Event Catalog (Cross-Domain Signaling)
+
+### Event Contract Enforcement
+
+- **Required**: All `EventBus.emit()` and `EventBus.on()` calls must use constants from `src/core/events/DomainEvents.js` (`EVENT.DOMAIN_ACTION`)
+- **Forbidden**: Raw string literals in `EventBus.emit('chat:message', ...)` or `EventBus.on('chat:message', ...)`
+- **Required**: Use typed helpers `emitTyped(EVENT.CHAT_MESSAGE, payload)` and `onTyped(EVENT.CHAT_MESSAGE, handler)` for type safety
+- **Payload Validation**: Services should validate payloads against `EVENT_PAYLOADS` shape in development mode
+- **CI Check**: ESLint rule `no-restricted-syntax` flags direct EventBus string usage outside `DomainEvents.js`
+
+### Event Catalog Structure
+
+The catalog (`src/core/events/DomainEvents.js`) defines:
+- Frozen `EVENT` constant object with all event names (e.g., `EVENT.CHAT_MESSAGE`, `EVENT.USER_SIGNED_OUT`)
+- JSDoc `@typedef` for each payload shape (e.g., `ChatMessagePayload`, `AuthUserSignedInPayload`)
+- `EVENT_PAYLOADS` map for type inference
+- Typed `emitTyped()` and `onTyped()` helpers
+
+---
+
+## Rule 8b: Domain Module Lifecycle (`DomainModule`)
+
+### Contract Enforcement
+
+- **Required**: Every domain facade (`domains/{domain}/index.js`) exports a default object implementing:
+  - `init(registry)` — Register domain services via `register<Domain>Services(registry)`
+  - `mount(registry)` — Connect sockets, start timers, hydrate caches (called on route enter)
+  - `unmount(registry)` — Disconnect sockets, stop timers, clear ephemeral caches (called on route leave)
+  - `reset(registry)` — Full cleanup for sign-out (unmount + clear all domain stores)
+
+- **Forbidden**: Domain services auto-connecting sockets or starting timers in `register<Domain>Services()` — must defer to `mount()`
+- **Forbidden**: Domain services accessing `ServiceRegistry` directly in module scope — must receive via `init(registry)` or `mount(registry)`
+- **Required**: `bootstrap.js` provides `initializeDomain(domainName, registry)` for lazy loading
+- **Required**: Router calls `mount()`/`unmount()` on route transitions
+- **Required**: On `EVENT.USER_SIGNED_OUT`, `resetAllDomains(registry)` is called
+
+---
+
+## Rule 8c: Pattern B Offline Outbox Queue (PWA Resilience)
+
+### Repository Mutation Contract
+
+- **Required**: All Repository mutation methods (e.g., `sendMessage`, `addReaction`, `createPost`) check `ConnectivityService.isOnline()` before API calls
+- **Required**: Offline mutations enqueued via `OfflineQueue` with:
+  - `idempotentKey` (`type:key` format, e.g., `chat:sendMessage:temp-123`)
+  - `mutationId` (unique `crypto.randomUUID()`)
+  - `clientTimestamp` (`Date.now()`)
+  - `type` (domain-prefixed, e.g., `chat:sendMessage`, `feed:addReaction`)
+- **Required**: `OfflineQueue` auto-flushes on `ConnectivityService.onChange(isOnline => true)`
+- **Required**: Conflict resolution uses `CONFLICT_STRATEGY` enum (`SERVER_TIMESTAMP` | `CLIENT_OVERRIDE` | `LAST_WRITE`)
+- **Required**: Presenter receives immediate optimistic update; Repository handles retry transparently
+
+### Forbidden Patterns
+
+- **Forbidden**: Presenters checking `isOnline` or implementing retry logic — Repository handles transparently
+- **Forbidden**: Domain Services calling `fetch`/`network` directly for mutations — must delegate to Repository
+- **Forbidden**: Repositories exposing raw `OfflineQueue` to Presenters — internal implementation detail
+- **Forbidden**: Mutations without `idempotentKey` — required for deduplication and conflict resolution
+
+### Persistence Service Contract
+
+- **Required**: `PersistenceService` provides IndexedDB abstraction: `init()`, `put()`, `getAll()`, `delete()`, `clear()`
+- **Required**: Each domain's outbox uses isolated store: `outbox:{domainName}`
+- **Required**: `OfflineQueue` sorts mutations by `clientTimestamp` before replay
+
+---
+
 ## Rule 9: Service Consumption & Dependency Injection Pipeline
 
 To maintain complete decoupling, `L2` Services are registered centrally and injected into `L3` Presenters via Dependency Injection (`ServiceRegistry` IoC container).
@@ -324,6 +391,12 @@ Before committing any service file, verify:
 - [ ] Cache keys and infinite-page transforms isolated in Repositories; services delegate (`Rule 11`).
 - [ ] No duplicate cache key literals; shared key builders used (`Rule 11`).
 - [ ] Mock contract exported and integration pipeline tested (`Rule 10`).
+- [ ] All EventBus emit/on use `EVENT.*` constants from `DomainEvents.js`; no raw strings (`Rule 8a`).
+- [ ] Domain facade exports default `DomainModule` with `init`, `mount`, `unmount`, `reset` (`Rule 8b`).
+- [ ] Domain services defer socket connections/timers to `mount()` — not in `register<Domain>Services()` (`Rule 8b`).
+- [ ] Repositories implement outbox pattern: check `isOnline()`, enqueue with `idempotentKey`, auto-flush on reconnect (`Rule 8c`).
+- [ ] Presenters contain zero offline/retry logic — Repository handles transparently (`Rule 8c`).
+- [ ] Mutations include `clientTimestamp` for conflict resolution via `CONFLICT_STRATEGY` (`Rule 8c`).
 
 ---
 

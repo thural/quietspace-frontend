@@ -27,6 +27,10 @@ The following 11 patterns are documented in `docs/patterns/` and enforced across
 | 14 | **Cross-Repository Shared Key Builders** | `docs/architecture/service-layer-architecture.md#16` | `postCacheKeys.byUser()` cross-repo invalidation |
 | 15 | **Co-Located Domain State** | `docs/architecture/layered-architecture.md#co-located` | `domains/{domain}/stores/` isolated L1 |
 | 16 | **Back-Referenced Cross-Domain Guardrail** | `.dependency-cruiser.js:31` | `no-cross-domain-imports` with `$1` |
+| 17 | **Domain Event Catalog** | `docs/architecture/layered-architecture.md#domain-event-catalog` | Frozen event names, payload shape contracts, typed EventBus |
+| 18 | **Domain Module Lifecycle** | `docs/architecture/modules-architecture.md#domain-module-lifecycle` | `init`, `mount`, `unmount`, `reset` contract for domain facades |
+| 19 | **Lazy Domain Bootstrapping** | `docs/architecture/layered-architecture.md#lazy-domain-bootstrapping` | Route-driven domain initialization, PWA FCP optimization |
+| 20 | **Pattern B Offline Outbox** | `docs/architecture/service-layer-architecture.md#pattern-b-offline-outbox` | IndexedDB mutation queue, auto-flush on reconnect |
 
 ---
 
@@ -321,6 +325,156 @@ Each slice exposes a barrel `src/domains/auth/index.js` as its **public API** (`
 
 L1 is co-located, not monolithic: `src/domains/auth/stores/useAuthStore.js` owns `auth` state, `src/domains/chat/stores/*` owns chat. Stores use `src/core` primitives (`createStore`) and remain Tier 1 pure. Cross-domain reads via selectors/`EventBus`, never `import {useAuthStore} from '@/domains/chat/stores/…'`.
 
+## Domain Event Catalog (`core/events/DomainEvents.js`)
+
+### Purpose
+
+Because static cross-domain imports are strictly forbidden by the back-referenced guardrail (`.dependency-cruiser.js:31`), domains rely on the L0 `EventBus` for cross-boundary signaling. A centralized **Domain Event Catalog** prevents magic string typos from silently breaking asynchronous cross-domain flows.
+
+### Structure
+
+```javascript
+// src/core/events/DomainEvents.js
+
+// Frozen event name constants — single source of truth
+export const EVENT = Object.freeze({
+  // Auth domain
+  USER_SIGNED_IN: 'auth:user:signed-in',
+  USER_SIGNED_OUT: 'auth:user:signed-out',
+  SESSION_REFRESHED: 'auth:session:refreshed',
+  SESSION_EXPIRED: 'auth:session:expired',
+
+  // Chat domain
+  CHAT_MESSAGE: 'chat:message',
+  CHAT_MESSAGE_SEEN: 'chat:message:seen',
+  CHAT_UNREAD_COUNT_CHANGED: 'chat:unread-count-changed',
+  CHAT_TYPING_START: 'chat:typing:start',
+  CHAT_TYPING_STOP: 'chat:typing:stop',
+  CHAT_PRESENCE_CHANGED: 'chat:presence:changed',
+
+  // Feed domain
+  POST_CREATED: 'feed:post:created',
+  POST_UPDATED: 'feed:post:updated',
+  POST_DELETED: 'feed:post:deleted',
+  POST_LIKED: 'feed:post:liked',
+  POST_REPOSTED: 'feed:post:reposted',
+
+  // Notification domain
+  NOTIFICATION_RECEIVED: 'notification:received',
+  NOTIFICATION_READ: 'notification:read',
+  NOTIFICATION_CLEARED: 'notification:cleared',
+
+  // System / App-wide
+  APP_OFFLINE: 'app:offline',
+  APP_ONLINE: 'app:online',
+  WS_RECONNECTING: 'ws:reconnecting',
+  WS_CONNECTED: 'ws:connected',
+  WS_DISCONNECTED: 'ws:disconnected',
+});
+
+// Payload shape contracts (JSDoc typedefs for IDE support)
+/**
+ * @typedef {Object} AuthUserSignedInPayload
+ * @property {string} userId
+ * @property {string} email
+ * @property {Object} permissions
+ */
+
+/**
+ * @typedef {Object} ChatMessagePayload
+ * @property {string} messageId
+ * @property {string} chatId
+ * @property {string} senderId
+ * @property {string} content
+ * @property {number} timestamp
+ * @property {boolean} isOptimistic
+ */
+
+/**
+ * @typedef {Object} ChatUnreadCountChangedPayload
+ * @property {string} chatId
+ * @property {number} count
+ */
+
+/**
+ * @typedef {Object} FeedPostCreatedPayload
+ * @property {string} postId
+ * @property {string} authorId
+ * @property {boolean} isOptimistic
+ */
+
+/**
+ * @typedef {Object} NotificationReceivedPayload
+ * @property {string} notificationId
+ * @property {string} type
+ * @property {string} title
+ * @property {string} body
+ * @property {Object} data
+ */
+
+// Payload map for type inference
+/** @type {Object.<string, any>} */
+export const EVENT_PAYLOADS = Object.freeze({
+  [EVENT.USER_SIGNED_IN]: /** @type {AuthUserSignedInPayload} */ ({}),
+  [EVENT.USER_SIGNED_OUT]: /** @type {{ userId: string }} */ ({}),
+  [EVENT.SESSION_REFRESHED]: /** @type {{ accessToken: string }} */ ({}),
+  [EVENT.CHAT_MESSAGE]: /** @type {ChatMessagePayload} */ ({}),
+  [EVENT.CHAT_UNREAD_COUNT_CHANGED]: /** @type {ChatUnreadCountChangedPayload} */ ({}),
+  [EVENT.POST_CREATED]: /** @type {FeedPostCreatedPayload} */ ({}),
+  [EVENT.NOTIFICATION_RECEIVED]: /** @type {NotificationReceivedPayload} */ ({}),
+  [EVENT.APP_OFFLINE]: /** @type {{ timestamp: number }} */ ({}),
+  [EVENT.APP_ONLINE]: /** @type {{ timestamp: number }} */ ({}),
+});
+
+// Typed emit helper (optional but recommended)
+/**
+ * @template T
+ * @param {string} eventName
+ * @param {T} payload
+ */
+export function emitTyped(eventName, payload) {
+  EventBus.emit(eventName, payload);
+}
+
+// Typed subscribe helper
+/**
+ * @template T
+ * @param {string} eventName
+ * @param {(payload: T) => void} handler
+ * @returns {() => void} unsubscribe
+ */
+export function onTyped(eventName, handler) {
+  return EventBus.on(eventName, handler);
+}
+```
+
+### Usage Rules
+
+**Producers (L2 Services):**
+```javascript
+import { EVENT, emitTyped } from '@/core/events/DomainEvents.js';
+// In StompService or domain service
+emitTyped(EVENT.CHAT_MESSAGE, { messageId, chatId, senderId, content, timestamp });
+```
+
+**Consumers (L3 Presenters):**
+```javascript
+import { EVENT, onTyped } from '@/core/events/DomainEvents.js';
+
+onInit() {
+  this.disposers.push(
+    onTyped(EVENT.CHAT_MESSAGE, (payload) => this.handleChatMessage(payload))
+  );
+}
+```
+
+### Enforcement
+
+- **Forbidden**: Raw string literals in `EventBus.emit('chat:message', ...)` or `EventBus.on('chat:message', ...)`
+- **Required**: Import from `@/core/events/DomainEvents.js` and use `EVENT.CHAT_MESSAGE` constant
+- **CI Check**: ESLint rule `no-restricted-syntax` flags direct EventBus string usage outside `DomainEvents.js`
+- **Payload Validation**: Services should validate payloads against `EVENT_PAYLOADS` shape in development (stripped in production)
+
 ## Back-Referenced Cross-Domain Regex Guardrail
 
 `.dependency-cruiser.js:31` `no-cross-domain-imports` uses `from:'^src/domains/([^/]+)/' → to:'^src/domains/([^/]+)/', pathNot:'^src/domains/$1/'` — `$1` is the `from` domain. `src/domains/auth` cannot import `src/domains/chat`. `src/core`/`src/modules` excluded, so they stay portable.
@@ -414,6 +568,193 @@ Depends on: L0-L4 (consumes Factories + ServiceRegistry).
 
 Forbidden: direct `new XxxView()`, direct service instantiation in routes,
 business logic in pages.
+
+## Lazy Domain Bootstrapping (PWA Performance)
+
+### Purpose
+
+Currently, `bootstrap.js` registers all domain services upfront at initial application boot. For PWA first-contentful-paint (FCP) optimization, we enable **route-driven domain loading**: when a user lands on the feed, only the Auth and Feed domains initialize; the Chat domain initializes on-demand when navigating to `/chat`. This keeps the initial JavaScript payload minimal.
+
+### Architecture
+
+```javascript
+// src/bootstrap.js — Lazy Domain Loader
+
+// Domain registration map (loaded on demand)
+const domainRegistrations = new Map([
+  ['auth', () => import('@/domains/auth').then(m => m.registerAuthServices)],
+  ['chat', () => import('@/domains/chat').then(m => m.registerChatServices)],
+  ['feed', () => import('@/domains/feed').then(m => m.registerFeedServices)],
+  ['notification', () => import('@/domains/notification').then(m => m.registerNotificationServices)],
+  ['profile', () => import('@/domains/profile').then(m => m.registerProfileServices)],
+  ['search', () => import('@/domains/search').then(m => m.registerSearchServices)],
+]);
+
+// Core services always loaded (required for app shell)
+const coreRegistrations = [
+  { name: 'network', fn: registerNetworkService },
+  { name: 'websocket', fn: registerWebSocketService },
+  { name: 'cache', fn: registerCacheService },
+  { name: 'store', fn: registerStoreService },
+  { name: 'validation', fn: registerValidationService },
+  { name: 'connectivity', fn: registerConnectivityService },
+  { name: 'persistence', fn: registerPersistenceService },
+  { name: 'pwa', fn: registerPwaService },
+  { name: 'router', fn: registerRouterService },
+  { name: 'logging', fn: registerLoggingService },
+  { name: 'config', fn: registerConfigService },
+];
+
+let initializedDomains = new Set(['core']);
+
+/**
+ * Initialize core services (runs once at app start)
+ */
+export async function initializeCoreServices(registry) {
+  for (const { fn } of coreRegistrations) {
+    fn(registry);
+  }
+}
+
+/**
+ * Initialize a domain on demand (route-driven)
+ * @param {string} domainName - Domain identifier (e.g., 'chat', 'feed')
+ * @param {ServiceRegistry} registry
+ */
+export async function initializeDomain(domainName, registry) {
+  if (initializedDomains.has(domainName)) return;
+  
+  const loader = domainRegistrations.get(domainName);
+  if (!loader) {
+    console.warn(`[bootstrap] Unknown domain: ${domainName}`);
+    return;
+  }
+  
+  try {
+    const registerFn = await loader();
+    registerFn(registry);
+    initializedDomains.add(domainName);
+    console.log(`[bootstrap] Domain "${domainName}" initialized`);
+  } catch (err) {
+    console.error(`[bootstrap] Failed to initialize domain "${domainName}":`, err);
+    throw err;
+  }
+}
+
+/**
+ * Initialize multiple domains (for routes that need multiple)
+ * @param {string[]} domainNames
+ * @param {ServiceRegistry} registry
+ */
+export async function initializeDomains(domainNames, registry) {
+  await Promise.all(domainNames.map(d => initializeDomain(d, registry)));
+}
+
+/**
+ * Unmount a domain (cleanup on sign-out or route leave)
+ * @param {string} domainName
+ * @param {ServiceRegistry} registry
+ */
+export async function unmountDomain(domainName, registry) {
+  // Domain facades must export `unmount()` for cleanup
+  // This calls domainModule.unmount() which cleans up sockets, timers, caches
+  const facade = await import(`@/domains/${domainName}`);
+  if (facade.default?.unmount) {
+    await facade.default.unmount(registry);
+  }
+  initializedDomains.delete(domainName);
+}
+
+/**
+ * Reset all domains (e.g., on sign-out)
+ * @param {ServiceRegistry} registry
+ */
+export async function resetAllDomains(registry) {
+  for (const domain of initializedDomains) {
+    if (domain !== 'core') {
+      await unmountDomain(domain, registry);
+    }
+  }
+}
+```
+
+### Route Integration
+
+```javascript
+// src/App.js — Route-driven domain loading
+import { initializeDomain, initializeDomains, resetAllDomains } from './bootstrap.js';
+
+const routes = [
+  {
+    path: '/feed',
+    domains: ['auth', 'feed'],  // Initialize these domains
+    component: createFeedContainerFactory(),
+  },
+  {
+    path: '/chat/:chatId?',
+    domains: ['auth', 'chat'],  // Chat loads on-demand
+    component: createChatContainerFactory(),
+  },
+  {
+    path: '/profile/:userId?',
+    domains: ['auth', 'profile'],
+    component: createProfileContainerFactory(),
+  },
+];
+
+// Router guard for domain initialization
+router.beforeEach(async (to, from, next) => {
+  const route = routes.find(r => matchRoute(r.path, to.path));
+  if (route?.domains) {
+    await initializeDomains(route.domains, ServiceRegistry);
+  }
+  next();
+});
+
+// On sign-out: reset all domains
+EventBus.on(EVENT.USER_SIGNED_OUT, async () => {
+  await resetAllDomains(ServiceRegistry);
+});
+```
+
+### Domain Module Contract (Required)
+
+Each domain facade (`domains/{domain}/index.js`) must export a default object implementing:
+
+```javascript
+// domains/chat/index.js
+export const chatDomainModule = {
+  /** Initialize domain services in ServiceRegistry */
+  init(registry) { registerChatServices(registry); },
+  
+  /** Mount: connect sockets, start timers, hydrate caches */
+  async mount(registry) { 
+    const stomp = registry.get('stomp');
+    await stomp.connect(); // Lazy STOMP connection
+  },
+  
+  /** Unmount: disconnect sockets, stop timers, clear caches */
+  async unmount(registry) {
+    const stomp = registry.get('stomp');
+    stomp.unsubscribeAll(); // Clean up chat subscriptions only
+    // Clear chat-specific caches via Repository
+  },
+  
+  /** Reset: full cleanup for sign-out */
+  async reset(registry) {
+    await this.unmount(registry);
+    // Clear chat stores
+  },
+};
+
+export default chatDomainModule;
+```
+
+### Enforcement
+
+- **Required**: Every domain facade exports `default` with `init`, `mount`, `unmount`, `reset`
+- **Forbidden**: Domain services auto-connecting sockets in `register<Domain>Services` — must defer to `mount()`
+- **CI Check**: Architecture test verifies all domain facades implement the contract
 
 ## Dependency rules (enforced)
 

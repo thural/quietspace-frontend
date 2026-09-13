@@ -139,6 +139,12 @@ L1 provides: Stores (Zustand), selectors (`getSignedUser`, `getSignedUserElseThr
 
 5. **Module Facades:** Cross-module imports are forbidden. Use `@/modules/utils` unified facade instead of direct sub-module paths.
 
+6. **Domain Event Catalog:** All cross-domain EventBus communication must use constants from `src/core/events/DomainEvents.js`. Raw string literals in `EventBus.emit()` or `EventBus.on()` are forbidden. Use `EVENT.DOMAIN_ACTION` constants and typed helpers `emitTyped()` / `onTyped()`.
+
+7. **Domain Module Lifecycle:** Every domain facade (`domains/{domain}/index.js`) must export a default object implementing `DomainModule` contract: `init(registry)`, `mount(registry)`, `unmount(registry)`, `reset(registry)`. Domain services must not auto-connect sockets or start timers in `register<Domain>Services()` — must defer to `mount()`.
+
+8. **Lazy Domain Bootstrapping:** `bootstrap.js` must support route-driven domain initialization via `initializeDomain(domainName, registry)`. Core services load at app start; domain services load on-demand when routes are accessed. On sign-out, `resetAllDomains(registry)` must be called.
+
 **Module Tier Compliance:**
 - Tier 1 (`utils/*`) utilities may be imported directly by any layer
 - Tier 2 (`websocket`, `network`, `pwa`, `persistence`, `cache`) modules must be accessed through L2 Services via DI (`this.services.*`)

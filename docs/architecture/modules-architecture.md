@@ -202,6 +202,170 @@ To maximize reusability while keeping UI components decoupled from transport and
 
 ---
 
+## Domain Module Lifecycle Contract (`DomainModule`)
+
+### Purpose
+
+Your plan currently uses custom per-domain helper functions (e.g., `registerAuthServices`) in `bootstrap.js`. To enable lazy domain bootstrapping and deterministic cleanup, every domain facade (`domains/{domain}/index.js`) must implement a strict **`DomainModule`** lifecycle contract with uniform methods: `init(registry)`, `mount()`, `unmount()`, and `reset()`. This gives `bootstrap.js` and the `Router` a deterministic way to clean up domain socket listeners, polling timers, and cached store states whenever a user switches routes or signs out.
+
+### Contract Interface
+
+```javascript
+/**
+ * @typedef {Object} DomainModule
+ * @property {function(ServiceRegistry): void} init - Register domain services in ServiceRegistry
+ * @property {function(ServiceRegistry): Promise<void>} mount - Connect sockets, start timers, hydrate caches
+ * @property {function(ServiceRegistry): Promise<void>} unmount - Disconnect sockets, stop timers, clear caches
+ * @property {function(ServiceRegistry): Promise<void>} reset - Full cleanup for sign-out (unmount + clear stores)
+ */
+```
+
+### Implementation Template
+
+Each domain facade (`src/domains/{domain}/index.js`) must export a default object implementing this contract:
+
+```javascript
+// src/domains/chat/index.js
+import { registerChatServices } from './services/index.js';
+import { chatRepository } from './repository/ChatRepository.js';
+import { useChatStore } from './stores/chatStore.js';
+
+/** @type {DomainModule} */
+export const chatDomainModule = {
+  /** Initialize: register all domain services in ServiceRegistry */
+  init(registry) {
+    registerChatServices(registry);
+  },
+
+  /** Mount: connect sockets, start timers, hydrate caches */
+  async mount(registry) {
+    const stomp = registry.get('stomp');
+    const connectivity = registry.get('connectivity');
+    
+    // Lazy STOMP connection for chat domain
+    if (connectivity.isOnline()) {
+      await stomp.connect();
+    }
+    
+    // Subscribe to chat-specific STOMP destinations
+    stomp.subscribe('/user/queue/chat', handleChatEvent);
+    stomp.subscribe('/topic/chat/presence', handlePresenceEvent);
+    
+    // Start chat-specific timers (e.g., typing indicators cleanup)
+    this.typingCleanupInterval = setInterval(() => {
+      // Clean up stale typing indicators
+    }, 30000);
+  },
+
+  /** Unmount: disconnect sockets, stop timers, clear caches */
+  async unmount(registry) {
+    const stomp = registry.get('stomp');
+    
+    // Unsubscribe from chat-specific destinations only
+    stomp.unsubscribe('/user/queue/chat');
+    stomp.unsubscribe('/topic/chat/presence');
+    
+    // Clear timers
+    if (this.typingCleanupInterval) {
+      clearInterval(this.typingCleanupInterval);
+      this.typingCleanupInterval = null;
+    }
+    
+    // Clear chat-specific caches via Repository
+    await chatRepository.clearEphemeralCache();
+  },
+
+  /** Reset: full cleanup for sign-out (unmount + clear stores) */
+  async reset(registry) {
+    await this.unmount(registry);
+    
+    // Clear chat stores (messages, active chat, unread counts)
+    useChatStore.getState().reset();
+  },
+};
+
+// Default export for lazy loading
+export default chatDomainModule;
+
+// Named exports for direct usage
+export { chatService } from './services/ChatService.js';
+export { chatMessagingService } from './services/ChatMessagingService.js';
+export { chatQueryService } from './services/ChatQueryService.js';
+export { useChatStore } from './stores/chatStore.js';
+export { registerChatServices } from './services/index.js';
+```
+
+### Required Methods
+
+| Method | Called By | Responsibility | Timing |
+|--------|-----------|----------------|--------|
+| `init(registry)` | `bootstrap.js` at app start | Register all domain services via `register<Domain>Services(registry)` | Once at app initialization |
+| `mount(registry)` | Router on route enter | Connect sockets, start timers, hydrate caches from persistence | On-demand (route-driven) |
+| `unmount(registry)` | Router on route leave | Disconnect sockets, stop timers, clear ephemeral caches | On route leave (optional, for memory) |
+| `reset(registry)` | Auth on sign-out | Full cleanup: unmount + clear all domain stores | On user sign-out |
+
+### Bootstrap Integration
+
+```javascript
+// src/bootstrap.js
+import { ServiceRegistry } from '@/core/ServiceRegistry.js';
+import { initializeCoreServices, initializeDomain, unmountDomain, resetAllDomains } from './lazy-bootstrap.js';
+
+// 1. Initialize core services (always loaded)
+await initializeCoreServices(ServiceRegistry);
+
+// 2. Initialize domain modules for initial route
+await initializeDomain('auth', ServiceRegistry);
+await initializeDomain('feed', ServiceRegistry);
+
+// 3. Domain modules are now registered and mounted
+```
+
+### Router Integration
+
+```javascript
+// src/core/Router.js (or route guard)
+router.beforeEach(async (to, from, next) => {
+  const requiredDomains = getRequiredDomainsForRoute(to.path); // e.g., ['chat'] for /chat
+  
+  // Mount new domains
+  for (const domain of requiredDomains) {
+    const facade = await import(`@/domains/${domain}`);
+    if (facade.default?.mount) {
+      await facade.default.mount(ServiceRegistry);
+    }
+  }
+  
+  // Optionally unmount domains no longer needed
+  const previousDomains = getRequiredDomainsForRoute(from.path);
+  for (const domain of previousDomains) {
+    if (!requiredDomains.includes(domain)) {
+      const facade = await import(`@/domains/${domain}`);
+      if (facade.default?.unmount) {
+        await facade.default.unmount(ServiceRegistry);
+      }
+    }
+  }
+  
+  next();
+});
+
+// On sign-out: reset all domains
+EventBus.on(EVENT.USER_SIGNED_OUT, async () => {
+  await resetAllDomains(ServiceRegistry);
+});
+```
+
+### Enforcement Rules
+
+- **Required**: Every domain facade (`domains/{domain}/index.js`) exports a default object with `init`, `mount`, `unmount`, `reset`
+- **Forbidden**: Domain services auto-connecting sockets or starting timers in `register<Domain>Services` — must defer to `mount()`
+- **Forbidden**: Domain services accessing `ServiceRegistry` directly in module scope — must receive via `init(registry)` or `mount(registry)`
+- **CI Check**: Architecture test verifies all domain facades implement the `DomainModule` contract
+- **Testing**: Unit tests for each domain module's lifecycle methods using mocked `ServiceRegistry`
+
+---
+
 ---
 
 ## Validation Module: Adapter Pattern + Async Support
