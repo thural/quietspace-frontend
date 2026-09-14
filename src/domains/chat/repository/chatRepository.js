@@ -1,6 +1,9 @@
 import { getQueryData, setQueryData } from "@/modules/cache";
 import { DataUtils } from "@/modules/utils/data";
 import { DEFAULT_PAGE_SIZE } from "@/constants/params";
+import { PersistenceService } from "@/modules/persistence";
+import { ConnectivityService } from "@/modules/connectivity";
+import { OfflineQueue } from "@/services/OfflineQueue.js";
 
 export class ChatRepository {
   #keys = {
@@ -8,6 +11,19 @@ export class ChatRepository {
     byId: (chatId) => ["chats", chatId],
     messages: (chatId) => ["chats", chatId, "messages"],
   };
+
+  #persistence = PersistenceService;
+  #connectivity = ConnectivityService;
+  #outbox = new OfflineQueue('chat', { persistence: this.#persistence, connectivity: this.#connectivity });
+
+  constructor() {
+    // Auto-flush on reconnect
+    this.#connectivity.onChange((isOnline) => {
+      if (isOnline) this.flushOutbox();
+    });
+  }
+
+  // --- Cache/Query Methods (Pattern B) ---
 
   getCachedChats() {
     return getQueryData(this.#keys.chats);
@@ -119,6 +135,133 @@ export class ChatRepository {
         )
       );
     }
+  }
+
+  // --- Offline Mutation Methods (Pattern B Outbox) ---
+
+  /**
+   * Send a chat message - auto-queues if offline
+   * @param {Object} message - { chatId, content, tempId, clientTimestamp }
+   * @returns {Promise<{success: boolean, data?: any, error?: any}>}
+   */
+  async sendMessage(message) {
+    const isOnline = this.#connectivity.isOnline();
+    const tempId = message.tempId || `temp-${Date.now()}`;
+
+    const mutation = {
+      type: 'chat:sendMessage',
+      payload: { ...message, tempId },
+      idempotentKey: `chat:sendMessage:${tempId}`,
+      clientTimestamp: message.clientTimestamp || Date.now(),
+      mutationId: crypto.randomUUID(),
+    };
+
+    if (!isOnline) {
+      await this.#outbox.enqueue(mutation);
+      // Optimistic update
+      const optimisticMessage = {
+        ...message,
+        id: tempId,
+        status: 'pending',
+        isOptimistic: true,
+      };
+      this.insertMessage(optimisticMessage);
+      return { success: true, data: { ...message, status: 'pending' } };
+    }
+
+    try {
+      // Online: direct API call
+      const { NetworkService } = await import('@/modules/network');
+      const response = await NetworkService.post('/chat/messages', message);
+      // Replace optimistic with server response
+      this.insertMessage({ ...response.data, id: response.data.id });
+      return { success: true, data: response.data };
+    } catch (err) {
+      // Network error: queue for retry
+      await this.#outbox.enqueue(mutation);
+      return { success: false, error: err, code: 'NETWORK_ERROR' };
+    }
+  }
+
+  /**
+   * Delete a chat message - auto-queues if offline
+   * @returns {Promise<{success: boolean, data?: any, error?: any}>}
+   */
+  async deleteMessageAsync(chatId, messageId) {
+    const isOnline = this.#connectivity.isOnline();
+    const mutation = {
+      type: 'chat:deleteMessage',
+      payload: { chatId, messageId },
+      idempotentKey: `chat:deleteMessage:${messageId}`,
+      clientTimestamp: Date.now(),
+      mutationId: crypto.randomUUID(),
+    };
+
+    if (!isOnline) {
+      await this.#outbox.enqueue(mutation);
+      // Optimistic: remove from cache immediately
+      this.deleteMessage(chatId, messageId);
+      return { success: true, data: { status: 'pending' } };
+    }
+
+    try {
+      const { NetworkService } = await import('@/modules/network');
+      await NetworkService.delete(`/chat/messages/${messageId}`);
+      this.deleteMessage(chatId, messageId);
+      return { success: true, data: null };
+    } catch (err) {
+      await this.#outbox.enqueue(mutation);
+      return { success: false, error: err, code: 'NETWORK_ERROR' };
+    }
+  }
+
+  /**
+   * Set message as seen - auto-queues if offline
+   */
+  async setMessageSeenAsync(chatId, messageId) {
+    const isOnline = this.#connectivity.isOnline();
+    const mutation = {
+      type: 'chat:messageSeen',
+      payload: { chatId, messageId },
+      idempotentKey: `chat:messageSeen:${chatId}:${messageId}`,
+      clientTimestamp: Date.now(),
+      mutationId: crypto.randomUUID(),
+    };
+
+    if (!isOnline) {
+      await this.#outbox.enqueue(mutation);
+      this.setMessageSeen(chatId, messageId);
+      return { success: true, data: { status: 'pending' } };
+    }
+
+    try {
+      const { NetworkService } = await import('@/modules/network');
+      await NetworkService.post(`/chat/messages/${messageId}/seen`);
+      this.setMessageSeen(chatId, messageId);
+      return { success: true, data: null };
+    } catch (err) {
+      await this.#outbox.enqueue(mutation);
+      return { success: false, error: err, code: 'NETWORK_ERROR' };
+    }
+  }
+
+  /**
+   * Flush outbox - called automatically on reconnect
+   */
+  async flushOutbox() {
+    return this.#outbox.flush();
+  }
+
+  /**
+   * Clear ephemeral cache (for unmount)
+   */
+  async clearEphemeralCache() {
+    // Clear any pending optimistic updates
+    // This is called on unmount to clean up
+  }
+
+  destroy() {
+    this.#outbox.destroy();
   }
 }
 
