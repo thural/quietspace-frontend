@@ -349,9 +349,164 @@ When creating new functionality, **you must classify it as either a new domain o
 
 ---
 
-## Enforcement Checklist
+## Rule 11: Router Guard for Domain Lifecycle (Lazy Loading)
 
-Before committing any domain-related change:
+The Router uses middleware to manage domain lifecycles on route transitions. This enables **route-driven lazy loading** — domains initialize only when their routes are accessed, optimizing PWA first-contentful-paint (FCP).
+
+### Route-to-Domain Mapping (Enforced)
+
+Routes **must** declare their required domains via a mapping object in `App.js`. This mapping is used by the router middleware to determine which domains to initialize/unmount on navigation.
+
+```javascript
+// src/App.js — Route-to-Domain mapping (required)
+const routeDomains = {
+  '/': ['auth', 'feed'],
+  '/feed': ['auth', 'feed'],
+  '/search': ['auth', 'feed', 'search'],
+  '/chat': ['auth', 'chat'],
+  '/profile': ['auth', 'profile'],
+  '/notification': ['auth', 'notification', 'chat'],
+  '/settings': ['auth', 'settings'],
+  '/signin': ['auth'],
+  '/signout': ['auth'],
+};
+```
+
+### Router Middleware for Domain Lifecycle (Enforced)
+
+The router's `middleware` array **must** be used to implement async domain initialization before navigation and optional cleanup on route leave.
+
+```javascript
+// src/App.js — Router with domain lifecycle middleware
+router = RouterService.createRouter({
+  routes,
+  middleware: [
+    // Middleware for async domain initialization before navigation
+    async (ctx, next) => {
+      const requiredDomains = getDomainsForPath(ctx.pathname);
+      await initializeDomains(requiredDomains);
+      
+      // Optionally unmount domains not needed
+      const previousDomains = Array.from(currentDomains).filter(d => d !== 'core');
+      const requiredDomainSet = new Set(requiredDomains);
+      const toUnmount = previousDomains.filter(d => !requiredDomainSet.has(d));
+      
+      if (toUnmount.length > 0) {
+        await unmountDomains(toUnmount);
+      }
+      
+      currentDomains = new Set(['core', ...requiredDomains]);
+      next();
+    },
+  ],
+  outlet,
+  onNotFound: (outletEl) => { /* ... */ },
+});
+router.start();
+```
+
+### Domain Resolution Logic (Enforced)
+
+```javascript
+/**
+ * Get required domains for a route path
+ * @param {string} pathname
+ * @returns {string[]}
+ */
+function getDomainsForPath(pathname) {
+  // Exact match first
+  if (routeDomains[pathname]) return routeDomains[pathname];
+  
+  // Prefix match for nested routes
+  for (const [route, domains] of Object.entries(routeDomains)) {
+    if (pathname.startsWith(route + '/') || pathname === route) {
+      return domains;
+    }
+  }
+  
+  // Default: auth only
+  return ['auth'];
+}
+```
+
+### Lifecycle on Navigation (Enforced)
+
+1. **Before navigation** (via router middleware):
+   - Resolve required domains for target path via `getDomainsForPath()`
+   - Call `initializeDomains(requiredDomains)` — mounts new domains
+   - Call `unmountDomains(toUnmount)` — unmounts departed domains (optional, for memory)
+   - Update `currentDomains` tracking set
+
+2. **On sign-out**:
+   - `EVENT.USER_SIGNED_OUT` triggers `resetAllDomains(ServiceRegistry)`
+   - Calls `reset()` on all initialized domains → clears stores, disconnects sockets, clears caches
+
+### Router Guard Rules (Enforced)
+
+- **Required**: Router middleware **must** call `initializeDomains(requiredDomains)` before navigation
+- **Required**: Router middleware **should** call `unmountDomains(toUnmount)` for departed domains (memory optimization)
+- **Required**: On `EVENT.USER_SIGNED_OUT`, `resetAllDomains(ServiceRegistry)` **must** be called
+- **Forbidden**: Direct `initializeDomain()` calls outside router middleware or bootstrap
+- **Required**: `initializeServices(initialDomains)` in `App.js` mount for initial route
+
+---
+
+## Rule 12: Offline Queue Schema & Conflict Resolution
+
+### Offline Queue Mutation Schema (Enforced)
+
+Every mutation enqueued via `OfflineQueue` **must** include the following properties:
+
+| Property | Type | Required | Description |
+|----------|------|----------|-------------|
+| `type` | `string` | ✅ | Domain-prefixed type (e.g., `'chat:sendMessage'`) |
+| `payload` | `Object` | ✅ | Mutation payload data |
+| `idempotentKey` | `string` | ✅ | Format: `'type:key'` (e.g., `'chat:sendMessage:temp-123'`) |
+| `mutationId` | `string` | ✅ | Unique `crypto.randomUUID()` |
+| `clientTimestamp` | `number` | ✅ | `Date.now()` for ordering |
+| `retryCount` | `number` | ❌ | Auto-managed by `OfflineQueue` |
+| `domainName` | `string` | ✅ | Domain prefix (e.g., `'chat'`) |
+
+### Forbidden in Offline Queue Mutations
+
+- ❌ Missing `idempotentKey` — required for deduplication
+- ❌ Missing `clientTimestamp` — required for conflict resolution ordering
+- ❌ Missing `mutationId` — required for unique identification
+- ❌ Non-domain-prefixed `type` — must follow `<domain>:<action>` format
+
+### Conflict Resolution Strategies (Enforced)
+
+The `CONFLICT_STRATEGY` enum defines three explicit resolution paths for handling conflicts between queued mutations and server state during auto-flush:
+
+| Strategy | Behavior | Use Case |
+|----------|----------|----------|
+| `SERVER_TIMESTAMP` | Server state wins if `serverTimestamp > clientTimestamp` | Default — safe for most mutations |
+| `CLIENT_OVERRIDE` | Local mutation always wins | Critical user actions (e.g., payment) |
+| `LAST_WRITE` | Latest timestamp wins | Collaborative editing |
+
+**Required**: All repositories implementing outbox pattern **must** use `CONFLICT_STRATEGY.SERVER_TIMESTAMP` as default.
+
+```javascript
+// In Repository flush logic
+const resolution = resolveConflict(mutation, serverResponse, CONFLICT_STRATEGY.SERVER_TIMESTAMP);
+if (resolution.action === 'discard') {
+  // Server state wins — discard local mutation
+  return;
+}
+// Apply mutation
+```
+
+### Offline Queue Rules (Enforced)
+
+- **Required**: All repositories implementing mutations **must** use `OfflineQueue`
+- **Required**: `OfflineQueue` **must** auto-flush on `ConnectivityService.onChange(isOnline => true)`
+- **Required**: Mutations **must** be sorted by `clientTimestamp` before flush
+- **Required**: Failed mutations **must** be requeued with exponential backoff (`retryCount`)
+- **Forbidden**: Direct `fetch`/`network` calls for mutations — must delegate to Repository → OfflineQueue
+
+---
+
+## Enforcement Checklist
 
 - [ ] Domain follows mandatory directory structure (`Rule 1`)
 - [ ] Domain facade implements `DomainModule` contract (`Rule 2`, `Rule 4`)

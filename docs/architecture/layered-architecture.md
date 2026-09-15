@@ -200,37 +200,88 @@ export function createMockModuleNameService(overrides = {}) { ... }
 | `router` | `RouterService` | navigate, goBack, registerRoute, guards | `src/core/Router.js` + `src/services/hook/shared/navigationService.js` |
 | `logging` | `LoggerService` | debug/info/warn/error, levels, transports | (new) replaces `console.*` |
 | `connectivity` | `ConnectivityService` | isOnline, onChange, check | (new) wraps `navigator.onLine` |
-| `persistence` | `PersistenceService` | localStorage/sessionStorage unified | (new) |
+| `persistence` | `PersistenceService` | localStorage/sessionStorage + **IndexedDB (idb)** | (new) |
 | `config` | `ConfigService` | env vars, feature flags, defaults | (new) wraps `import.meta.env` |
 | `notification` | `NotificationService` | socket + badge services | `src/services/hook/notification/` + `src/services/hook/navbar/notificationService.js` |
-
-### Dependency Rules
-
-```text
-Module Facades (cross-cutting)
-    |
-    +-- Can depend on: L0 Core Foundations only (ServiceRegistry, EventBus, BaseView, etc.)
-    |
-    +-- L1 (Global State) can depend on: Module Facades + L0
-    |
-    +-- L2 (Services) can depend on: Module Facades + L1 + L0
-    |
-    +-- L3 (MVP) can depend on: Module Facades (via DI) + L2 + L1 + L0
-    |
-    +-- L5 (App) registers: Module Facades + L2 in bootstrap.js
-```
-
-- **L3 Component Module Imports**:
-  - **Allowed (Direct)**: May directly import Tier 1 Pure Utilities (`@/modules/utils/*`) for UI formatting/transformations[cite: 13].
-  - **Allowed (Conditional)**: May directly import Tier 3 Facades (`router`, `validation`) strictly for view navigation and UI state checks[cite: 13].
-  - **FORBIDDEN (Direct Infrastructure)**: MUST NOT directly import Tier 2 Infrastructure (`websocket`, `network`, `pwa`, `persistence`)[cite: 13]. L3 Presenters must access transport/I/O capabilities strictly via L2 Services injected via DI (`this.services.*`)[cite: 13].
-  - **FORBIDDEN (Direct State Mutations)**: MUST NOT import store primitives directly to mutate global state; Presenters must read via `deriveFromStore()` and dispatch mutations through L1/L2 actions[cite: 13].
-
-Forbidden: Module facades importing from L1-L5. They are the foundation for upper layers.
-
----
-
-## L1 — Global State / Data Access
+206: 
+207: ### Async PersistenceService (IndexedDB / idb)
+208: 
+209: The `persistence` module provides an **asynchronous IndexedDB abstraction** via the `idb` library (v8+). This replaces the previous synchronous `localStorage`/`sessionStorage` implementation to support the offline outbox pattern and large data caching.
+209: 
+210: ### Persistence Service Contract (IndexedDB)
+210: 
+211: ```javascript
+211: // src/modules/persistence/index.js
+212: export const PersistenceService = {
+213:   /**
+214:    * Initialize IndexedDB database
+214:    * @param {string} dbName
+215:    * @param {Object} stores - { storeName: { keyPath, indexes } }
+216:    */
+217:   async init(dbName, stores) { /* ... */ },
+218: 
+219:   /**
+217:    * Put item in object store
+218:    * @param {string} storeName
+219:    * @param {Object} item
+220:    */
+220:   async put(storeName, item) { /* ... */ },
+222: 
+223:   /**
+223:    * Get all items from store
+224:    * @param {string} storeName
+224:    */
+224:   async getAll(storeName) { /* ... */ },
+226: 
+227:   /**
+228:    * Get all items by index
+229:    * @param {string} storeName
+230:    * @param {string} indexName
+231:    * @param {any} value
+232:    */
+232:   async getAllByIndex(storeName, indexName, value) { /* ... */ },
+233: 
+234:   /**
+235:    * Delete item by key
+236:    * @param {string} storeName
+236:    * @param {IDBValidKey} key
+237:    */
+238:   async delete(storeName, key) { /* ... */ },
+239: 
+240:   /**
+241:    * Clear entire store
+241:    * @param {string} storeName
+242:    */
+242:   async clear(storeName) { /* ... */ },
+243: 
+244:   // Legacy localStorage methods (for backward compatibility)
+245:   get(key) { /* ... */ },
+246:   set(key, value) { /* ... */ },
+247:   remove(key) { /* ... */ },
+248:   clear() { /* ... */ },
+250:   getSession(key) { /* ... */ },
+251:   setSession(key, value) { /* ... */ },
+252:   removeSession(key) { /* ... */ },
+253:   clearSession() { /* ... */ },
+254: };
+254: ```
+254: 
+255: ### Key Characteristics
+255: 
+256: - **Async/await API**: All IndexedDB operations return promises
+257: - **Schema versioning**: Uses `idb` v8+ with proper upgrade handling
+240: - **Store isolation**: Each domain gets isolated store (e.g., `outbox:chat`, `outbox:feed`)
+257: - **Index support**: Compound indexes for `idempotentKey`, `clientTimestamp` queries
+258: - **Legacy compatibility**: Synchronous `localStorage`/`sessionStorage` methods preserved for backward compatibility
+259: 
+260: ### Forbidden
+260: - ❌ Synchronous `localStorage` for outbox mutations — must use async IndexedDB
+261: - ❌ Direct `indexedDB` calls — must go through `PersistenceService` facade
+261: - ❌ Raw `indexedDB` in repositories — must use `PersistenceService` facade
+262: 
+262: ---
+262: 
+263: ## L1 — Global State / Data Access
 
 Files: `src/modules/store/stores.js`, `src/modules/store/selectors.js`,
 `src/api/*`, `src/constants/*`.

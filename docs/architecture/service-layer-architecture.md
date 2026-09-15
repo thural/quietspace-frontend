@@ -205,6 +205,68 @@ export class ChatRepository {
    */
   async sendMessage(message) {
     const isOnline = this.#connectivity.isOnline();
+    const tempId = message.tempId || `temp-${Date.now()}`;
+    
+    const mutation = {
+      type: 'chat:sendMessage',
+      payload: { ...message, tempId },
+      idempotentKey: `chat:sendMessage:${tempId}`,
+      clientTimestamp: Date.now(),
+      mutationId: crypto.randomUUID(),
+    };
+    
+    if (!isOnline) {
+      await this.#outbox.enqueue(mutation);
+      // Optimistic UI update already handled by Presenter via L1 store
+      return { success: true, data: { ...message, status: 'pending' } };
+    }
+    
+    // Online: direct API call
+    try {
+      const response = await this.#api.post('/chat/messages', message);
+      return { success: true, data: response.data };
+    } catch (err) {
+      // Network error during online: queue for retry
+      await this.#outbox.enqueue(mutation);
+      return { success: false, error: err, code: 'NETWORK_ERROR' };
+    }
+  }
+
+---
+
+## Pattern B Offline Outbox Queue (PWA Resilience)
+
+### Purpose
+
+Modern PWAs need to handle intermittent offline connectivity gracefully. The **Outbox pattern** is formalized within Pattern B Repositories. If `ConnectivityService` reports the network is down, repository mutation calls (e.g., `sendMessage`, `addReaction`) persist to IndexedDB via `PersistenceService`. Once reconnected, the Repository automatically flushes the queue without the Presenter or View needing to track retry states.
+
+### Architecture
+
+```javascript
+// src/domains/chat/repository/ChatRepository.js
+import { PersistenceService } from '@/modules/persistence';
+import { ConnectivityService } from '@/modules/connectivity';
+import { OfflineQueue } from '@/services/OfflineQueue.js';
+
+export class ChatRepository {
+  #persistence = PersistenceService;
+  #connectivity = ConnectivityService;
+  #outbox = new OfflineQueue('chat-outbox', { persistence: this.#persistence });
+  
+  constructor() {
+    // Auto-flush on reconnect
+    this.#connectivity.onChange((isOnline) => {
+      if (isOnline) this.flushOutbox();
+    });
+  }
+
+  /**
+   * Send a chat message — auto-queues if offline
+   * @param {Object} message - { chatId, content, tempId, clientTimestamp }
+   * @returns {Promise<{success: boolean, data?: any, error?: any}>}
+   */
+  async sendMessage(message) {
+    const isOnline = this.#connectivity.isOnline();
     
     if (!isOnline) {
       // Offline: persist to IndexedDB outbox
@@ -441,7 +503,90 @@ async #executeMutation(mutation) {
 }
 ```
 
-### Enforcement Rules
+---
+
+## Offline Queue Mutation Schema (Enforced)
+
+Every mutation enqueued via `OfflineQueue` **must** include the following properties:
+
+| Property | Type | Required | Description |
+|----------|------|----------|-------------|
+| `type` | `string` | ✅ | Domain-prefixed type (e.g., `'chat:sendMessage'`) |
+| `payload` | `Object` | ✅ | Mutation payload data |
+| `idempotentKey` | `string` | ✅ | Format: `'type:key'` (e.g., `'chat:sendMessage:temp-123'`) |
+| `mutationId` | `string` | ✅ | Unique `crypto.randomUUID()` |
+| `clientTimestamp` | `number` | ✅ | `Date.now()` for ordering |
+| `retryCount` | `number` | ❌ | Auto-managed by `OfflineQueue` |
+| `domainName` | `string` | ✅ | Domain prefix (e.g., `'chat'`) |
+
+### Forbidden in Offline Queue Mutations
+
+- ❌ Missing `idempotentKey` — required for deduplication
+- ❌ Missing `clientTimestamp` — required for conflict resolution ordering
+- ❌ Missing `mutationId` — required for unique identification
+- ❌ Non-domain-prefixed `type` — must follow `<domain>:<action>` format
+
+---
+
+## CONFLICT_STRATEGY Enum (Conflict Resolution Strategies)
+
+The `CONFLICT_STRATEGY` enum defines three explicit resolution paths for handling conflicts between queued mutations and server state during auto-flush:
+
+| Strategy | Behavior | Use Case |
+|----------|----------|----------|
+| `SERVER_TIMESTAMP` | Server state wins if `serverTimestamp > clientTimestamp` | Default — safe for most mutations |
+| `CLIENT_OVERRIDE` | Client mutation always wins | Critical user actions (e.g., payment) |
+| `LAST_WRITE` | Latest timestamp wins | Collaborative editing |
+
+### Conflict Resolution Function
+
+```javascript
+/**
+ * Resolve conflict between local mutation and server response
+ * @param {Object} mutation - Local mutation from queue
+ * @param {Object} serverResponse - Server response with current state
+ * @param {string} strategy - CONFLICT_STRATEGY value
+ * @returns {Object} Resolution result
+ *   - { action: 'discard' } — Discard local mutation
+ *   - { action: 'apply', payload: Object } — Apply with modified payload
+ *   - { action: 'retry' } — Requeue for later
+ */
+export function resolveConflict(mutation, serverResponse, strategy = CONFLICT_STRATEGY.SERVER_TIMESTAMP) {
+  const serverTimestamp = serverResponse?.timestamp || serverResponse?.updatedAt || 0;
+  const clientTimestamp = mutation.clientTimestamp || 0;
+
+  switch (strategy) {
+    case CONFLICT_STRATEGY.SERVER_TIMESTAMP:
+      if (serverTimestamp > clientTimestamp) {
+        return { action: 'discard', reason: 'Server has newer data' };
+      }
+      return { action: 'apply' };
+
+    case CONFLICT_STRATEGY.CLIENT_OVERRIDE:
+      return { action: 'apply' };
+
+    case CONFLICT_STRATEGY.LAST_WRITE:
+      if (clientTimestamp >= serverTimestamp) {
+        return { action: 'apply' };
+      }
+      return { action: 'discard', reason: 'Server has newer data' };
+
+    default:
+      return { action: 'discard', reason: 'Unknown strategy' };
+  }
+}
+```
+
+### Conflict Resolution Rules (Enforced)
+
+- **Required**: All repositories implementing outbox pattern **must** use `CONFLICT_STRATEGY.SERVER_TIMESTAMP` as default
+- **Required**: Conflict resolution **must** use `clientTimestamp` from mutation for ordering
+- **Required**: `CONFLICT_STRATEGY` enum **must** be used — no raw string comparisons
+- **Forbidden**: Custom conflict resolution logic outside the enum
+
+---
+
+## Enforcement Rules
 
 - **Required**: All Repository mutation methods check `ConnectivityService.isOnline()` before API calls
 - **Required**: Offline mutations enqueued with `idempotentKey`, `mutationId`, `clientTimestamp`

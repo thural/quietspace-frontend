@@ -21,6 +21,72 @@ src/modules/
 │   ├── notification/
 │   ├── random/
 │   └── index.js              # Barrel export
+├── ui/                       # Phase 0: Generic UI components (Tier 1)
+│   ├── components/           # 30+ generic UI components
+│   │   ├── buttons/          # Button variants (Gradient, Dark, Light, Outline, Custom)
+│   │   ├── connection-banner/
+│   │   ├── errors/
+│   │   ├── follow-toggle/
+│   │   ├── notification-badge/
+│   │   ├── overlay/
+│   │   ├── overlay-with-store/
+│   │   ├── routes/
+│   │   ├── user-avatar-photo/
+│   │   ├── user-card/
+│   │   ├── user-query-item/
+│   │   ├── BaseCard.js
+│   │   ├── BoxStyled.js
+│   │   ├── CheckBox.js
+│   │   ├── Clickable.js
+│   │   ├── CloseButtonStyled.js
+│   │   ├── ComponentList.js
+│   │   ├── Conditional.js
+│   │   ├── CountDownTimer.js
+│   │   ├── DefaultContainer.js
+│   │   ├── DefaultContainerFactory.js
+│   │   ├── EmojiInput.js
+│   │   ├── EmojiText.js
+│   │   ├── EmojiTextFactory.js
+│   │   ├── FlexStyled.js
+│   │   ├── FormStyled.js
+│   │   ├── FullLoadingOverlay.js
+│   │   ├── HiddenFileInput.js
+│   │   ├── InfinateScrollContainer.js
+│   │   ├── InfinateScrollContainerFactory.js
+│   │   ├── InputBoxStyled.js
+│   │   ├── InputBoxStyledWrapper.js
+│   │   ├── InputStyled.js
+│   │   ├── InputStyledFactory.js
+│   │   ├── ListMenu.js
+│   │   ├── ListMenuFactory.js
+│   │   ├── LoaderStyled.js
+│   │   ├── LoaderStyledFactory.js
+│   │   ├── ModalStyled.js
+│   │   ├── NavStyled.js
+│   │   ├── NotificationSkeleton.js
+│   │   ├── PostMessageSkeleton.js
+│   │   ├── PostMessageSkeletonFactory.js
+│   │   ├── PostSkeleton.js
+│   │   ├── PostSkeletonFactory.js
+│   │   ├── PassInput.js
+│   │   ├── PhotoDisplay.js
+│   │   ├── PhotoDisplayFactory.js
+│   │   ├── PrivateBlock.js
+│   │   ├── SwitchStyled.js
+│   │   ├── SwitchStyledFactory.js
+│   │   ├── TextAreaStyled.js
+│   │   ├── TextAreaStyledFactory.js
+│   │   ├── TextInputStyled.js
+│   │   ├── TextInputStyledFactory.js
+│   │   ├── Typography.js
+│   │   ├── TypographyFactory.js
+│   │   ├── UserAvatar.js
+│   │   ├── UserAvatarFactory.js
+│   │   ├── UserDetails.js
+│   │   ├── UserDetailsFactory.js
+│   │   ├── VirtualList.js
+│   │   └── VirtualListFactory.js
+│   └── index.js              # UiService facade with lazy component loading
 ├── network/                  # Phase 1: Infrastructure
 ├── websocket/
 ├── cache/
@@ -162,6 +228,143 @@ L1 (`src/services/store/zustand.js`, now migrated to `src/modules/store/stores.j
 - `useThemeStore`, `viewStore`, `useStompStore`
 
 **Rule**: The store module exports only the `Store` class and `createStore` factory. Domain store definitions and their shapes live in L1 (`src/modules/store/stores.js`). This ensures the store module remains a pure primitive and can be swapped (e.g., Zustand → Redux) without touching domain schemas.
+
+```
+
+---
+
+## Tier 1: src/modules/ui/ — Generic UI Components
+
+The `src/modules/ui/` module provides **generic, domain-agnostic UI components** that can be reused across all domains. This is a **Tier 1** module, meaning it can be imported directly by any layer (L1–L5) without going through L2 services.
+
+### Purpose
+
+Extracts 30+ generic UI components from the old `src/domains/shared/components/` to enforce:
+- **No domain logic** in UI components — pure presentation only
+- **Reusability** across all domains (chat, feed, profile, etc.)
+- **Single source of truth** for UI primitives (buttons, inputs, modals, etc.)
+- **Testability** — components tested in isolation from domain logic
+
+### UiService Facade
+
+The module exports a `UiService` facade with lazy-loaded components:
+
+```javascript
+// src/modules/ui/index.js
+import { createMockUiService } from './mock.js';
+
+const uiComponents = {
+  // Layout & Containers
+  BaseCard: () => import('./components/BaseCard.js'),
+  BoxStyled: () => import('./components/BoxStyled.js'),
+  DefaultContainer: () => import('./components/DefaultContainer.js'),
+  FlexStyled: () => import('./components/FlexStyled.js'),
+  FormStyled: () => import('./components/FormStyled.js'),
+  NavStyled: () => import('./components/NavStyled.js'),
+
+  // Inputs & Forms
+  CheckBox: () => import('./components/CheckBox.js'),
+  Clickable: () => import('./components/Clickable.js'),
+  CloseButtonStyled: () => import('./components/CloseButtonStyled.js'),
+  EmojiInput: () => import('./components/EmojiInput.js'),
+  HiddenFileInput: () => import('./components/HiddenFileInput.js'),
+  InputBoxStyled: () => import('./components/InputBoxStyled.js'),
+  InputBoxStyledWrapper: () => import('./components/InputBoxStyledWrapper.js'),
+  InputStyled: () => import('./components/InputStyled.js'),
+  InputStyledFactory: () => import('./components/InputStyledFactory.js'),
+  PassInput: () => import('./components/PassInput.js'),
+  SwitchStyled: () => import('./components/SwitchStyled.js'),
+  SwitchStyledFactory: () => import('./components/SwitchStyledFactory.js'),
+  TextAreaStyled: () => import('./components/TextAreaStyled.js'),
+  TextAreaStyledFactory: () => import('./components/TextAreaStyledFactory.js'),
+  TextInputStyled: () => import('./components/TextInputStyled.js'),
+  TextInputStyledFactory: () => import('./components/TextInputStyledFactory.js'),
+
+  // Typography & Display
+  Typography: () => import('./components/Typography.js'),
+  TypographyFactory: () => import('./components/TypographyFactory.js'),
+  PhotoDisplay: () => import('./components/PhotoDisplay.js'),
+  PhotoDisplayFactory: () => import('./components/PhotoDisplayFactory.js'),
+  UserAvatar: () => import('./components/UserAvatar.js'),
+  UserAvatarFactory: () => import('./components/UserAvatarFactory.js'),
+  UserDetails: () => import('./components/UserDetails.js'),
+  UserDetailsFactory: () => import('./components/UserDetailsFactory.js'),
+  EmojiText: () => import('./components/EmojiText.js'),
+  EmojiTextFactory: () => import('./components/EmojiTextFactory.js'),
+
+  // Lists & Virtualization
+  VirtualList: () => import('./components/VirtualList.js'),
+  VirtualListFactory: () => import('./components/VirtualListFactory.js'),
+  ListMenu: () => import('./components/ListMenu.js'),
+  ListMenuFactory: () => import('./components/ListMenuFactory.js'),
+  ComponentList: () => import('./components/ComponentList.js'),
+  Conditional: () => import('./components/Conditional.js'),
+  InfinateScrollContainer: () => import('./components/InfinateScrollContainer.js'),
+  InfinateScrollContainerFactory: () => import('./components/InfinateScrollContainerFactory.js'),
+
+  // Feedback & Status
+  LoaderStyled: () => import('./components/LoaderStyled.js'),
+  LoaderStyledFactory: () => import('./components/LoaderStyledFactory.js'),
+  FullLoadingOverlay: () => import('./components/FullLoadingOverlay.js'),
+  ModalStyled: () => import('./components/ModalStyled.js'),
+  NotificationSkeleton: () => import('./components/NotificationSkeleton.js'),
+  PostSkeleton: () => import('./components/PostSkeleton.js'),
+  PostSkeletonFactory: () => import('./components/PostSkeletonFactory.js'),
+  PostMessageSkeleton: () => import('./components/PostMessageSkeleton.js'),
+  PostMessageSkeletonFactory: () => import('./components/PostMessageSkeletonFactory.js'),
+  CountdownTimer: () => import('./components/CountDownTimer.js'),
+
+  // Sub-components (lazy loaded via dynamic import)
+  get buttons() { return import('./components/buttons/index.js'); },
+  get 'connection-banner'() { return import('./components/connection-banner/index.js'); },
+  get errors() { return import('./components/errors/index.js'); },
+  get 'follow-toggle'() { return import('./components/follow-toggle/index.js'); },
+  get 'notification-badge'() { return import('./components/notification-badge/index.js'); },
+  get overlay() { return import('./components/overlay/index.js'); },
+  get 'overlay-with-store'() { return import('./components/overlay-with-store/index.js'); },
+  get routes() { return import('./components/routes/index.js'); },
+  get 'user-avatar-photo'() { return import('./components/user-avatar-photo/index.js'); },
+  get 'user-card'() { return import('./components/user-card/index.js'); },
+  get 'user-query-item'() { return import('./components/user-query-item/index.js'); },
+};
+
+export const UiService = {
+  components: uiComponents,
+  createMock: createMockUiService,
+};
+
+export default UiService;
+
+export function registerUiService(registry) {
+  registry.register('ui', UiService);
+}
+```
+
+### Key Characteristics
+
+| Property | Value |
+|----------|-------|
+| **Tier** | 1 (Pure Utilities) |
+| **Dependencies** | Zero (no L1/L2 imports) |
+| **Consumers** | All layers (L1–L5) via direct import |
+| **Domain Logic** | None — pure UI only |
+| **State Management** | None — stateless components |
+| **Lazy Loading** | All components loaded via dynamic `import()` |
+
+### Consumption Rules
+
+| Layer | Access Pattern |
+|-------|----------------|
+| **L1–L5** | Direct import: `import { UiService } from '@/modules/ui'` |
+| **Domain Components** | Dynamic import: `const { VirtualList } = await import('@/modules/ui/components/VirtualList')` |
+| **Tests** | Mock via `createMockUiService()` |
+
+### Forbidden in src/modules/ui/
+- ❌ Domain-specific business logic
+- ❌ API calls or STOMP subscriptions
+- ❌ Imports from `@/domains/*` or `@/modules/store`
+- ❌ Global state mutations
+- ❌ `document`/`window` access outside component lifecycle
 
 ---
 

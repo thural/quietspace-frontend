@@ -224,6 +224,101 @@ bootstrap.js                       Router                         Router        
 └─────────────┘                └─────────────┘                └─────────────┘              └─────────────┘
 ```
 
+### 4a. Router Guard for Domain Lifecycle (Lazy Loading)
+
+The Router uses a **middleware** to manage domain lifecycles on route transitions. This enables **route-driven lazy loading** — domains initialize only when their routes are accessed, optimizing PWA first-contentful-paint (FCP).
+
+### Route-to-Domain Mapping
+
+Routes declare their required domains via a mapping object. This mapping is used by the router middleware to determine which domains to initialize/unmount on navigation.
+
+```javascript
+// src/App.js — Route-to-Domain mapping
+const routeDomains = {
+  '/': ['auth', 'feed'],
+  '/feed': ['auth', 'feed'],
+  '/search': ['auth', 'feed', 'search'],
+  '/chat': ['auth', 'chat'],
+  '/profile': ['auth', 'profile'],
+  '/notification': ['auth', 'notification', 'chat'], // chat for unread counts
+  '/settings': ['auth', 'settings'],
+  '/signin': ['auth'],
+  '/signout': ['auth'],
+};
+```
+
+### Router Middleware for Domain Lifecycle
+
+The router's `middleware` array is used to implement async domain initialization before navigation and optional cleanup on route leave.
+
+```javascript
+// src/App.js — Router with domain lifecycle middleware
+const { RouterService } = await import('./modules/router/index.js');
+let currentDomains = new Set(['core']);
+
+router = RouterService.createRouter({
+  routes,
+  middleware: [
+    // Middleware for async domain initialization before navigation
+    async (ctx, next) => {
+      const requiredDomains = getDomainsForPath(ctx.pathname);
+      await initializeDomains(requiredDomains);
+      
+      // Optionally unmount domains not needed
+      const previousDomains = Array.from(currentDomains).filter(d => d !== 'core');
+      const requiredDomainSet = new Set(requiredDomains);
+      const toUnmount = previousDomains.filter(d => !requiredDomainSet.has(d));
+      
+      if (toUnmount.length > 0) {
+        await unmountDomains(toUnmount);
+      }
+      
+      currentDomains = new Set(['core', ...requiredDomains]);
+      next();
+    },
+  ],
+  outlet,
+  onNotFound: (outletEl) => { /* ... */ },
+});
+router.start();
+```
+
+### Domain Resolution Logic
+
+```javascript
+/**
+ * Get required domains for a route path
+ * @param {string} pathname
+ * @returns {string[]}
+ */
+function getDomainsForPath(pathname) {
+  // Exact match first
+  if (routeDomains[pathname]) return routeDomains[pathname];
+  
+  // Prefix match for nested routes
+  for (const [route, domains] of Object.entries(routeDomains)) {
+    if (pathname.startsWith(route + '/') || pathname === route) {
+      return domains;
+    }
+  }
+  
+  // Default: auth only
+  return ['auth'];
+}
+```
+
+### Lifecycle on Navigation
+
+1. **Before navigation** (`onBeforeNavigate` / middleware):
+   - Resolve required domains for target path
+   - Call `initializeDomains(requiredDomains)` — mounts new domains
+   - Call `unmountDomains(toUnmount)` — unmounts departed domains (optional, for memory)
+   - Update `currentDomains` tracking set
+
+2. **On sign-out**:
+   - `EVENT.USER_SIGNED_OUT` triggers `resetAllDomains(ServiceRegistry)`
+   - Calls `reset()` on all initialized domains → clears stores, disconnects sockets, clears caches
+
 ### Implementation Example (Chat Domain)
 
 ```javascript

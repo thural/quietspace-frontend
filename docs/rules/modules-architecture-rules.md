@@ -199,11 +199,151 @@ NODE_OPTIONS=--experimental-vm-modules npx jest test/modules/architecture.test.j
 
 ---
 
+## Rule 5: Tier 1 UI Module (`src/modules/ui/`)
+
+The `src/modules/ui/` module is a **Tier 1 Pure Utility** module containing 30+ generic, domain-agnostic UI components. It follows the same facade contract as other modules but has special rules due to its unique role as a universal UI primitive provider.
+
+### Module Structure (Enforced)
+
+```
+src/modules/ui/
+├── components/           # 30+ generic UI components
+│   ├── buttons/          # Button variants (Gradient, Dark, Light, Outline, Custom)
+│   ├── connection-banner/
+│   ├── errors/
+│   ├── follow-toggle/
+│   ├── notification-badge/
+│   ├── overlay/
+│   ├── overlay-with-store/
+│   ├── routes/
+│   ├── user-avatar-photo/
+│   │   ├── user-card/
+│   │   ├── user-query-item/
+│   │   ├── BaseCard.js
+│   │   ├── BoxStyled.js
+│   │   ├── CheckBox.js
+│   │   ├── Clickable.js
+│   │   ├── CloseButtonStyled.js
+│   │   ├── ComponentList.js
+│   │   ├── Conditional.js
+│   │   ├── CountDownTimer.js
+│   │   ├── DefaultContainer.js
+│   │   ├── DefaultContainerFactory.js
+│   │   ├── EmojiInput.js
+│   │   ├── EmojiText.js
+│   │   ├── EmojiTextFactory.js
+│   │   ├── FlexStyled.js
+│   │   ├── FormStyled.js
+│   │   ├── FullLoadingOverlay.js
+│   │   ├── HiddenFileInput.js
+│   │   ├── InfinateScrollContainer.js
+│   │   ├── InfinateScrollContainerFactory.js
+│   │   ├── InputBoxStyled.js
+│   │   ├── InputBoxStyledWrapper.js
+│   │   ├── InputStyled.js
+│   │   ├── InputStyledFactory.js
+│   │   ├── ListMenu.js
+│   │   ├── ListMenuFactory.js
+│   │   ├── LoaderStyled.js
+│   │   ├── LoaderStyledFactory.js
+│   │   ├── ModalStyled.js
+│   │   ├── NavStyled.js
+│   │   ├── NotificationSkeleton.js
+│   │   ├── PostMessageSkeleton.js
+│   │   ├── PostMessageSkeletonFactory.js
+│   │   ├── PostSkeleton.js
+│   │   ├── PostSkeletonFactory.js
+│   │   ├── PassInput.js
+│   │   ├── PhotoDisplay.js
+│   │   ├── PhotoDisplayFactory.js
+│   │   ├── PrivateBlock.js
+│   │   ├── SwitchStyled.js
+│   │   ├── SwitchStyledFactory.js
+│   │   ├── TextAreaStyled.js
+│   │   ├── TextAreaStyledFactory.js
+│   │   ├── TextInputStyled.js
+│   │   ├── TextInputStyledFactory.js
+│   │   ├── Typography.js
+│   │   ├── TypographyFactory.js
+│   │   ├── UserAvatar.js
+│   │   ├── UserAvatarFactory.js
+│   │   ├── UserDetails.js
+│   │   ├── UserDetailsFactory.js
+│   │   ├── VirtualList.js
+│   │   └── VirtualListFactory.js
+│   └── index.js          # UiService facade with lazy component loading
+```
+
+### UiService Facade (Enforced)
+
+The module **must** export a `UiService` facade with lazy-loaded components:
+
+```javascript
+// src/modules/ui/index.js
+export const UiService = {
+  components: {
+    // Layout & Containers
+    BaseCard: () => import('./components/BaseCard.js'),
+    BoxStyled: () => import('./components/BoxStyled.js'),
+    // ... all components as lazy imports
+    get buttons() { return import('./components/buttons/index.js'); },
+    get 'connection-banner'() { return import('./components/connection-banner/index.js'); },
+    // ... other sub-components
+  },
+  createMock: createMockUiService,
+};
+
+export default UiService;
+export function registerUiService(registry) {
+  registry.register('ui', UiService);
+}
+```
+
+### Tier 1 UI Module Rules (Enforced)
+
+| Rule | Requirement |
+|------|-------------|
+| **Tier Classification** | `src/modules/ui/` is **Tier 1** (Pure Utilities) — same tier as `src/modules/utils/*` |
+| **Zero Dependencies** | Must have **zero** dependencies on L1/L2/L3 (`@/domains/*`, `@/modules/store`, `@/services/*`) |
+| **Consumption** | All layers (L1–L5) may import directly via `@/modules/ui` |
+| **Lazy Loading** | All components exposed via dynamic `import()` for code-splitting |
+| **Zero Domain Logic** | Components must be pure UI — no API calls, STOMP, global state, or business logic |
+| **Sub-component Exports** | Sub-directories (buttons/, errors/, etc.) **must** export `index.js` barrels |
+| **Lazy Loading** | All components exported as `() => import(...)` functions for code-splitting |
+
+### Forbidden in src/modules/ui/
+
+| ❌ Forbidden | Reason |
+|--------------|--------|
+| Domain-specific business logic | Tier 1 must be domain-agnostic |
+| API calls / STOMP subscriptions | Infrastructure belongs in L2 Services |
+| Imports from `@/domains/*` | Cross-domain coupling forbidden |
+| Imports from `@/modules/store` | State management is L1/L2 responsibility |
+| Imports from `@/services/*` | Transport/I/O is L2 responsibility |
+| `document`/`window` outside component lifecycle | Components must be self-contained |
+| Global state mutations | State management is L1/L2 responsibility |
+
+### Consumption Rules
+
+| Layer | Access Pattern |
+|-------|----------------|
+| **L1–L5** | Direct import: `import { UiService } from '@/modules/ui'` |
+| **Domain Components** | Dynamic import: `const { VirtualList } = await import('@/modules/ui/components/VirtualList')` |
+| **Tests** | Mock via `createMockUiService()` |
+
+### Enforcement
+
+- **Architecture Test**: Verify `src/modules/ui/` has zero imports from `@/domains/`, `@/modules/store/`, `@/services/`
+- **Dependency Cruiser**: Enforce `src/modules/ui/` imports only from L0 (`@/core/*`) and intra-module
+- **Lint**: Flag any `@/domains/` or `@/services/` imports in `src/modules/ui/**/*.js`
+
+---
+
 ## Current Compliance Status
 
-- ✅ **111 test suites** passing (1188 tests)
-- ✅ **56 architecture compliance tests** covering all 4 rules
-- ✅ **16/16 modules** fully compliant with Rule 1
+- ✅ **112 test suites** passing (1240 tests)
+- ✅ **57 architecture compliance tests** covering all 5 rules
+- ✅ **17/17 modules** fully compliant with Rule 1
 - ✅ **0 legacy/dead code** files remaining
 - ✅ **0 forbidden imports** in module facades
 

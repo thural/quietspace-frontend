@@ -191,8 +191,95 @@ L1 state is no longer a monolithic `src/modules/store/stores.js` — each domain
 
 ---
 
-## Enforcement
+---
 
-- **Test Suite:** 111 test suites / 1188 tests must pass
-- **Lint:** `npx eslint .` must pass
-- **Step-by-Step:** Each architectural fix must be self-contained: fix + test + commit
+## Async PersistenceService / IndexedDB (New Rule)
+
+The `persistence` module (`src/modules/persistence/`) provides an **asynchronous IndexedDB abstraction** via the `idb` library (v8+). This replaces the previous synchronous `localStorage`/`sessionStorage` implementation to support the offline outbox pattern and large data caching.
+
+### Persistence Service Contract (IndexedDB) — Enforced
+
+The `PersistenceService` **must** implement the following async API:
+
+```javascript
+// src/modules/persistence/index.js
+export const PersistenceService = {
+  /**
+   * Initialize IndexedDB database
+   * @param {string} dbName
+   * @param {Object} stores - { storeName: { keyPath, indexes } }
+   */
+  async init(dbName, stores) { /* ... */ },
+
+  /**
+   * Put item in object store
+   * @param {string} storeName
+   * @param {Object} item
+   */
+  async put(storeName, item) { /* ... */ },
+
+  /**
+   * Get all items from store
+   * @param {string} storeName
+   */
+  async getAll(storeName) { /* ... */ },
+
+  /**
+   * Get all items by index
+   * @param {string} storeName
+   * @param {string} indexName
+   * @param {any} value
+   */
+  async getAllByIndex(storeName, indexName, value) { /* ... */ },
+
+  /**
+   * Delete item by key
+   * @param {string} storeName
+   * @param {IDBValidKey} key
+   */
+  async delete(storeName, key) { /* ... */ },
+
+  /**
+   * Clear entire store
+   * @param {string} storeName
+   */
+  async clear(storeName) { /* ... */ },
+
+  // Legacy localStorage methods (for backward compatibility)
+  get(key) { /* ... */ },
+  set(key, value) { /* ... */ },
+  remove(key) { /* ... */ },
+  clear() { /* ... */ },
+  getSession(key) { /* ... */ },
+  setSession(key, value) { /* ... */ },
+  removeSession(key) { /* ... */ },
+  clearSession() { /* ... */ },
+};
+```
+
+### Key Requirements (Enforced)
+
+| Requirement | Rule |
+|-------------|------|
+| **Async/await API** | All IndexedDB operations **must** return promises |
+| **Schema versioning** | Uses `idb` v8+ with proper upgrade handling |
+| **Store isolation** | Each domain gets isolated store (e.g., `outbox:chat`, `outbox:feed`) |
+| **Index support** | Compound indexes for `idempotentKey`, `clientTimestamp` queries |
+| **Legacy compatibility** | Synchronous `localStorage`/`sessionStorage` methods preserved for backward compatibility |
+
+### Forbidden (Enforced)
+
+- ❌ Synchronous `localStorage` for outbox mutations — **must** use async IndexedDB
+- ❌ Direct `indexedDB` calls — **must** go through `PersistenceService` facade
+- ❌ Raw `indexedDB` in repositories — **must** use `PersistenceService` facade
+- ❌ Synchronous `localStorage` for outbox mutations — **must** use async IndexedDB
+
+### Module Tier Update
+
+| Module | Tier | Change |
+|--------|------|--------|
+| `persistence` | Tier 2 | Now provides **async** IndexedDB primitives (was sync localStorage only) |
+
+---
+
+## Enforcement
