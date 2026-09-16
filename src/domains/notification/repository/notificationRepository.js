@@ -58,7 +58,7 @@ export class NotificationRepository {
   }
 
   /**
-   * Async version for offline queue support
+   * Async version for offline queue support - with 4xx rollback
    */
   async setNotificationSeenAsync(notificationId) {
     const mutation = {
@@ -75,12 +75,18 @@ export class NotificationRepository {
       return { success: true, data: { status: 'pending' } };
     }
 
+    const previous = getQueryData(this.#keys.list);
+    this.setNotificationSeen(notificationId);
+
     try {
       const { NetworkService } = await import('@/modules/network');
       await NetworkService.post(`/notifications/${notificationId}/seen`);
-      this.setNotificationSeen(notificationId);
       return { success: true, data: null };
     } catch (err) {
+      if (err?.isClientError?.() || (err?.status >= 400 && err?.status < 500)) {
+        if (previous !== undefined) setQueryData(this.#keys.list, previous);
+        return { success: false, error: err, code: err.status || 'CLIENT_ERROR' };
+      }
       await this.#outbox.enqueue(mutation);
       return { success: false, error: err, code: 'NETWORK_ERROR' };
     }
@@ -104,7 +110,7 @@ export class NotificationRepository {
   // --- Offline Mutation Methods (Pattern B Outbox) ---
 
   /**
-   * Clear all notifications
+   * Clear all notifications - with 4xx rollback
    */
   async clearAll() {
     const mutation = {
@@ -117,16 +123,23 @@ export class NotificationRepository {
 
     if (!this.#connectivity.isOnline()) {
       await this.#outbox.enqueue(mutation);
-      return { success: true, data: { status: 'pending' } };
+      const prev = getQueryData(this.#keys.list);
+      setQueryData(this.#keys.list, { pages: [] });
+      return { success: true, data: { status: 'pending', previous: prev } };
     }
+
+    const previous = getQueryData(this.#keys.list);
+    setQueryData(this.#keys.list, { pages: [] });
 
     try {
       const { NetworkService } = await import('@/modules/network');
       await NetworkService.delete('/notifications');
-      // Clear local cache
-      setQueryData(this.#keys.list, { pages: [] });
       return { success: true, data: null };
     } catch (err) {
+      if (err?.isClientError?.() || (err?.status >= 400 && err?.status < 500)) {
+        if (previous !== undefined) setQueryData(this.#keys.list, previous);
+        return { success: false, error: err, code: err.status || 'CLIENT_ERROR' };
+      }
       await this.#outbox.enqueue(mutation);
       return { success: false, error: err, code: 'NETWORK_ERROR' };
     }
