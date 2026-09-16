@@ -543,7 +543,408 @@ Testing:
 
 ---
 
-## 7. Domain vs. Feature: Decision Heuristics
+## 6. Data Flow & Synchronization Patterns (Chat Feature Example)
+
+This section illustrates the complete data flow and synchronization patterns using the **Chat** feature as a canonical example. These patterns apply across all domains.
+
+### 6.1 Initial Load: Navigating to Chat Section
+
+When a user navigates to the Chat section (`/chat`), the following sequence occurs:
+
+```mermaid
+sequenceDiagram
+    participant Router
+    participant App
+    participant Bootstrap
+    participant ChatDomain
+    participant ChatRepository
+    participant ChatService
+    participant NetworkService
+    participant ChatStore
+    participant EventBus
+    participant StompService
+
+    User->>Router: Navigate to /chat
+    Router->>App: matchRoute('/chat')
+    Router->>App: initializeDomains(['auth', 'chat'])
+    App->>Bootstrap: initializeDomains(['auth', 'chat'])
+    Bootstrap->>ChatDomain: domainModule.mount(registry)
+    ChatDomain->>ChatRepository: .mount() → connect STOMP, subscribe
+    Bootstrap->>ChatService: initStompService(getSignedUser)
+    StompService->>WebSocketService: connect() → subscribe('/user/queue/chat')
+    StompService->>EventBus: on(CONNECTED) → subscribe()
+    Bootstrap->>App: initializeServices(['chat'])
+    App->>Router: render('/chat')
+    Router->>ChatPage: render()
+    ChatPage->>ChatContainer: mount()
+    ChatContainer->>ChatPanel: mount()
+    ChatPanel->>ChatCard: mount()
+    ChatCard->>ChatCardPresenter: onInit()
+    ChatCardPresenter->>ChatService: getChats(userId)
+    ChatService->>ChatRepository: getChats(userId)
+    ChatRepository->>NetworkService: fetchChatByUserId(userId)
+    NetworkService-->>ChatRepository: { chats }
+    ChatRepository->>ChatRepository.setChats(data)
+    ChatRepository-->>ChatService: { success, data: chats }
+    ChatService-->>ChatCardPresenter: { success, data: chats }
+    ChatCardPresenter->>ChatCardPresenter.setState({ chats })
+    ChatCardPresenter->>ChatCardView: setChats(chats)
+    ChatCardView->>DOM: render chat list
+```
+
+#### Detailed Flow:
+
+1. **Route Resolution & Domain Initialization**
+   - User navigates to `/chat`
+   - Router middleware `getDomainsForPath('/chat')` → `['auth', 'chat']`
+   - Router middleware calls `initializeDomains(['auth', 'chat'])`
+   - `lazy-bootstrap.js`:
+     - `initializeDomain('chat')` → dynamic import `@/domains/chat`
+     - `chatDomainModule.init(registry)` → `registerChatServices(registry)`
+     - `chatDomainModule.mount(registry)`:
+       - Gets `stomp` and `connectivity` from registry
+       - `stomp.connect()` → WebSocket connection
+       - Subscribes to `/user/queue/chat` and `/topic/chat/presence`
+       - Starts typing cleanup interval (30s)
+       - `chatRepository.hydrateFromPersistence()` (if implemented)
+
+2. **Chat List Loading**
+```
+ChatCardPresenter.onInit(props)
+  → this.services.chat.getChats(userId)
+    → ChatService.getChats(userId)
+      → ChatRepository.getChats(userId)
+        → fetchChatByUserId(userId)  // NetworkService.get('/chats')
+        → chatRepository.setChats(data)  // setQueryData(['chats'], data)
+        → return { success: true, data: chats }
+      → return { success: true, data: chats }
+    → this.setState({ chats: data })
+    → onStateChange → view.setChats(chats)
+```
+
+3. **Opening a Specific Chat**
+```
+User clicks chat card
+  → ChatCardPresenter.onOpenChat(chatId)
+    → this.services.navigatePath?.(`/chat/${chatId}`)
+      → Router.navigate(`/chat/${chatId}`)
+        → Router middleware: getDomainsForPath('/chat/123') → ['auth', 'chat']
+        → Already initialized, no new domain init
+        → Router renders ChatPage with params { chatId: '123' }
+        → ChatPage → ChatContainer → ChatPanel → ChatPanelPresenter.onInit({ chatId })
+        → ChatPanelPresenter.onInit({ chatId })
+          → this.services.chat.getMessagesByChatId(chatId)
+            → ChatService.getMessagesByChatId(chatId, 0)
+              → ChatRepository.getMessagesByChatId(chatId, 0)
+                → fetchMessages(chatId, pageParams)
+                → chatRepository.setMessages(chatId, data)
+                → return { success: true, data: messages }
+              → this.setState({ messages, activeChatId: chatId })
+              → onStateChange → view.setMessages(messages)
+```
+
+---
+
+### 6.2 Receiving a Message
+
+When a message is received via WebSocket, the following flow occurs:
+
+```mermaid
+sequenceDiagram
+    participant Backend
+    participant WebSocketService
+    participant StompService
+    participant EventBus
+    participant ChatRepository
+    participant ChatStore
+    participant ChatPresenter
+    participant ChatView
+
+    Backend->>WebSocketService: STOMP frame to /user/queue/chat
+    WebSocketService->>StompService: onMessage(frame)
+    StompService->>StompService: parsePayload(frame.body)
+    StompService->>EventBus: emit(EVENT.CHAT_MESSAGE, parsedMessage)
+    StompService->>ChatRepository: handleChatEvent(parsedMessage)
+    ChatRepository->>ChatRepository: insertMessage(messageBody)
+    ChatRepository->>ChatRepository.setMessages(chatId, data)
+    ChatRepository->>ChatStore: setMessages(chatId, data) via cache
+    ChatStore->>ChatStore: setState({ messages: updated })
+    ChatStore-->>ChatPresenter: subscribers notified
+    ChatPresenter->>ChatPresenter: deriveFromStore('messages', ...)
+    ChatPresenter->>ChatPresenter: setState({ messages })
+    ChatPresenter->>ChatView: view.updateMessages(messages)
+```
+
+#### Detailed Flow:
+
+**1. WebSocket Message Reception**
+```
+WebSocketService.onMessage(frame)
+  → StompService.onMessage(frame)
+    → parsePayload(frame.body) → { parsed: message, results }
+    → if results.chatMessageEvent?.success:
+         emit(EVENT.CHAT_MESSAGE, parsed)
+       else if results.chatEvent?.success:
+         // handle other chat events
+```
+
+**2. EventBus Emission**
+```javascript
+// StompService.js
+emit(EVENT.CHAT_MESSAGE, parsedMessage)
+// EVENT.CHAT_MESSAGE = 'chat:message'
+```
+
+**3. Repository Handles Event**
+```javascript
+// StompService.setupSubscriptions():
+const onSubscribe = async (message) => {
+  const { parsed } = await parsePayload(message.body, ['chatMessageEvent']);
+  if (results.chatMessageEvent?.success) {
+    // Handle incoming message
+    this.#repo.insertMessage(parsed);  // Direct repository call
+    emit(EVENT.CHAT_MESSAGE, parsed);  // Also emit for cross-domain
+  }
+}
+```
+
+**4. Repository Updates Cache & Store**
+```javascript
+// ChatRepository.insertMessage(messageBody)
+insertMessage(messageBody) {
+  const chatId = messageBody.chatId;
+  const queryKey = this.#keys.messages(chatId);
+  const data = getQueryData(queryKey);
+  
+  if (data !== undefined) {
+    const lastPageNumber = data.pages[0]?.page?.number;
+    const predicate = (page) => page.page.number === lastPageNumber;
+    setQueryData(queryKey, DataUtils.pushToPageContent(data, messageBody, predicate));
+  } else {
+    setQueryData(queryKey, DataUtils.getInitInfinitePagesObject(DEFAULT_PAGE_SIZE, [messageBody]));
+  }
+}
+```
+
+**5. Store Notification & Presenter Reaction**
+```
+Cache.setQueryData(['chats', chatId, 'messages'], newData)
+  → Cache subscribers notified
+  → ChatStore subscribers notified (via subscribe)
+  → useChatStore subscribers notified
+    → ChatPresenter.deriveFromStore('messages', () => useChatStore.getState().messages[chatId])
+    → Presenter.setState({ messages: newMessages })
+    → Presenter.onStateChange() → view.setMessages(newMessages)
+```
+
+---
+
+### 6.3 Sending a Message
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant ChatPresenter
+    participant ChatMessagingService
+    participant ChatRepository
+    participant OfflineQueue
+    participant NetworkService
+    participant ChatStore
+    participant StompService
+
+    User->>ChatView: Type message + press Send
+    ChatView->>ChatPresenter: onSendMessage(content)
+    ChatPresenter->>ChatMessagingService: sendMessage({chatId, content})
+    ChatMessagingService->>ChatMessagingService: findOrCreateChat(recipientId, text)
+    ChatMessagingService->>ChatRepository: sendMessage({chatId, content, tempId})
+    ChatRepository->>ChatRepository: isOnline?
+    alt Offline
+        ChatRepository->>OfflineQueue: enqueue(mutation)
+        ChatRepository->>ChatRepository: insertMessage(optimisticMessage)
+        ChatRepository-->>ChatMessagingService: {success: true, data: {status: 'pending'}}
+    else Online
+        ChatRepository->>NetworkService: POST /chat/messages
+        NetworkService-->>ChatRepository: {success, data}
+        ChatRepository->>ChatRepository: insertMessage(serverResponse)
+        ChatRepository-->>ChatMessagingService: {success: true, data}
+    end
+    ChatMessagingService-->>ChatPresenter: {success, data}
+    ChatPresenter->>ChatStore: setState({messages: updated})
+    ChatPresenter->>ChatView: view.updateMessages(messages)
+```
+
+---
+
+### 6.3 Editing/Deleting a Message
+
+### Edit Message Flow
+
+```javascript
+// Repository - synchronous cache update (optimistic)
+updateMessageText(chatId, messageId, newText) {
+  const queryKey = this.#keys.messages(chatId);
+  const data = getQueryData(queryKey);
+  if (data) {
+    setQueryData(
+      queryKey,
+      DataUtils.transformInfinitePages(
+        data,
+        messageId,
+        DataUtils.isPageIncludesEntity,
+        (page) => page.content.map(msg => 
+          msg.id === messageId ? { ...msg, text: newText, edited: true } : msg
+        )
+      )
+    );
+  }
+}
+
+// Async version with offline support
+async editMessageAsync(chatId, messageId, newText) {
+  const isOnline = this.#connectivity.isOnline();
+  const mutation = {
+    type: 'chat:editMessage',
+    payload: { chatId, messageId, text: newText },
+    idempotentKey: `chat:editMessage:${messageId}`,
+    clientTimestamp: Date.now(),
+    mutationId: crypto.randomUUID(),
+  };
+
+  if (!isOnline) {
+    await this.#outbox.enqueue(mutation);
+    this.updateMessageText(chatId, messageId, newText); // optimistic
+    return { success: true, data: { status: 'pending' } };
+  }
+  // ... online path with network call
+}
+```
+
+### Delete Message Flow
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant ChatPresenter
+    participant ChatRepository
+    participant NetworkService
+    participant OfflineQueue
+    participant ChatStore
+
+    User->>ChatView: Click delete on message
+    ChatView->>ChatPresenter: onDeleteMessage(messageId)
+    ChatPresenter->>ChatRepository: deleteMessageAsync(chatId, messageId)
+    ChatRepository->>ChatRepository: deleteMessage(chatId, messageId)  // optimistic
+    ChatRepository->>ChatRepository: setQueryData (remove from cache)
+    ChatRepository-->>ChatService: { success: true }
+    ChatService-->>ChatPresenter: { success: true }
+    ChatPresenter->>ChatPresenter: setState({ messages: filtered })
+    ChatPresenter->>ChatView: view.updateMessages(filtered)
+    ChatView->>DOM: Remove message element
+    
+    alt Online
+        ChatRepository->>NetworkService: DELETE /chat/messages/:id
+        NetworkService-->>ChatRepository: success
+    else Offline
+        ChatRepository->>OfflineQueue: enqueue(deleteMessage mutation)
+        OfflineQueue->>IndexedDB: put mutation
+        OfflineQueue-->>ChatRepository: { success: true, data: { status: 'pending' } }
+        alt Reconnect
+            OfflineQueue->>OfflineQueue: flush()
+            OfflineQueue->>NetworkService: DELETE /chat/messages/:id
+        end
+    end
+```
+
+---
+
+### 6.4 Conflict Resolution & Offline Queue Details
+
+#### Mutation Structure
+```javascript
+{
+  type: 'chat:sendMessage',           // domain:action
+  payload: { chatId, content, tempId },
+  idempotentKey: 'chat:sendMessage:temp-123',  // deduplication key
+  clientTimestamp: Date.now(),         // for conflict resolution
+  mutationId: crypto.randomUUID(),     // unique ID
+  domainName: 'chat',
+  createdAt: Date.now(),
+  retryCount: 0
+}
+```
+
+#### Deduplication Logic
+```javascript
+async deduplicate(idempotentKey, dedupWindowMs = 5000) {
+  const mutations = await db.getAllFromIndex(storeName, 'idempotentKey', idempotentKey);
+  if (mutations.length <= 1) return;
+  
+  const cutoff = Date.now() - dedupWindowMs;
+  const recent = mutations.filter(m => m.createdAt > cutoff);
+  if (recent.length <= 1) return;
+  
+  // Keep only the most recent
+  recent.sort((a, b) => b.createdAt - a.createdAt);
+  for (let i = 1; i < recent.length; i++) {
+    await db.delete(storeName, recent[i].id);
+  }
+}
+```
+
+#### Conflict Resolution Strategies
+```javascript
+// In Repository flushOutbox()
+async _executeMutation(mutation) {
+  switch (mutation.type) {
+    case 'chat:sendMessage':
+      await this._sendChatMessage(mutation.payload);
+      break;
+    // ...
+  }
+}
+
+// Conflict resolution in #executeMutation():
+if (mutation.type === 'chat:sendMessage') {
+  const serverMessage = response.data;
+  const strategy = CONFLICT_STRATEGY.SERVER_TIMESTAMP; // default
+  
+  if (strategy === CONFLICT_STRATEGY.SERVER_TIMESTAMP) {
+    if (serverMessage.timestamp > mutation.payload.clientTimestamp) {
+      // Server version wins — discard local mutation
+      EventBus.emit(EVENT.CHAT_MESSAGE, serverMessage);
+      return; // Mutation discarded
+    }
+  }
+  // Local mutation wins — confirm in store
+  EventBus.emit(`${mutation.type}:confirmed`, { idempotentKey: mutation.idempotentKey });
+}
+```
+
+#### Conflict Resolution Strategies
+| Strategy | Behavior | Use Case |
+|----------|----------|----------|
+| `SERVER_TIMESTAMP` | Server wins if `serverTimestamp > clientTimestamp` | Default — safe for most mutations |
+| `CLIENT_OVERRIDE` | Client always wins | Critical user actions (e.g., payment) |
+| `LAST_WRITE` | Latest timestamp wins | Collaborative editing |
+
+---
+
+### 6.5 Cross-Domain Synchronization
+
+When a message is received, multiple domains may need to react:
+
+| Source Domain | Event | Consumer Domain | Handler |
+|---------------|-------|-----------------|---------|
+| `auth` | `USER_SIGNED_OUT` | `chat`, `feed`, `notification` | `resetAllDomains()`, clear stores |
+| `chat` | `CHAT_MESSAGE` | `notification` | Update badge count |
+| `feed` | `POST_CREATED` | `notification` | Create notification |
+| `chat` | `MESSAGE_SEEN` | `notification` | Mark notification read |
+| `profile` | `AVATAR_CHANGED` | `chat`, `feed` | Update avatar in caches |
+
+The EventBus enables **loose cross-domain coupling** without direct imports.
+---
+
+## 7. Adding a New Domain (Step-by-Step)
 
 When evaluating whether to scaffold a new domain (e.g., `src/domains/moderation/`) or add a feature to an existing domain (e.g., `src/domains/feed/services/ModerationService.js`), apply these three boundary tests:
 

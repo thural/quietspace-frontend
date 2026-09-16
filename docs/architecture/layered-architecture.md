@@ -280,8 +280,40 @@ export function createMockModuleNameService(overrides = {}) { ... }
 261: - ❌ Raw `indexedDB` in repositories — must use `PersistenceService` facade
 262: 
 262: ---
-262: 
-263: ## L1 — Global State / Data Access
+263: 
+263: ## Data Flow & Synchronization Patterns
+264: 
+264: The system implements a **unified state management approach** where:
+268: 
+268: 1. **`createStore` (L1 Stores)** is the **single source of truth** for all domain data
+269: 2. **Repositories** act as the **single write path** for both cache and mutations
+269: 3. **EventBus** enables **loose cross-domain coupling** without direct imports
+270: 4. **OfflineQueue** provides **transparent offline support** with deterministic replay
+270: 5. **Presenters** derive state **unidirectionally** from L1 stores via `deriveFromStore()`
+270: 
+270: ### Data Flow Summary Table
+271: 
+271: | Operation | Online Path | Offline Path | Cache Update | UI Update |
+271: |-----------|-------------|--------------|--------------|-----------|
+272: | **Load Chats** | `NetworkService.get()` → `repo.setChats()` → `store.setChats()` | N/A (requires online) | `setQueryData(['chats'], data)` → `store.setChats()` | `store.subscribe` → `Presenter.setState` → `view.setChats()` |
+| **Load Messages** | `NetworkService.get()` → `repo.setMessages()` → `store.setMessages()` | N/A | `setQueryData(['chats', id, 'messages'], data)` | Same as above |
+| **Receive Message** | WebSocket → `StompService` → `repo.insertMessage()` → `repo.setMessages()` | N/A (real-time only online) | `setQueryData` with `pushToPageContent` | Reactive via `store.subscribe()` |
+| **Send Message** | `NetworkService.post()` → `repo.insertMessage()` | `outbox.enqueue()` + optimistic `insertMessage()` | Optimistic: `insertMessage()`; Confirmed: replace temp ID | Optimistic: immediate; Confirmed: replace temp ID |
+| **Delete Message** | `NetworkService.delete()` → `repo.deleteMessage()` | `outbox.enqueue()` + optimistic `deleteMessage()` | `deleteMessage()` removes from cache | Reactive via store subscription |
+| **Edit Message** | `NetworkService.patch()` → `repo.updateMessageText()` | `outbox.enqueue()` + optimistic `updateMessageText()` | `updateMessageText()` updates cache | Reactive via store subscription |
+278: 
+278: ### Key Synchronization Principles
+279: 
+279: 1. **Single Source of Truth**: L1 Stores (`createStore`) are the single source of truth for all domain data
+280: 2. **Repositories** act as the **single write path** for both cache and mutations
+281: 3. **Optimistic Updates First**: UI updates immediately, server sync happens async
+282: 4. **OfflineQueue** provides **transparent offline support** with deterministic replay
+283: 5. **EventBus** enables **loose cross-domain coupling** without direct imports
+284: 6. **Presenters** derive state **unidirectionally** from L1 stores via `deriveFromStore()`
+285: 
+285: ---
+286: 
+286: ## L1 — Global State / Data Access
 
 Files: `src/modules/store/stores.js`, `src/modules/store/selectors.js`,
 `src/api/*`, `src/constants/*`.
