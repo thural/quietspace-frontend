@@ -1,24 +1,22 @@
 import { ServiceRegistry } from '@/core/ServiceRegistry.js';
 import { registerNotificationService, registerNotificationProviders } from '@/modules/notification/index.js';
-import { LoggerService, registerLoggerService } from '@/modules/logging/index.js';
+import { registerLoggerService } from '@/modules/logging/index.js';
 import { registerConnectivityService } from '@/modules/connectivity/index.js';
 import { registerPersistenceService } from '@/modules/persistence/index.js';
 import { registerConfigService } from '@/modules/config/index.js';
-import { NetworkService, registerNetworkService } from '@/modules/network';
+import { registerNetworkService } from '@/modules/network';
 import { WebSocketService, registerWebSocketService } from '@/modules/websocket';
-import { CacheService, registerCacheService } from '@/modules/cache';
-import { StoreService, registerStoreService } from '@/modules/store';
-import { ValidationService, registerValidationService } from '@/modules/validation';
-import { OfflineService, registerPWAService } from '@/modules/pwa/index.js';
-import { RouterService, registerRouterService } from '@/modules/router/index.js';
-import { ErrorService, registerErrorService } from '@/modules/error/index.js';
+import { registerCacheService } from '@/modules/cache';
+import { registerStoreService } from '@/modules/store';
+import { registerValidationService } from '@/modules/validation';
+import { registerPWAService } from '@/modules/pwa/index.js';
+import { registerRouterService } from '@/modules/router/index.js';
+import { registerErrorService } from '@/modules/error/index.js';
 import { useAuthStore } from '@/domains/auth/stores/useAuthStore.js';
 import { initStompService, getStompService } from '@/domains/chat/services/StompService.js';
 
 // Lazy bootstrap system
 import { initializeCoreServices, initializeDomain, unmountDomain, resetAllDomains } from './lazy-bootstrap.js';
-import { EVENT } from '@/core/events/DomainEvents.js';
-import { onTyped } from '@/core/events/DomainEvents.js';
 
 let stompServiceInitialized = false;
 

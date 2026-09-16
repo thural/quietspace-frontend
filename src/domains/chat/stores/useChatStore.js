@@ -1,4 +1,4 @@
-import { createStore, signal } from '@/core';
+import { createStore } from '@/core';
 
 const useChatStore = createStore({
   state: {
@@ -15,7 +15,7 @@ const useChatStore = createStore({
     setActiveChatId: (chatId) => {
       useChatStore.setState({ activeChatId: chatId });
     },
-    setMessageInput: (input) => {
+    setMessageInput: (messageInput) => {
       useChatStore.setState({ messageInput });
     },
     addChat: (chat) => {

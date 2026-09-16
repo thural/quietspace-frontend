@@ -4,7 +4,6 @@ import { DEFAULT_PAGE_SIZE } from "@/constants/params";
 import { PersistenceService } from "@/modules/persistence";
 import { ConnectivityService } from "@/modules/connectivity";
 import { OfflineQueue } from "@/services/OfflineQueue.js";
-import { isClientError, isServerError, isNetworkError } from "@/utils/errorUtils.js";
 
 export class ChatRepository {
   #keys = {

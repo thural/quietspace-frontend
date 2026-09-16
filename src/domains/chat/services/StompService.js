@@ -71,9 +71,8 @@ export class StompService {
       leaveChat: this.leaveChat,
       setOnlineStatus: this.setOnlineStatus,
       fetchOnlineUsers: this.fetchOnlineUsers,
-      isClientConnected: true,
+      isClientConnected: WebSocketService.isConnected,
     };
-    // Note: useChatStore is still used for client methods - this is a store facade, not Tier 2
   };
 
   sendChatMessage = (inputData) => {

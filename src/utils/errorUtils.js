@@ -2,6 +2,8 @@
  * Error utility functions for classifying and handling errors.
  */
 
+import { ApiError } from '@/modules/network/types.js';
+
 /**
  * Checks if an error is a retryable error (network error or server error).
  * @param {Error} error - The error to check
@@ -13,11 +15,9 @@ export function isRetryableError(error) {
   }
   
   // Network errors (no response) are retryable
-  if (error.code === 'ECONNABORTED' || error.code === 'ENOTFOUND' || error.code === 'ETIMEDOUT' || error.code === 'ENETUNREACH') {
-    return true;
-  }
+  return error.code === 'ECONNABORTED' || error.code === 'ENOTFOUND' || error.code === 'ETIMEDOUT' || error.code === 'ENETUNREACH';
   
-  return false;
+
 }
 
 /**
@@ -68,4 +68,4 @@ export function getErrorStatus(error) {
   return error.response?.status || null;
 }
 
-export { ApiError, NetworkError, TimeoutError } from '@/modules/network/types.js';
+export { ApiError } from '@/modules/network/types.js';
