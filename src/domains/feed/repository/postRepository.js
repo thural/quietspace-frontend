@@ -4,6 +4,9 @@ import { DEFAULT_PAGE_SIZE } from "@/constants/params";
 import { PersistenceService } from "@/modules/persistence";
 import { ConnectivityService } from "@/modules/connectivity";
 import { OfflineQueue } from "@/services/OfflineQueue.js";
+import { EVENT, onTyped } from '@/core/events/DomainEvents.js';
+
+export class PostRepository {
 
 export class PostRepository {
   #keys = {

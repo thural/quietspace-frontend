@@ -5,8 +5,10 @@
 import { PersistenceService } from '@/modules/persistence';
 import { ConnectivityService } from '@/modules/connectivity';
 import { CONFLICT_STRATEGY } from './conflict-strategy.js';
+import { isClientError } from '@/utils/errorUtils.js';
 
 const STORE_NAME = 'outbox';
+const DLQ_STORE_NAME = 'dead-letter';
 
 export class OfflineQueue {
   #dbPromise = null;
@@ -34,13 +36,24 @@ export class OfflineQueue {
   async #getDB() {
     if (!this.#dbPromise) {
       const { openDB } = await import('idb');
-      this.#dbPromise = openDB('quietspace-pwa', 1, {
-        upgrade(db) {
+      this.#dbPromise = openDB('quietspace-pwa', 2, {
+        upgrade(db, oldVersion, newVersion, transaction) {
+          // Create outbox store
           if (!db.objectStoreNames.contains(this.storeName)) {
             const store = db.createObjectStore(this.storeName, { keyPath: 'id', autoIncrement: true });
             store.createIndex('type', 'type');
             store.createIndex('idempotentKey', 'idempotentKey', { unique: false });
             store.createIndex('clientTimestamp', 'clientTimestamp');
+          }
+          
+          // Create dead-letter queue store
+          if (!db.objectStoreNames.contains(DLQ_STORE_NAME)) {
+            const dlqStore = db.createObjectStore(DLQ_STORE_NAME, { keyPath: 'id', autoIncrement: true });
+            dlqStore.createIndex('type', 'type');
+            dlqStore.createIndex('idempotentKey', 'idempotentKey', { unique: false });
+            dlqStore.createIndex('clientTimestamp', 'clientTimestamp');
+            dlqStore.createIndex('status', 'status');
+            dlqStore.createIndex('errorCode', 'errorCode');
           }
         },
       });
@@ -147,12 +160,13 @@ export class OfflineQueue {
 
   async _doFlush() {
     if (!this.connectivity.isOnline()) {
-      return { success: 0, failed: 0, errors: ['Offline'] };
+      return { success: 0, failed: 0, deadLettered: 0, errors: ['Offline'] };
     }
 
     const mutations = await this.drain();
     let success = 0;
     let failed = 0;
+    let deadLettered = 0;
     const errors = [];
 
     for (const mutation of mutations) {
@@ -162,14 +176,27 @@ export class OfflineQueue {
         await db.delete(this.storeName, mutation.id);
         success++;
       } catch (err) {
-        failed++;
-        errors.push({ mutationId: mutation.mutationId, error: err.message });
-        await this.requeue(mutation, { backoff: true });
+        const apiError = err;
+        
+        // Check if it's a client error (4xx) - these should not be retried
+        if (apiError && apiError.isClientError && apiError.isClientError()) {
+          // Move to dead-letter queue
+          await this._moveToDeadLetterQueue(mutation, apiError);
+          deadLettered++;
+        } else if (apiError && (apiError.isServerError() || apiError.isNetworkError())) {
+          // Retryable: network error or server error
+          await this.requeue(mutation, { backoff: true });
+          failed++;
+        } else {
+          // Unknown error - treat as retryable
+          await this.requeue(mutation, { backoff: true });
+          failed++;
+        }
         break; // Stop on first failure to preserve order
       }
     }
 
-    return { success, failed, errors };
+    return { success, failed, deadLettered, errors };
   }
 
   async _executeMutation(mutation) {
@@ -195,6 +222,31 @@ export class OfflineQueue {
       default:
         throw new Error(`Unknown mutation type: ${mutation.type}`);
     }
+  }
+
+  /**
+   * Move a failed mutation to the dead-letter queue
+   * @param {Object} mutation - The failed mutation
+   * @param {Error} error - The error that caused the failure
+   */
+  async _moveToDeadLetterQueue(mutation, error) {
+    const db = await this.#getDB();
+    
+    const dlqEntry = {
+      originalMutation: mutation,
+      error: {
+        message: mutation.error?.message || error.message,
+        status: apiError?.status,
+        code: apiError?.code,
+        message: apiError?.message || error.message
+      },
+      failedAt: Date.now(),
+      attempts: mutation.retryCount || 0,
+      status: 'dead-lettered'
+    };
+
+    await db.put(this.storeName, { ...mutation, status: 'dead-lettered' });
+    await db.put(DLQ_STORE_NAME, dlqEntry);
   }
 
   // API methods for each mutation type

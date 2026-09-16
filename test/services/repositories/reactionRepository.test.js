@@ -6,6 +6,7 @@ jest.unstable_mockModule('@/modules/cache', () => ({
   setQueryData: jest.fn(),
 }));
 
+// Mock the postCacheKeys that were previously imported from postRepository
 jest.unstable_mockModule('@feed-domain/repository/postRepository', () => ({
   postCacheKeys: {
     byId: (postId) => ["posts", postId],
@@ -14,8 +15,6 @@ jest.unstable_mockModule('@feed-domain/repository/postRepository', () => ({
   },
 }));
 
-const { invalidateQueries } = await import('@/modules/cache');
-const { postCacheKeys } = await import('@feed-domain/repository/postRepository');
 const { reactionRepository } = await import('@feed-domain/repository/reactionRepository');
 
 describe('ReactionRepository', () => {
@@ -27,7 +26,7 @@ describe('ReactionRepository', () => {
     it('calls invalidateQueries with correct key', () => {
       reactionRepository.invalidatePostCache('p1');
 
-      expect(invalidateQueries).toHaveBeenCalledWith(postCacheKeys.byId('p1'));
+      expect(invalidateQueries).toHaveBeenCalledWith(["posts", "p1"]);
     });
   });
 
@@ -35,7 +34,7 @@ describe('ReactionRepository', () => {
     it('calls invalidateQueries with correct key', () => {
       reactionRepository.invalidateFeedCache();
 
-      expect(invalidateQueries).toHaveBeenCalledWith(postCacheKeys.feed);
+      expect(invalidateQueries).toHaveBeenCalledWith(["posts"]);
     });
   });
 
@@ -43,7 +42,7 @@ describe('ReactionRepository', () => {
     it('calls invalidateQueries with correct key', () => {
       reactionRepository.invalidateUserPostsCache('u1');
 
-      expect(invalidateQueries).toHaveBeenCalledWith(postCacheKeys.byUser('u1'));
+      expect(invalidateQueries).toHaveBeenCalledWith(["posts", "u1"]);
     });
   });
 });
