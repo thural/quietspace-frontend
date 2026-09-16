@@ -26,10 +26,47 @@ Current code treats ALL errors the same - enqueues to OfflineQueue for retry. Bu
 1. **NetworkService**: Differentiate 4xx (client errors) vs 5xx/network errors
 2. **Repositories**: Rollback optimistic updates on 4xx errors
 3. **Only retry** on network errors (no response) or 5xx errors
+4. **Dead-Letter Queue for 4xx Errors**: Non-retryable 4xx mutations are moved to a dead-letter queue for manual resolution instead of infinite retries
 
 ---
 
-## Issue 3: tempId Reconciliation in sendMessage
+## Additional Enhancements (Based on Review Feedback)
+
+### Dead-Letter Queue for Non-Retryable 4xx Errors
+To prevent the OfflineQueue from stalling on non-retryable 4xx errors, a **Dead-Letter Queue (DLQ)** will be implemented:
+
+- **4xx errors** (400, 403, 404, 422) are moved to a separate DLQ store in IndexedDB
+- DLQ mutations are **not retried automatically** - they require manual resolution
+- UI notification displayed to user for manual resolution (e.g., "Message failed to send: permission denied")
+- DLQ can be inspected/cleared via developer tools or settings panel
+
+### Cross-Repository Cache Invalidation via EventBus
+To eliminate direct cross-repository cache key imports (e.g., `postCacheKeys` in `ReactionRepository`):
+
+- **Event-based invalidation**: Domains emit cache invalidation events via `EventBus`
+- Repositories subscribe to relevant invalidation events instead of importing foreign cache keys
+- Example: `feed:post:deleted` event triggers `ReactionRepository` to invalidate related reaction caches
+
+### Optimistic Rollback Snapshot Mechanism
+To ensure reliable rollback on 4xx errors:
+
+- **Pre-mutation snapshot**: Repositories capture cache state snapshot before optimistic update
+- **Rollback on 4xx**: On 4xx error, repository restores cache from snapshot
+- **Snapshot cleanup**: Snapshots cleared after successful server confirmation or permanent failure
+- **Snapshot storage**: Lightweight in-memory map keyed by `mutationId`
+
+### Cross-Repository Cache Invalidation via EventBus
+Repositories subscribe to cross-domain invalidation events instead of importing cache keys:
+
+```javascript
+// ReactionRepository subscribes to feed events
+EventBus.on(EVENT.feed.POST_DELETED, ({ postId }) => {
+  this.#repo.invalidateReactionsForPost(postId);
+});
+
+// FeedRepository emits invalidation
+EventBus.emit(EVENT.feed.POST_DELETED, { postId });
+```
 
 Current implementation handles tempId → real ID but needs hardening:
 1. Validate server response contains `id`
