@@ -3,6 +3,12 @@ module.exports = {
   testEnvironment: 'jsdom',
   testRegex: 'test/.*\\.test\\.js$',
   moduleFileExtensions: ['js', 'json'],
+  transform: {
+    '^.+\\.js$': 'babel-jest',
+  },
+  transformIgnorePatterns: [
+    '/node_modules/(?!(idb)/)'
+  ],
   moduleNameMapper: {
     '^@auth-domain/(.*)$': '<rootDir>/src/domains/auth/$1',
     '^@auth-domain$': '<rootDir>/src/domains/auth',

@@ -16,6 +16,12 @@ jest.unstable_mockModule('@/modules/utils/data', () => ({
   },
 }));
 
+jest.unstable_mockModule('@/utils/errorUtils.js', () => ({
+  isClientError: jest.fn(),
+  isServerError: jest.fn(),
+  isNetworkError: jest.fn(),
+}));
+
 jest.unstable_mockModule('@/constants/params', () => ({
   DEFAULT_PAGE_SIZE: 20,
 }));

@@ -211,7 +211,7 @@ export function destroyServices() {
     } catch (e) {
       console.error(`Service destroy error (${name}):`, e);
     }
-  }
+  });
 }
 
 export { ServiceRegistry };

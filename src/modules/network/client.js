@@ -39,6 +39,7 @@ export function responseSuccess(response) {
  */
 export function responseError(error) {
   const status = error.response?.status;
+  const data = error.response?.data;
   const message =
     error.response?.data?.message
     || error.response?.data?.error
@@ -50,7 +51,7 @@ export function responseError(error) {
     window.location.href = '/login';
   }
 
-  return Promise.reject(new ApiError(message, status));
+  return Promise.reject(new ApiError(message, status, data));
 }
 
 apiClient.interceptors.request.use(requestInterceptor);

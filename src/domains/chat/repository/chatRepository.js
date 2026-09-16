@@ -4,6 +4,7 @@ import { DEFAULT_PAGE_SIZE } from "@/constants/params";
 import { PersistenceService } from "@/modules/persistence";
 import { ConnectivityService } from "@/modules/connectivity";
 import { OfflineQueue } from "@/services/OfflineQueue.js";
+import { isClientError, isServerError, isNetworkError } from "@/utils/errorUtils.js";
 
 export class ChatRepository {
   #keys = {
@@ -177,9 +178,21 @@ export class ChatRepository {
       this.insertMessage({ ...response.data, id: response.data.id });
       return { success: true, data: response.data };
     } catch (err) {
-      // Network error: queue for retry
-      await this.#outbox.enqueue(mutation);
-      return { success: false, error: err, code: 'NETWORK_ERROR' };
+      const apiError = err;
+      
+      if (apiError.isClientError()) {
+        // 4xx error: don't retry, return error immediately
+        return { success: false, error: apiError, code: apiError.status };
+      }
+      
+      if (apiError.isServerError() || apiError.isNetworkError()) {
+        // Retryable: network error or server error
+        await this.#outbox.enqueue(mutation);
+        return { success: false, error: err, code: 'NETWORK_ERROR' };
+      }
+      
+      // Unexpected error
+      return { success: false, error: err, code: 'UNKNOWN_ERROR' };
     }
   }
 
@@ -204,14 +217,35 @@ export class ChatRepository {
       return { success: true, data: { status: 'pending' } };
     }
 
+    // Snapshot for potential rollback
+    const queryKey = this.#keys.messages(chatId);
+    const previousData = getQueryData(queryKey);
+
+    // Optimistic: remove from cache immediately
+    this.deleteMessage(chatId, messageId);
+
     try {
       const { NetworkService } = await import('@/modules/network');
       await NetworkService.delete(`/chat/messages/${messageId}`);
-      this.deleteMessage(chatId, messageId);
       return { success: true, data: null };
     } catch (err) {
-      await this.#outbox.enqueue(mutation);
-      return { success: false, error: err, code: 'NETWORK_ERROR' };
+      const apiError = err;
+      
+      if (apiError.isClientError()) {
+        // 4xx error: rollback optimistic update
+        if (previousData !== undefined) {
+          setQueryData(queryKey, previousData);
+        }
+        return { success: false, error: apiError, code: apiError.status };
+      }
+      
+      if (apiError.isServerError() || apiError.isNetworkError()) {
+        // Retryable: network error or server error
+        await this.#outbox.enqueue(mutation);
+        return { success: false, error: err, code: 'NETWORK_ERROR' };
+      }
+      
+      throw err;
     }
   }
 
@@ -240,8 +274,18 @@ export class ChatRepository {
       this.setMessageSeen(chatId, messageId);
       return { success: true, data: null };
     } catch (err) {
-      await this.#outbox.enqueue(mutation);
-      return { success: false, error: err, code: 'NETWORK_ERROR' };
+      const apiError = err;
+      
+      if (apiError.isClientError()) {
+        return { success: false, error: apiError, code: apiError.status };
+      }
+      
+      if (apiError.isServerError() || apiError.isNetworkError()) {
+        await this.#outbox.enqueue(mutation);
+        return { success: false, error: err, code: 'NETWORK_ERROR' };
+      }
+      
+      throw err;
     }
   }
 
