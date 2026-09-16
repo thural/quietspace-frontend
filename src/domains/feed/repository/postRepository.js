@@ -4,9 +4,6 @@ import { DEFAULT_PAGE_SIZE } from "@/constants/params";
 import { PersistenceService } from "@/modules/persistence";
 import { ConnectivityService } from "@/modules/connectivity";
 import { OfflineQueue } from "@/services/OfflineQueue.js";
-import { EVENT, onTyped } from '@/core/events/DomainEvents.js';
-
-export class PostRepository {
 
 export class PostRepository {
   #keys = {
@@ -115,15 +112,45 @@ export class PostRepository {
     }
   }
 
+  // --- Helpers for tempId reconciliation ---
+
+  /**
+   * Replace an optimistic temp entry with the confirmed server entity.
+   * Preserves pagination order by swapping in-place, avoiding full re-render.
+   */
+  _replaceOptimisticPost(tempId, serverPost) {
+    const keysToCheck = [this.#keys.feed, this.#keys.saved, this.#keys.replied];
+    for (const key of keysToCheck) {
+      const data = getQueryData(key);
+      if (!data) continue;
+      const hasTemp = DataUtils.isPageIncludesEntity ? (() => {
+        try { return JSON.stringify(data).includes(tempId); } catch { return false; }
+      })() : true;
+      if (!hasTemp) continue;
+      // Remove tempId entry then insert server entity at same position via update
+      this.removePost(tempId, key);
+      this.insertPost({ ...serverPost, isOptimistic: false }, key);
+    }
+    // Also check per-user feeds lazily – if userId known, clean up there too
+    if (serverPost.authorId || serverPost.userId) {
+      const uid = serverPost.authorId || serverPost.userId;
+      const userKey = this.#keys.byUser(uid);
+      const udata = getQueryData(userKey);
+      if (udata) {
+        this.removePost(tempId, userKey);
+        this.insertPost({ ...serverPost, isOptimistic: false }, userKey);
+      }
+    }
+  }
+
   // --- Offline Mutation Methods (Pattern B Outbox) ---
 
   /**
-   * Create a post - auto-queues if offline
+   * Create a post - auto-queues if offline, rolls back on 4xx
    * @param {Object} post - Post data with tempId
    * @returns {Promise<{success: boolean, data?: any, error?: any}>}
    */
   async createPost(post) {
-    const isOnline = this.#connectivity.isOnline();
     const tempId = post.tempId || `temp-${Date.now()}`;
 
     const mutation = {
@@ -136,26 +163,45 @@ export class PostRepository {
 
     if (!this.#connectivity.isOnline()) {
       await this.#outbox.enqueue(mutation);
-      // Optimistic update
       const optimisticPost = { ...post, id: tempId, status: 'pending', isOptimistic: true };
       this.insertPost(optimisticPost);
       return { success: true, data: { ...post, id: tempId, status: 'pending' } };
     }
 
+    // Snapshot for rollback
+    const previousFeed = getQueryData(this.#keys.feed);
+    const optimisticPost = { ...post, id: tempId, status: 'pending', isOptimistic: true };
+    this.insertPost(optimisticPost);
+
     try {
       const { NetworkService } = await import('@/modules/network');
       const response = await NetworkService.post('/posts', post);
-      // Replace optimistic with server response
-      this.updatePost(response.data);
-      return { success: true, data: response.data };
+      const serverPost = response.data;
+      if (!serverPost || !serverPost.id) {
+        throw new Error('Server response missing post id');
+      }
+      // Reconcile tempId -> real id in place, preserving order
+      this._replaceOptimisticPost(tempId, serverPost);
+      return { success: true, data: serverPost };
     } catch (err) {
-      await this.#outbox.enqueue(mutation);
-      return { success: false, error: err, code: 'NETWORK_ERROR' };
+      // Rollback optimistic on 4xx
+      if (err?.isClientError?.() || (err?.status >= 400 && err?.status < 500)) {
+        if (previousFeed !== undefined) setQueryData(this.#keys.feed, previousFeed);
+        else this.removePost(tempId);
+        return { success: false, error: err, code: err.status || 'CLIENT_ERROR' };
+      }
+      if (err?.isServerError?.() || err?.isNetworkError?.() || !err.status) {
+        await this.#outbox.enqueue(mutation);
+        return { success: false, error: err, code: 'NETWORK_ERROR' };
+      }
+      // Ensure rollback on unknown error as well
+      if (previousFeed !== undefined) setQueryData(this.#keys.feed, previousFeed);
+      return { success: false, error: err, code: 'UNKNOWN_ERROR' };
     }
   }
 
   /**
-   * Delete a post - auto-queues if offline
+   * Delete a post - auto-queues if offline, rolls back on 4xx
    */
   async deletePost(postId) {
     const mutation = {
@@ -168,16 +214,30 @@ export class PostRepository {
 
     if (!this.#connectivity.isOnline()) {
       await this.#outbox.enqueue(mutation);
+      const previous = getQueryData(this.#keys.feed);
       this.removePost(postId);
-      return { success: true, data: { status: 'pending' } };
+      // For offline, keep mutation pending; flush will emit event
+      return { success: true, data: { status: 'pending', previous } };
     }
+
+    const previousFeed = getQueryData(this.#keys.feed);
+    this.removePost(postId);
+    // Emit cross-repo invalidation event optimistically via EventBus
+    try {
+      const { emitTyped } = await import('@/core/events/DomainEvents.js');
+      const { EVENT } = await import('@/core/events/DomainEvents.js');
+      emitTyped(EVENT.feed.POST_DELETED, { postId });
+    } catch {}
 
     try {
       const { NetworkService } = await import('@/modules/network');
       await NetworkService.delete(`/posts/${postId}`);
-      this.removePost(postId);
       return { success: true, data: null };
     } catch (err) {
+      if (err?.isClientError?.() || (err?.status >= 400 && err?.status < 500)) {
+        if (previousFeed !== undefined) setQueryData(this.#keys.feed, previousFeed);
+        return { success: false, error: err, code: err.status || 'CLIENT_ERROR' };
+      }
       await this.#outbox.enqueue(mutation);
       return { success: false, error: err, code: 'NETWORK_ERROR' };
     }
@@ -197,7 +257,6 @@ export class PostRepository {
 
     if (!this.#connectivity.isOnline()) {
       await this.#outbox.enqueue(mutation);
-      // Optimistic update would be handled by service
       return { success: true, data: { status: 'pending' } };
     }
 
@@ -206,6 +265,9 @@ export class PostRepository {
       await NetworkService.post(`/posts/${postId}/reactions`, { reactionType });
       return { success: true, data: null };
     } catch (err) {
+      if (err?.isClientError?.() || (err?.status >= 400 && err?.status < 500)) {
+        return { success: false, error: err, code: err.status || 'CLIENT_ERROR' };
+      }
       await this.#outbox.enqueue(mutation);
       return { success: false, error: err, code: 'NETWORK_ERROR' };
     }
@@ -233,16 +295,18 @@ export class PostRepository {
       await NetworkService.delete(`/posts/${postId}/reactions/${reactionType}`);
       return { success: true, data: null };
     } catch (err) {
+      if (err?.isClientError?.() || (err?.status >= 400 && err?.status < 500)) {
+        return { success: false, error: err, code: err.status || 'CLIENT_ERROR' };
+      }
       await this.#outbox.enqueue(mutation);
       return { success: false, error: err, code: 'NETWORK_ERROR' };
     }
   }
 
   /**
-   * Create a comment - auto-queues if offline
+   * Create a comment - auto-queues if offline, rolls back on 4xx
    */
   async createComment(comment) {
-    const isOnline = this.#connectivity.isOnline();
     const tempId = comment.tempId || `temp-${Date.now()}`;
 
     const mutation = {
@@ -253,16 +317,24 @@ export class PostRepository {
       mutationId: crypto.randomUUID(),
     };
 
-    if (!isOnline) {
+    if (!this.#connectivity.isOnline()) {
       await this.#outbox.enqueue(mutation);
       return { success: true, data: { ...comment, id: tempId, status: 'pending' } };
     }
 
+    // Snapshot not needed for comment (no optimistic insert into feed cache here)
     try {
       const { NetworkService } = await import('@/modules/network');
       const response = await NetworkService.post(`/posts/${comment.postId}/comments`, comment);
-      return { success: true, data: response.data };
+      const serverComment = response.data;
+      if (!serverComment || !serverComment.id) {
+        throw new Error('Server response missing comment id');
+      }
+      return { success: true, data: serverComment };
     } catch (err) {
+      if (err?.isClientError?.() || (err?.status >= 400 && err?.status < 500)) {
+        return { success: false, error: err, code: err.status || 'CLIENT_ERROR' };
+      }
       await this.#outbox.enqueue(mutation);
       return { success: false, error: err, code: 'NETWORK_ERROR' };
     }
