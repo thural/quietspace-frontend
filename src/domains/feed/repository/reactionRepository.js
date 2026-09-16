@@ -3,17 +3,23 @@ import { EVENT, on } from "@/core/EventBus";
 
 export class ReactionRepository {
   #initialized = false;
+  #unsubscribe = null;
 
-  constructor() {
-    // Subscribe to cross-domain invalidation via EventBus (decoupled, no direct postCacheKeys import)
-    // Lazy: only subscribe once per instance, safe for Jest as static import
-    if (!this.#initialized) {
-      on(EVENT.feed.POST_DELETED, ({ detail }) => {
-        const postId = detail?.postId || detail?.postId;
-        if (postId) this.invalidatePostCache(postId);
-      });
-      this.#initialized = true;
+  mount() {
+    if (this.#initialized) return;
+    this.#unsubscribe = on(EVENT.feed.POST_DELETED, ({ detail }) => {
+      const postId = detail?.postId;
+      if (postId) this.invalidatePostCache(postId);
+    });
+    this.#initialized = true;
+  }
+
+  unmount() {
+    if (this.#unsubscribe) {
+      this.#unsubscribe();
+      this.#unsubscribe = null;
     }
+    this.#initialized = false;
   }
 
   invalidatePostCache(postId) {

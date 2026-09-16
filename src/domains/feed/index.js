@@ -26,7 +26,10 @@ export const feedDomainModule = {
   /** Mount: hydrate feed caches, start polling if needed */
   async mount(registry) {
     const connectivity = registry.get('connectivity');
-    
+
+    // Subscribe to cross-domain invalidation events
+    reactionRepository.mount();
+
     if (connectivity?.isOnline?.()) {
       // Hydrate feed caches from persistence
       await postRepository.hydrateFromPersistence?.();
@@ -36,6 +39,7 @@ export const feedDomainModule = {
 
   /** Unmount: clear ephemeral caches, stop polling */
   async unmount(registry) {
+    reactionRepository.unmount();
     await postRepository.clearEphemeralCache?.();
     await reactionRepository.clearEphemeralCache?.();
     await commentRepository.clearEphemeralCache?.();
