@@ -78,24 +78,24 @@ Current implementation handles tempId → real ID but needs hardening:
 ## Implementation Plan
 
 ### Phase 1: Core Infrastructure (Week 1)
-- [ ] **P0** Update `src/modules/network/types.js` - Enhanced `ApiError` with `isClientError()`, `isServerError()`, `isNetworkError()`
-- [ ] **P0** Update `src/modules/network/client.js` - Throw `ApiError` with status
-- [ ] **P0** Add utility `src/utils/errorUtils.js` - `isRetryableError(error)` helper
+- [x] **P0** Update `src/modules/network/types.js` - Enhanced `ApiError` with `isClientError()`, `isServerError()`, `isNetworkError()`
+- [x] **P0** Update `src/modules/network/client.js` - Throw `ApiError` with status
+- [x] **P0** Add utility `src/utils/errorUtils.js` - `isRetryableError(error)` helper
 
 ### Phase 2: Repository Rollback Logic (Week 1-2)
-- [ ] `chatRepository.js` - `deleteMessageAsync`, `setMessageSeenAsync`, `sendMessage`
-- [ ] `postRepository.js` - `createPost`, `deletePost`, `addReaction`, `createComment`
-- [ ] `notificationRepository.js` - `setNotificationSeenAsync`, `clearAll`
-- [ ] `reactionRepository.js`, `commentRepository.js` (if they have mutations)
+- [x] `chatRepository.js` - `deleteMessageAsync`, `setMessageSeenAsync`, `sendMessage`
+- [x] `postRepository.js` - `createPost`, `deletePost`, `addReaction`, `createComment`
+- [x] `notificationRepository.js` - `setNotificationSeenAsync`, `clearAll`
+- [x] `reactionRepository.js`, `commentRepository.js` (if they have mutations)
 
 ### Phase 3: tempId Reconciliation (Week 2)
-- [ ] Add validation in `sendMessage` for server response
-- [ ] Handle edge cases: message deleted, ID mismatch, duplicate
+- [x] Add validation in `sendMessage` for server response
+- [x] Handle edge cases: message deleted, ID mismatch, duplicate
 
 ### Phase 4: Testing & Documentation (Week 2-3)
-- [ ] Unit tests for 4xx rollback behavior
-- [ ] Integration tests for offline/online transitions
-- [ ] Update architecture docs
+- [x] Unit tests for 4xx rollback behavior
+- [x] Integration tests for offline/online transitions
+- [x] Update architecture docs
 
 ---
 
