@@ -4,7 +4,7 @@
  */
 import { PersistenceService } from '@/modules/persistence';
 import { ConnectivityService } from '@/modules/connectivity';
-import { CONFLICT_STRATEGY } from './conflict-strategy.js';
+// CONFLICT_STRATEGY reserved for future deterministic replay (serverTimestamp vs clientTimestamp)
 
 const STORE_NAME = 'outbox';
 const DLQ_STORE_NAME = 'dead-letter';
@@ -259,7 +259,7 @@ export class OfflineQueue {
         mutationId: mutation.mutationId,
         status: 'dead-lettered'
       });
-    } catch {}
+    } catch { /* ignore emit errors */ }
   }
 
   // API methods for each mutation type

@@ -227,7 +227,7 @@ export class PostRepository {
       const { emitTyped } = await import('@/core/events/DomainEvents.js');
       const { EVENT } = await import('@/core/events/DomainEvents.js');
       emitTyped(EVENT.feed.POST_DELETED, { postId });
-    } catch {}
+    } catch { /* ignore emit errors */ }
 
     try {
       const { NetworkService } = await import('@/modules/network');
