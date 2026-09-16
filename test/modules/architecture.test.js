@@ -122,6 +122,15 @@ describe('Modules Architecture Compliance', () => {
     });
   });
 
+  describe('Issue 1: StompService boundary - no chatRepository', () => {
+    it('chat/services/StompService does not import chatRepository', async () => {
+      const { readFileSync } = await import('fs');
+      const { resolve } = await import('path');
+      const src = readFileSync(resolve('src/domains/chat/services/StompService.js'), 'utf-8');
+      expect(src).not.toMatch(/import.*chatRepository|from.*chatRepository/);
+    });
+  });
+
   // N11: Mock-boundary integration guard
   // Ensures DataUtils exports used in repositories match actual exports
   describe('N11: Mock-boundary integration guard', () => {

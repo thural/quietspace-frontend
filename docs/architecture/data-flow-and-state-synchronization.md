@@ -470,7 +470,107 @@ export function resolveConflict(mutation, serverResponse, strategy = CONFLICT_ST
 
 ---
 
-## 5. Offline Queue & Persistence
+## 8. 4xx Rollback & Dead-Letter Queue
+
+### Problem
+All errors were treated identically — enqueued for retry. 4xx errors (400, 403, 404, 422) are client errors that won't succeed on retry. Optimistic updates remain in cache indefinitely.
+
+### Solution: 4xx Rollback with Snapshot
+
+Repositories capture a pre-mutation cache snapshot and restore it on 4xx:
+
+```
+Repository.method()
+  │
+  ├── isOnline()?
+  │   ├── No → OfflineQueue.enqueue() + optimistic insert → return pending
+  │   │
+  │   └── Yes → snapshot = getQueryData(cacheKey)
+  │              optimistic insert
+  │              try:
+  │                NetworkService.post/delete()
+  │                server confirm → reconcile tempId → return success
+  │              catch:
+  │                if 4xx (isClientError): restore snapshot → return CLIENT_ERROR
+  │                if 5xx/network: enqueue mutation → return NETWORK_ERROR
+```
+
+**Rollback scope:**
+
+| Repository | Methods with rollback |
+|------------|----------------------|
+| `chatRepository` | `deleteMessageAsync`, `setMessageSeenAsync`, `sendMessage` (4xx only, no enqueue) |
+| `postRepository` | `createPost`, `deletePost` |
+| `notificationRepository` | `setNotificationSeenAsync`, `clearAll` |
+
+**Note:** `addReaction`, `removeReaction`, `createComment` have no optimistic insert into the main cache, so no rollback is needed — they return `CLIENT_ERROR` on 4xx without restoring cache.
+
+### Dead-Letter Queue (DLQ)
+
+Non-retryable 4xx mutations are moved to a DLQ store in IndexedDB (`dead-letter:{domain}`):
+
+```javascript
+// OfflineQueue flush logic
+if (isClientError(err)) {
+  await this._moveToDeadLetterQueue(mutation, err);
+  deadLettered++;
+  continue; // skip requeue
+}
+```
+
+**DLQ mutation shape:**
+```javascript
+{
+  ...mutation,
+  error: { status, message, data },
+  deadLetteredAt: Date.now(),
+  domainName: 'feed'
+}
+```
+
+**API:**
+- `OfflineQueue.getDeadLetterQueue()` — returns all DLQ mutations (via `getAllByIndex`)
+- `OfflineQueue.clearDeadLetterQueue()` — removes all DLQ mutations
+- DLQ mutations are **not retried automatically** — they require manual resolution
+
+### Snapshot Mechanism
+
+Repositories capture cache state before optimistic insert:
+
+```javascript
+const previousFeed = getQueryData(this.#keys.feed);
+this.insertPost(optimisticPost);
+// ... network call ...
+if (err.isClientError()) {
+  setQueryData(this.#keys.feed, previousFeed); // rollback
+}
+```
+
+**Properties:**
+- Local variables (not Map) — lightweight, no cleanup tracking needed
+- Single-mutation sequential protection (current usage pattern)
+- Restored via `setQueryData` on 4xx; never cleared on success (cache already updated by server confirm)
+
+### tempId Reconciliation
+
+Optimistic entries use `temp-${Date.now()}` as ID. On server confirm:
+
+```javascript
+_replaceOptimisticMessage(tempId, serverMessage) {
+  // 1. Find cache pages containing tempId
+  // 2. Remove temp entry
+  // 3. Insert server entity at same position
+}
+```
+
+**Validation:**
+- Server response must have a non-temp `id` — throws if missing
+- Offline path returns `{ status: 'pending' }` without reconciliation
+- Online path reconciles immediately after server confirm
+
+---
+
+## 9. Offline Queue & Persistence
 
 ### PersistenceService (IndexedDB via idb)
 ```javascript
