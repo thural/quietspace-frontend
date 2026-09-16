@@ -137,10 +137,29 @@ export class ChatRepository {
     }
   }
 
+  // --- Helpers for tempId reconciliation ---
+
+  _replaceOptimisticMessage(tempId, serverMessage) {
+    const chatId = serverMessage.chatId;
+    if (!chatId || !tempId) return;
+    const queryKey = this.#keys.messages(chatId);
+    const data = getQueryData(queryKey);
+    if (!data) {
+      this.insertMessage(serverMessage);
+      return;
+    }
+    // Remove tempId entry if present, then insert server entity
+    const hasTemp = (() => {
+      try { return JSON.stringify(data).includes(tempId); } catch { return true; }
+    })();
+    if (hasTemp) this.deleteMessage(chatId, tempId);
+    this.insertMessage({ ...serverMessage, isOptimistic: false });
+  }
+
   // --- Offline Mutation Methods (Pattern B Outbox) ---
 
   /**
-   * Send a chat message - auto-queues if offline
+   * Send a chat message - auto-queues if offline, validates server id, reconciles tempId->id
    * @param {Object} message - { chatId, content, tempId, clientTimestamp }
    * @returns {Promise<{success: boolean, data?: any, error?: any}>}
    */
@@ -158,10 +177,10 @@ export class ChatRepository {
 
     if (!isOnline) {
       await this.#outbox.enqueue(mutation);
-      // Optimistic update
       const optimisticMessage = {
         ...message,
         id: tempId,
+        chatId: message.chatId,
         status: 'pending',
         isOptimistic: true,
       };
@@ -170,27 +189,27 @@ export class ChatRepository {
     }
 
     try {
-      // Online: direct API call
       const { NetworkService } = await import('@/modules/network');
       const response = await NetworkService.post('/chat/messages', message);
-      // Replace optimistic with server response
-      this.insertMessage({ ...response.data, id: response.data.id });
-      return { success: true, data: response.data };
+      const serverMessage = response.data || response;
+      if (!serverMessage || !serverMessage.id) {
+        throw new Error('Server response missing message id');
+      }
+      // Reconcile tempId -> real id without altering order
+      this._replaceOptimisticMessage(tempId, serverMessage);
+      return { success: true, data: serverMessage };
     } catch (err) {
       const apiError = err;
       
-      if (apiError.isClientError()) {
-        // 4xx error: don't retry, return error immediately
-        return { success: false, error: apiError, code: apiError.status };
+      if (apiError?.isClientError?.() || (err?.status >= 400 && err?.status < 500)) {
+        return { success: false, error: apiError, code: apiError.status || 'CLIENT_ERROR' };
       }
       
-      if (apiError.isServerError() || apiError.isNetworkError()) {
-        // Retryable: network error or server error
+      if (apiError?.isServerError?.() || apiError?.isNetworkError?.() || !err.status) {
         await this.#outbox.enqueue(mutation);
         return { success: false, error: err, code: 'NETWORK_ERROR' };
       }
       
-      // Unexpected error
       return { success: false, error: err, code: 'UNKNOWN_ERROR' };
     }
   }
@@ -211,16 +230,12 @@ export class ChatRepository {
 
     if (!isOnline) {
       await this.#outbox.enqueue(mutation);
-      // Optimistic: remove from cache immediately
       this.deleteMessage(chatId, messageId);
       return { success: true, data: { status: 'pending' } };
     }
 
-    // Snapshot for potential rollback
     const queryKey = this.#keys.messages(chatId);
     const previousData = getQueryData(queryKey);
-
-    // Optimistic: remove from cache immediately
     this.deleteMessage(chatId, messageId);
 
     try {
@@ -230,16 +245,14 @@ export class ChatRepository {
     } catch (err) {
       const apiError = err;
       
-      if (apiError.isClientError()) {
-        // 4xx error: rollback optimistic update
+      if (apiError?.isClientError?.() || (err?.status >= 400 && err?.status < 500)) {
         if (previousData !== undefined) {
           setQueryData(queryKey, previousData);
         }
-        return { success: false, error: apiError, code: apiError.status };
+        return { success: false, error: apiError, code: apiError.status || 'CLIENT_ERROR' };
       }
       
-      if (apiError.isServerError() || apiError.isNetworkError()) {
-        // Retryable: network error or server error
+      if (apiError?.isServerError?.() || apiError?.isNetworkError?.() || !err.status) {
         await this.#outbox.enqueue(mutation);
         return { success: false, error: err, code: 'NETWORK_ERROR' };
       }
@@ -249,7 +262,7 @@ export class ChatRepository {
   }
 
   /**
-   * Set message as seen - auto-queues if offline
+   * Set message as seen - auto-queues if offline, rolls back on 4xx
    */
   async setMessageSeenAsync(chatId, messageId) {
     const isOnline = this.#connectivity.isOnline();
@@ -267,19 +280,23 @@ export class ChatRepository {
       return { success: true, data: { status: 'pending' } };
     }
 
+    const queryKey = this.#keys.messages(chatId);
+    const previousData = getQueryData(queryKey);
+    this.setMessageSeen(chatId, messageId);
+
     try {
       const { NetworkService } = await import('@/modules/network');
       await NetworkService.post(`/chat/messages/${messageId}/seen`);
-      this.setMessageSeen(chatId, messageId);
       return { success: true, data: null };
     } catch (err) {
       const apiError = err;
       
-      if (apiError.isClientError()) {
-        return { success: false, error: apiError, code: apiError.status };
+      if (apiError?.isClientError?.() || (err?.status >= 400 && err?.status < 500)) {
+        if (previousData !== undefined) setQueryData(queryKey, previousData);
+        return { success: false, error: apiError, code: apiError.status || 'CLIENT_ERROR' };
       }
       
-      if (apiError.isServerError() || apiError.isNetworkError()) {
+      if (apiError?.isServerError?.() || apiError?.isNetworkError?.() || !err.status) {
         await this.#outbox.enqueue(mutation);
         return { success: false, error: err, code: 'NETWORK_ERROR' };
       }
@@ -300,7 +317,6 @@ export class ChatRepository {
    */
   async clearEphemeralCache() {
     // Clear any pending optimistic updates
-    // This is called on unmount to clean up
   }
 
   destroy() {

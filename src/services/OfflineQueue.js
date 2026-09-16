@@ -5,7 +5,6 @@
 import { PersistenceService } from '@/modules/persistence';
 import { ConnectivityService } from '@/modules/connectivity';
 import { CONFLICT_STRATEGY } from './conflict-strategy.js';
-import { isClientError } from '@/utils/errorUtils.js';
 
 const STORE_NAME = 'outbox';
 const DLQ_STORE_NAME = 'dead-letter';
@@ -34,13 +33,14 @@ export class OfflineQueue {
    * Lazily initialize IndexedDB connection
    */
   async #getDB() {
+    const storeName = this.storeName;
     if (!this.#dbPromise) {
       const { openDB } = await import('idb');
       this.#dbPromise = openDB('quietspace-pwa', 2, {
-        upgrade(db, oldVersion, newVersion, transaction) {
-          // Create outbox store
-          if (!db.objectStoreNames.contains(this.storeName)) {
-            const store = db.createObjectStore(this.storeName, { keyPath: 'id', autoIncrement: true });
+        upgrade(db) {
+          // Create outbox store for this domain if not exists
+          if (!db.objectStoreNames.contains(storeName)) {
+            const store = db.createObjectStore(storeName, { keyPath: 'id', autoIncrement: true });
             store.createIndex('type', 'type');
             store.createIndex('idempotentKey', 'idempotentKey', { unique: false });
             store.createIndex('clientTimestamp', 'clientTimestamp');
@@ -183,7 +183,10 @@ export class OfflineQueue {
           // Move to dead-letter queue
           await this._moveToDeadLetterQueue(mutation, apiError);
           deadLettered++;
-        } else if (apiError && (apiError.isServerError() || apiError.isNetworkError())) {
+          // Also remove from main queue
+          const db = await this.#getDB();
+          await db.delete(this.storeName, mutation.id);
+        } else if (apiError && (apiError.isServerError?.() || apiError.isNetworkError?.())) {
           // Retryable: network error or server error
           await this.requeue(mutation, { backoff: true });
           failed++;
@@ -192,6 +195,7 @@ export class OfflineQueue {
           await this.requeue(mutation, { backoff: true });
           failed++;
         }
+        errors.push({ mutationId: mutation.mutationId, error: err.message, status: err.status });
         break; // Stop on first failure to preserve order
       }
     }
@@ -235,18 +239,27 @@ export class OfflineQueue {
     const dlqEntry = {
       originalMutation: mutation,
       error: {
-        message: mutation.error?.message || error.message,
-        status: apiError?.status,
-        code: apiError?.code,
-        message: apiError?.message || error.message
+        message: error.message,
+        status: error.status,
+        code: error.code || error.status,
       },
       failedAt: Date.now(),
       attempts: mutation.retryCount || 0,
       status: 'dead-lettered'
     };
 
-    await db.put(this.storeName, { ...mutation, status: 'dead-lettered' });
+    await db.delete(this.storeName, mutation.id);
     await db.put(DLQ_STORE_NAME, dlqEntry);
+    // Also emit event for UI notification
+    try {
+      const { EVENT, emitTyped } = await import('@/core/events/DomainEvents.js');
+      emitTyped(EVENT.system.ERROR, {
+        message: `Mutation ${mutation.type} failed: ${error.message}`,
+        code: error.code || error.status,
+        mutationId: mutation.mutationId,
+        status: 'dead-lettered'
+      });
+    } catch {}
   }
 
   // API methods for each mutation type
@@ -286,6 +299,22 @@ export class OfflineQueue {
   async clear() {
     const db = await this.#getDB();
     await db.clear(this.storeName);
+  }
+
+  /**
+   * Get dead-letter queue entries
+   */
+  async getDeadLetterQueue() {
+    const db = await this.#getDB();
+    return db.getAll(DLQ_STORE_NAME);
+  }
+
+  /**
+   * Clear dead-letter queue
+   */
+  async clearDeadLetterQueue() {
+    const db = await this.#getDB();
+    await db.clear(DLQ_STORE_NAME);
   }
 
   /**

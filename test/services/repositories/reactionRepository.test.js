@@ -15,6 +15,7 @@ jest.unstable_mockModule('@feed-domain/repository/postRepository', () => ({
   },
 }));
 
+const { invalidateQueries } = await import('@/modules/cache');
 const { reactionRepository } = await import('@feed-domain/repository/reactionRepository');
 
 describe('ReactionRepository', () => {
