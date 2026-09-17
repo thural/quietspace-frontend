@@ -4,6 +4,7 @@ import { DEFAULT_PAGE_SIZE } from "@/constants/params";
 import { PersistenceService } from "@/modules/persistence";
 import { ConnectivityService } from "@/modules/connectivity";
 import { OfflineQueue } from "@/services/OfflineQueue.js";
+import { DomainErrorCode } from "@/modules/error/domainErrorCode.js";
 
 export class ChatRepository {
   #keys = {
@@ -199,18 +200,11 @@ export class ChatRepository {
       this._replaceOptimisticMessage(tempId, serverMessage);
       return { success: true, data: serverMessage };
     } catch (err) {
-      const apiError = err;
-      
-      if (apiError?.isClientError?.() || (err?.status >= 400 && err?.status < 500)) {
-        return { success: false, error: apiError, code: apiError.status || 'CLIENT_ERROR' };
-      }
-      
-      if (apiError?.isServerError?.() || apiError?.isNetworkError?.() || !err.status) {
+      const code = this.#mapErrorToCode(err);
+      if (code === DomainErrorCode.NETWORK_ERROR || code === DomainErrorCode.SERVER_ERROR) {
         await this.#outbox.enqueue(mutation);
-        return { success: false, error: err, code: 'NETWORK_ERROR' };
       }
-      
-      return { success: false, error: err, code: 'UNKNOWN_ERROR' };
+      return { success: false, error: err, code };
     }
   }
 
@@ -243,20 +237,17 @@ export class ChatRepository {
       await NetworkService.delete(`/chat/messages/${messageId}`);
       return { success: true, data: null };
     } catch (err) {
-      const apiError = err;
-      
-      if (apiError?.isClientError?.() || (err?.status >= 400 && err?.status < 500)) {
+      const code = this.#mapErrorToCode(err);
+      if (code === DomainErrorCode.UNAUTHORIZED || code === DomainErrorCode.VALIDATION_FAILED) {
         if (previousData !== undefined) {
           setQueryData(queryKey, previousData);
         }
-        return { success: false, error: apiError, code: apiError.status || 'CLIENT_ERROR' };
+        return { success: false, error: err, code };
       }
-      
-      if (apiError?.isServerError?.() || apiError?.isNetworkError?.() || !err.status) {
+      if (code === DomainErrorCode.NETWORK_ERROR || code === DomainErrorCode.SERVER_ERROR) {
         await this.#outbox.enqueue(mutation);
-        return { success: false, error: err, code: 'NETWORK_ERROR' };
+        return { success: false, error: err, code };
       }
-      
       throw err;
     }
   }
@@ -289,18 +280,15 @@ export class ChatRepository {
       await NetworkService.post(`/chat/messages/${messageId}/seen`);
       return { success: true, data: null };
     } catch (err) {
-      const apiError = err;
-      
-      if (apiError?.isClientError?.() || (err?.status >= 400 && err?.status < 500)) {
+      const code = this.#mapErrorToCode(err);
+      if (code === DomainErrorCode.UNAUTHORIZED || code === DomainErrorCode.VALIDATION_FAILED) {
         if (previousData !== undefined) setQueryData(queryKey, previousData);
-        return { success: false, error: apiError, code: apiError.status || 'CLIENT_ERROR' };
+        return { success: false, error: err, code };
       }
-      
-      if (apiError?.isServerError?.() || apiError?.isNetworkError?.() || !err.status) {
+      if (code === DomainErrorCode.NETWORK_ERROR || code === DomainErrorCode.SERVER_ERROR) {
         await this.#outbox.enqueue(mutation);
-        return { success: false, error: err, code: 'NETWORK_ERROR' };
+        return { success: false, error: err, code };
       }
-      
       throw err;
     }
   }
@@ -321,6 +309,19 @@ export class ChatRepository {
 
   destroy() {
     this.#outbox.destroy();
+  }
+
+  #mapErrorToCode(err) {
+    if (!err) return DomainErrorCode.UNKNOWN_ERROR || 'UNKNOWN_ERROR';
+    const status = err.status;
+    if (status >= 400 && status < 500) {
+      if (status === 401 || status === 403) return DomainErrorCode.UNAUTHORIZED;
+      if (status === 400 || status === 404 || status === 422) return DomainErrorCode.VALIDATION_FAILED;
+      return DomainErrorCode.SERVER_ERROR;
+    }
+    if (status >= 500) return DomainErrorCode.SERVER_ERROR;
+    if (err.isNetworkError?.() || !status) return DomainErrorCode.NETWORK_ERROR;
+    return DomainErrorCode.UNKNOWN_ERROR || 'UNKNOWN_ERROR';
   }
 }
 

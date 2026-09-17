@@ -103,6 +103,7 @@ const { postRepository } = await import('@feed-domain/repository/postRepository'
 const { notificationRepository } = await import('@notification-domain/repository/notificationRepository');
 const { NetworkService } = await import('@/modules/network');
 const { ConnectivityService } = await import('@/modules/connectivity');
+const { DomainErrorCode } = await import('@/modules/error/domainErrorCode.js');
 
 describe('Repository 4xx rollback + DLQ + tempId', () => {
   beforeEach(() => {
@@ -120,7 +121,7 @@ describe('Repository 4xx rollback + DLQ + tempId', () => {
       const result = await chatRepository.deleteMessageAsync('chat1', 'm1');
 
       expect(result.success).toBe(false);
-      expect(result.code).toBe(403);
+      expect(result.code).toBe(DomainErrorCode.UNAUTHORIZED);
       // Verify cache was restored (setQueryData called with previousData at least twice: optimistic + rollback)
       expect(setQueryData).toHaveBeenCalled();
       // Last call should be rollback to mockCached
@@ -136,7 +137,7 @@ describe('Repository 4xx rollback + DLQ + tempId', () => {
       const result = await chatRepository.deleteMessageAsync('chat1', 'm1');
 
       expect(result.success).toBe(false);
-      expect(result.code).toBe('NETWORK_ERROR');
+      expect(result.code).toBe(DomainErrorCode.SERVER_ERROR);
     });
   });
 
@@ -149,7 +150,7 @@ describe('Repository 4xx rollback + DLQ + tempId', () => {
 
       const result = await chatRepository.setMessageSeenAsync('chat1', 'm1');
       expect(result.success).toBe(false);
-      expect(result.code).toBe(422);
+      expect(result.code).toBe(DomainErrorCode.VALIDATION_FAILED);
       expect(setQueryData).toHaveBeenCalled();
     });
   });
@@ -171,7 +172,7 @@ describe('Repository 4xx rollback + DLQ + tempId', () => {
 
       const result = await chatRepository.sendMessage({ chatId: 'c1', content: 'hi', tempId: 'temp-2' });
       expect(result.success).toBe(false);
-      expect(result.code).toBe(400);
+      expect(result.code).toBe(DomainErrorCode.VALIDATION_FAILED);
     });
   });
 
@@ -184,7 +185,7 @@ describe('Repository 4xx rollback + DLQ + tempId', () => {
 
       const result = await postRepository.createPost({ content: 'hello', tempId: 'temp-p1' });
       expect(result.success).toBe(false);
-      expect(result.code).toBe(403);
+      expect(result.code).toBe(DomainErrorCode.UNAUTHORIZED);
       expect(setQueryData).toHaveBeenCalledWith(['posts'], mockFeed);
     });
   });
@@ -198,7 +199,7 @@ describe('Repository 4xx rollback + DLQ + tempId', () => {
 
       const result = await notificationRepository.setNotificationSeenAsync('n1');
       expect(result.success).toBe(false);
-      expect(result.code).toBe(404);
+      expect(result.code).toBe(DomainErrorCode.VALIDATION_FAILED);
     });
   });
 

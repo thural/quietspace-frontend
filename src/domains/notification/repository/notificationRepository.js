@@ -4,6 +4,7 @@ import { DEFAULT_PAGE_SIZE } from "@/constants/params";
 import { PersistenceService } from "@/modules/persistence";
 import { ConnectivityService } from "@/modules/connectivity";
 import { OfflineQueue } from "@/services/OfflineQueue.js";
+import { DomainErrorCode } from "@/modules/error/domainErrorCode.js";
 
 export class NotificationRepository {
   #keys = {
@@ -83,12 +84,16 @@ export class NotificationRepository {
       await NetworkService.post(`/notifications/${notificationId}/seen`);
       return { success: true, data: null };
     } catch (err) {
-      if (err?.isClientError?.() || (err?.status >= 400 && err?.status < 500)) {
+      const code = this.#mapErrorToCode(err);
+      if (code === DomainErrorCode.UNAUTHORIZED || code === DomainErrorCode.VALIDATION_FAILED) {
         if (previous !== undefined) setQueryData(this.#keys.list, previous);
-        return { success: false, error: err, code: err.status || 'CLIENT_ERROR' };
+        return { success: false, error: err, code };
       }
-      await this.#outbox.enqueue(mutation);
-      return { success: false, error: err, code: 'NETWORK_ERROR' };
+      if (code === DomainErrorCode.NETWORK_ERROR || code === DomainErrorCode.SERVER_ERROR) {
+        await this.#outbox.enqueue(mutation);
+        return { success: false, error: err, code };
+      }
+      return { success: false, error: err, code };
     }
   }
 
@@ -136,12 +141,16 @@ export class NotificationRepository {
       await NetworkService.delete('/notifications');
       return { success: true, data: null };
     } catch (err) {
-      if (err?.isClientError?.() || (err?.status >= 400 && err?.status < 500)) {
+      const code = this.#mapErrorToCode(err);
+      if (code === DomainErrorCode.UNAUTHORIZED || code === DomainErrorCode.VALIDATION_FAILED) {
         if (previous !== undefined) setQueryData(this.#keys.list, previous);
-        return { success: false, error: err, code: err.status || 'CLIENT_ERROR' };
+        return { success: false, error: err, code };
       }
-      await this.#outbox.enqueue(mutation);
-      return { success: false, error: err, code: 'NETWORK_ERROR' };
+      if (code === DomainErrorCode.NETWORK_ERROR || code === DomainErrorCode.SERVER_ERROR) {
+        await this.#outbox.enqueue(mutation);
+        return { success: false, error: err, code };
+      }
+      return { success: false, error: err, code };
     }
   }
 
@@ -161,6 +170,19 @@ export class NotificationRepository {
 
   destroy() {
     this.#outbox.destroy();
+  }
+
+  #mapErrorToCode(err) {
+    if (!err) return DomainErrorCode.UNKNOWN_ERROR || 'UNKNOWN_ERROR';
+    const status = err.status;
+    if (status >= 400 && status < 500) {
+      if (status === 401 || status === 403) return DomainErrorCode.UNAUTHORIZED;
+      if (status === 400 || status === 404 || status === 422) return DomainErrorCode.VALIDATION_FAILED;
+      return DomainErrorCode.SERVER_ERROR;
+    }
+    if (status >= 500) return DomainErrorCode.SERVER_ERROR;
+    if (err.isNetworkError?.() || !status) return DomainErrorCode.NETWORK_ERROR;
+    return DomainErrorCode.UNKNOWN_ERROR || 'UNKNOWN_ERROR';
   }
 }
 
