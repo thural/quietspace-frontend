@@ -664,7 +664,7 @@ sequenceDiagram
     WebSocketService->>StompService: onMessage(frame)
     StompService->>StompService: parsePayload(frame.body)
     StompService->>EventBus: emit(EVENT.CHAT_MESSAGE, parsedMessage)
-    StompService->>ChatRepository: handleChatEvent(parsedMessage)
+    EventBus->>ChatRepository: on(EVENT.CHAT_MESSAGE, handler)
     ChatRepository->>ChatRepository: insertMessage(messageBody)
     ChatRepository->>ChatRepository.setMessages(chatId, data)
     ChatRepository->>ChatStore: setMessages(chatId, data) via cache
@@ -684,27 +684,34 @@ WebSocketService.onMessage(frame)
     → parsePayload(frame.body) → { parsed: message, results }
     → if results.chatMessageEvent?.success:
          emit(EVENT.CHAT_MESSAGE, parsed)
-       else if results.chatEvent?.success:
-         // handle other chat events
+      else if results.chatEvent?.success:
+         // handle other chat events (DELETE_MESSAGE, SEEN_MESSAGE, etc.)
 ```
 
 **2. EventBus Emission**
 ```javascript
-// StompService.js
+// StompService.js - NO direct repository call
 emit(EVENT.CHAT_MESSAGE, parsedMessage)
 // EVENT.CHAT_MESSAGE = 'chat:message'
 ```
 
-**3. Repository Handles Event**
+**3. ChatDomainModule.mount() registers EventBus listener**
 ```javascript
-// StompService.setupSubscriptions():
-const onSubscribe = async (message) => {
-  const { parsed } = await parsePayload(message.body, ['chatMessageEvent']);
-  if (results.chatMessageEvent?.success) {
-    // Handle incoming message
-    this.#repo.insertMessage(parsed);  // Direct repository call
-    emit(EVENT.CHAT_MESSAGE, parsed);  // Also emit for cross-domain
-  }
+// src/domains/chat/index.js
+async mount(registry) {
+  // ...
+  this._unsubscribers = [
+    on(EVENT.chat.MESSAGE_RECEIVED, ({ detail }) => {
+      if (detail?.message) chatRepository.insertMessage(detail.message);
+    }),
+    on(EVENT.chat.MESSAGE_DELETED, ({ detail }) => {
+      if (detail?.chatId && detail?.messageId) chatRepository.deleteMessage(detail.chatId, detail.messageId);
+    }),
+    on(EVENT.chat.MESSAGE_SEEN, ({ detail }) => {
+      if (detail?.chatId && detail?.messageId) chatRepository.setMessageSeen(detail.chatId, detail.messageId);
+    }),
+    // ...
+  ];
 }
 ```
 
@@ -736,6 +743,8 @@ Cache.setQueryData(['chats', chatId, 'messages'], newData)
     → Presenter.setState({ messages: newMessages })
     → Presenter.onStateChange() → view.setMessages(newMessages)
 ```
+
+**Layer Boundary Compliance:** StompService (Tier 2 infrastructure) emits pure domain events via EventBus. ChatDomainModule (domain composition root) wires EventBus listeners to ChatRepository (Tier 1 domain). This eliminates the direct StompService → ChatRepository call that violated layer hierarchy.
 
 ---
 

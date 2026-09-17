@@ -100,12 +100,21 @@ Every service file must export a clean, mockable unit with an explicit contract.
      - Fire-and-forget sends (e.g., `ChatMessagingService.sendChatMessage`) → `{ success: true, data: undefined }`
      - Bare `return;` forbidden outside exemptions
 4. **Shared Domain Error Enum (`DomainErrorCode`):** The codebase exposes a standardized enum so Presenters handle errors deterministically. Every service error response must set `code` to one of:
-   - `NETWORK_ERROR`
-   - `VALIDATION_FAILED`
-   - `UNAUTHORIZED`
-   - `TIMEOUT`
-   - `OFFLINE`
-   - `SERVER_ERROR`
+    - `NETWORK_ERROR`
+    - `VALIDATION_FAILED`
+    - `UNAUTHORIZED`
+    - `TIMEOUT`
+    - `OFFLINE`
+    - `SERVER_ERROR`
+
+  **Repository Error Code Mapping:** Pattern B Repositories map HTTP status codes to `DomainErrorCode` via internal `#mapErrorToCode()`:
+  | HTTP Status | DomainErrorCode | Retry Behavior |
+  |-------------|-----------------|----------------|
+  | 400, 404, 422 | `VALIDATION_FAILED` | No retry, rollback optimistic |
+  | 401, 403 | `UNAUTHORIZED` | No retry, rollback optimistic |
+  | 5xx | `SERVER_ERROR` | Enqueue to OfflineQueue |
+  | Network/Timeout | `NETWORK_ERROR` | Enqueue to OfflineQueue |
+  | Unknown | `SERVER_ERROR` | Enqueue to OfflineQueue |
 5. **Clean Mock Contract:** Every service file must export a mock factory (e.g., `createMockFeedService(overrides = {})`) for instant Presenter testing.
 
 ---

@@ -553,20 +553,58 @@ if (err.isClientError()) {
 
 ### tempId Reconciliation
 
-Optimistic entries use `temp-${Date.now()}` as ID. On server confirm:
+Optimistic entries use `temp-${Date.now()}` as ID. On server confirm, repositories perform atomic in-place swap preserving pagination order:
 
 ```javascript
-_replaceOptimisticMessage(tempId, serverMessage) {
-  // 1. Find cache pages containing tempId
+_replaceOptimisticMessage(tempId, serverMessage, onReconciled) {
+  // 1. Check if tempId exists in any page using DataUtils.isPageIncludesEntity()
+  const hasTemp = data.pages.some(page => DataUtils.isPageIncludesEntity(page, tempId));
   // 2. Remove temp entry
+  if (hasTemp) this.deleteMessage(chatId, tempId);
   // 3. Insert server entity at same position
+  this.insertMessage({ ...serverMessage, isOptimistic: false });
+  // 4. Notify reconciliation complete
+  onReconciled?.(serverMessage);
+  // 5. Emit domain event for observability
+  emitTyped(EVENT.chat.MESSAGE_RECONCILED, { messageId: serverMessage.id, tempId, chatId });
 }
 ```
 
-**Validation:**
+**Validation & Hardening:**
 - Server response must have a non-temp `id` — throws if missing
+- Uses `DataUtils.isPageIncludesEntity()` for reliable tempId detection (replaces fragile `JSON.stringify()`)
 - Offline path returns `{ status: 'pending' }` without reconciliation
 - Online path reconciles immediately after server confirm
+- Optional `onReconciled(serverEntity)` callback for downstream handling
+- Emits `EVENT.chat.MESSAGE_RECONCILED` / `EVENT.feed.POST_RECONCILED` for observability
+
+### DLQ UI Notification Integration
+
+When mutations are moved to the Dead-Letter Queue, a system notification is displayed:
+
+1. **OfflineQueue** emits `EVENT.system.DLQ_ENTRY_ADDED` with full error context
+2. **DLQNotificationService** (Tier 2, registered in notification domain) subscribes to this event
+3. Service adds a system notification to `useNotificationStore` with type `dlq_entry`
+4. UI can display toast/badge via existing notification system
+
+```javascript
+// DLQ mutation shape with full context for UI
+{
+  mutationId: 'uuid',
+  type: 'feed:createPost',
+  message: 'Forbidden',
+  status: 403,
+  code: 'UNAUTHORIZED',
+  domainName: 'feed',
+  timestamp: Date.now(),
+}
+```
+
+**API:**
+- `DLQNotificationService.getDLQEntries()` — returns all DLQ notifications from store
+- `DLQNotificationService.clearDLQEntries()` — removes DLQ notifications from store
+- `OfflineQueue.getDeadLetterQueue()` — returns raw DLQ mutations from IndexedDB
+- `OfflineQueue.clearDeadLetterQueue()` — removes all DLQ mutations from IndexedDB
 
 ---
 
