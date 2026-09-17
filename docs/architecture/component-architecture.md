@@ -153,13 +153,79 @@ Presenters are **pure JS objects with no DOM access** that:
 - ❌ Direct service imports (must use `this.services.*` via DI)
 
 **Required in Presenters:**
-- ✅ `constructor(view, options)` — stores view reference, initializes `this.services = {}`
+- ✅ `constructor(view, options)` — stores view reference, initializes `this.services = {}`, `this.signal = options.signal` (AbortSignal for auto-cleanup)
 - ✅ `injectServices(services)` — receives injected services map
 - ✅ `onInit(props)` — business logic, API calls, EventBus subscriptions
 - ✅ `onStateChange(prev, next)` — updates View when state changes
 - ✅ `setState(partialState)` — merges state and triggers `onStateChange`
-- ✅ `autoDispose(cleanupFn)` — registers cleanup callbacks (unsubscribes, timers)
-- ✅ `destroy()` — runs all disposers, cleans up subscriptions
+- ✅ `autoDispose(cleanupFn)` — registers cleanup callbacks (unsubscribes, timers); auto-binds to `this.signal` if available
+- ✅ `onTyped(eventName, handler)` — subscribes to EventBus with automatic `autoDispose()` via `this.signal`
+- ✅ `destroy()` — runs all disposers, cleans up subscriptions; calls `this.abortController?.abort()`
+
+---
+
+### AbortSignal Integration (Automatic Lifecycle Cleanup)
+
+To eliminate manual `autoDispose()` boilerplate and prevent memory leaks from forgotten cleanup, Presenters receive an `AbortSignal` via DI that automatically detaches all listeners, timers, and subscriptions on `destroy()`.
+
+```javascript
+// BasePresenter.js — AbortSignal support
+constructor(view, options) {
+  this.view = view;
+  this.props = options?.props || {};
+  this.services = {};
+  this.state = {};
+  this.disposers = [];
+  this._stateSources = {};
+  
+  // AbortSignal from Factory (shared with View) or own controller
+  this.abortController = options?.signal ? null : new AbortController();
+  this.signal = options?.signal || this.abortController.signal;
+}
+
+autoDispose(cleanupFn) {
+  this.disposers.push(cleanupFn);
+  // If signal available, also auto-remove on abort
+  if (this.signal?.addEventListener) {
+    const handler = () => cleanupFn();
+    this.signal.addEventListener('abort', handler, { once: true });
+    this.disposers.push(() => this.signal.removeEventListener('abort', handler));
+  }
+}
+
+// Convenience: EventBus subscription with auto-cleanup
+onTyped(eventName, handler) {
+  const unsubscribe = onTyped(eventName, handler);
+  this.autoDispose(unsubscribe);
+  return unsubscribe;
+}
+
+destroy() {
+  this.abortController?.abort(); // Triggers all signal-bound cleanups
+  this.disposers.forEach(d => d());
+  this.services = {};
+  this.state = {};
+}
+```
+
+**Factory wiring:**
+```javascript
+function createXxxFactory() {
+  const abortController = new AbortController();
+  return createViewPresenterFactory(
+    XxxView,
+    XxxPresenter,
+    services,
+    { signal: abortController.signal } // Shared signal for View + Presenter
+  );
+}
+```
+
+**Benefits:**
+- **Zero manual `autoDispose()`** for EventBus, timers, DOM listeners
+- **Automatic cleanup** on `destroy()` via `abortController.abort()`
+- **Native browser primitive** — zero runtime overhead
+- **Composable** — parent/child components share signal for cascading abort
 
 ---
 

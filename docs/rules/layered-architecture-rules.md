@@ -191,6 +191,369 @@ L1 state is no longer a monolithic `src/modules/store/stores.js` — each domain
 
 ---
 
+## Static Boundary Enforcement (ESLint Plugin Boundaries)
+
+Tier and domain import rules are codified as ESLint rules for IDE feedback and CI enforcement.
+
+### Required ESLint Configuration
+
+```javascript
+// .eslintrc.cjs — boundaries plugin config
+module.exports = {
+  plugins: ['boundaries'],
+  rules: {
+    // Tier 1 (utils) cannot import Tier 2/3
+    'boundaries/element-types': [
+      'error',
+      {
+        default: 'disallow',
+        rules: [
+          { from: 'tier1', allow: ['tier1'] },
+          { from: 'tier2', allow: ['tier1', 'tier2'] },
+          { from: 'tier3', allow: ['tier1', 'tier2', 'tier3'] },
+          { from: 'domain', allow: ['tier1', 'domain:same'] },
+        ],
+      },
+    ],
+    
+    // Cross-domain imports forbidden
+    'boundaries/entry-points': [
+      'error',
+      {
+        default: 'disallow',
+        rules: [
+          { from: 'src/domains/*', allow: ['src/domains/*/index.js', 'src/core/*', 'src/modules/*'] },
+        ],
+      },
+    ],
+  },
+  settings: {
+    'boundaries/elements': [
+      { type: 'tier1', pattern: 'src/modules/utils/**' },
+      { type: 'tier2', pattern: 'src/modules/{network,websocket,cache,store,persistence,pwa}' },
+      { type: 'tier3', pattern: 'src/modules/{validation,router,notification,logging,auth,config,connectivity}' },
+      { type: 'domain', pattern: 'src/domains/**' },
+      { type: 'core', pattern: 'src/core/**' },
+    ],
+  },
+};
+```
+
+### Enforcement Rules
+
+| Rule | Requirement |
+|------|-------------|
+| **Tier 1 Isolation** | `src/modules/utils/*` must not import from Tier 2/3 modules or domain code |
+| **Tier 2 Encapsulation** | `network`, `websocket`, `cache`, `persistence` only importable by Repositories (L2) |
+| **Tier 3 Facade Access** | `validation`, `router`, `notification` accessible by L2 Services and L3 Presenters |
+| **Cross-Domain Block** | `src/domains/{A}/**` cannot import `src/domains/{B}/**` for A ≠ B |
+| **Facade-Only Imports** | Cross-domain access only via `@/domains/{domain}` barrel (facade) |
+
+### CI Integration
+
+```bash
+# package.json
+"lint:boundaries": "eslint --rule 'boundaries/element-types: error' --rule 'boundaries/entry-points: error' src/"
+```
+
+---
+
+## AbortSignal Lifecycle Automation (L0 → L3)
+
+Native `AbortController`/`AbortSignal` eliminates manual `destroy()` boilerplate and prevents memory leaks from forgotten `autoDispose()` calls.
+
+### Required BaseView Integration
+
+```javascript
+// src/core/BaseView.js — MUST implement
+export class BaseView {
+  constructor(props = {}) {
+    this.props = props;
+    this.element = null;
+    this.children = [];
+    this.disposers = [];
+    this.abortController = new AbortController();
+    this.signal = this.abortController.signal;
+  }
+
+  // All addEventListener calls MUST use this.signal
+  addEventListener(type, listener, options) {
+    this.element?.addEventListener(type, listener, { ...options, signal: this.signal });
+  }
+
+  // delegate() MUST bind signal to delegated listeners
+  delegate(actionMap) {
+    // ... implementation uses this.signal for all listeners
+  }
+
+  destroy() {
+    this.abortController.abort(); // Auto-cleanup ALL signal-bound resources
+    this.children.forEach(child => child.destroy());
+    this.disposers.forEach(d => d());
+    this.element?.remove();
+    this.element = null;
+  }
+}
+```
+
+### Required BasePresenter Integration
+
+```javascript
+// src/core/BasePresenter.js — MUST implement
+export class BasePresenter {
+  constructor(view, options = {}) {
+    this.view = view;
+    this.props = options.props || {};
+    this.services = {};
+    this.state = {};
+    this.disposers = [];
+    this._stateSources = {};
+    this.abortController = options.signal ? null : new AbortController();
+    this.signal = options.signal || this.abortController.signal;
+  }
+
+  autoDispose(cleanupFn) {
+    this.disposers.push(cleanupFn);
+    if (this.signal?.addEventListener) {
+      const handler = () => cleanupFn();
+      this.signal.addEventListener('abort', handler, { once: true });
+      this.disposers.push(() => this.signal.removeEventListener('abort', handler));
+    }
+  }
+
+  // EventBus subscription with automatic signal cleanup
+  onTyped(eventName, handler) {
+    const unsubscribe = onTyped(eventName, handler);
+    this.autoDispose(unsubscribe);
+    return unsubscribe;
+  }
+
+  destroy() {
+    this.abortController?.abort();
+    this.disposers.forEach(d => d());
+    this.services = {};
+    this.state = {};
+  }
+}
+```
+
+### Factory Wiring Requirement
+
+```javascript
+// L3c Factory MUST pass shared AbortSignal to View and Presenter
+function createXxxFactory() {
+  const abortController = new AbortController();
+  return createViewPresenterFactory(
+    XxxView,
+    XxxPresenter,
+    services,
+    { signal: abortController.signal }
+  );
+}
+```
+
+### Enforcement Rules
+
+| Rule | Requirement |
+|------|-------------|
+| **BaseView.signal** | All DOM listeners, timers, intervals MUST use `this.signal` |
+| **BasePresenter.signal** | All EventBus subscriptions, timers MUST use `this.signal` |
+| **Factory Signal** | Factory MUST create and pass shared `AbortSignal` to View + Presenter |
+| **Forbidden Manual Cleanup** | No manual `removeEventListener`/`clearTimeout` if signal available |
+| **destroy() Contract** | `destroy()` MUST call `abortController.abort()` for automatic cleanup |
+
+---
+
+## Memory Leak Detection in CI
+
+Automated `FinalizationRegistry` checks in component unit tests fail the build if Presenter/View instances are retained after domain unmount.
+
+### Required Test Pattern
+
+```javascript
+// test/architecture/memory-leak.test.js
+import { FinalizationRegistry } from 'node:finalizationregistry';
+
+function createLeakDetector() {
+  const registry = new FinalizationRegistry((heldValue) => {
+    throw new Error(`Memory leak detected: ${heldValue} not garbage collected`);
+  });
+  return registry;
+}
+
+describe('Component memory leaks', () => {
+  let leakDetector;
+  
+  beforeEach(() => {
+    leakDetector = createLeakDetector();
+  });
+
+  test('Presenter garbage collected after destroy', async () => {
+    const { presenter, destroy } = await setupPresenter();
+    leakDetector.register(presenter, 'Presenter');
+    
+    destroy();
+    presenter = null; // Allow GC
+    
+    // Force GC in test environment
+    if (global.gc) global.gc();
+    
+    // If presenter not collected, FinalizationRegistry throws
+    await waitForGC(100);
+  });
+
+  test('View garbage collected after destroy', async () => {
+    const { view, destroy } = await setupView();
+    leakDetector.register(view, 'View');
+    
+    destroy();
+    view = null;
+    
+    if (global.gc) global.gc();
+    await waitForGC(100);
+  });
+});
+```
+
+### Enforcement Rules
+
+| Rule | Requirement |
+|------|-------------|
+| **CI Memory Test** | `npm run test:memory` runs `FinalizationRegistry` checks on all component tests |
+| **No Leaked Presenters** | Every Presenter test must verify instance is collectible after `destroy()` |
+| **No Leaked Views** | Every View test must verify instance is collectible after `destroy()` |
+| **GC Configuration** | CI must run with `--expose-gc` flag for reliable collection |
+
+---
+
+## EventBus Dev-Mode Schema Validation
+
+Runtime payload validation against domain event dictionaries in development only.
+
+### Required Implementation
+
+```javascript
+// src/core/EventBus.js — validation interceptor (dev only)
+const DEV_VALIDATION = process.env.NODE_ENV === 'development';
+
+if (DEV_VALIDATION) {
+  const originalEmit = EventBus.emit;
+  EventBus.emit = function(eventName, payload) {
+    // Collect schemas from all domain facades
+    const schemas = {
+      ...DOMAIN_EVENT_PAYLOADS, // Central (legacy)
+      ...chatEvents.CHAT_EVENT_PAYLOADS,
+      ...feedEvents.FEED_EVENT_PAYLOADS,
+      // ... dynamically loaded from domain facades
+    };
+    
+    const schema = schemas[eventName];
+    if (schema && !validatePayload(payload, schema)) {
+      console.warn(`[EventBus] Invalid payload for ${eventName}:`, payload);
+      // Optionally throw in strict mode
+    }
+    return originalEmit.call(this, eventName, payload);
+  };
+}
+```
+
+### Enforcement Rules
+
+| Rule | Requirement |
+|------|-------------|
+| **Dev-Only Validation** | Validation code MUST be guarded by `process.env.NODE_ENV === 'development'` |
+| **Zero Production Cost** | Build MUST strip validation code in production bundles |
+| **Domain Facade Schemas** | Each domain facade MUST export `DOMAIN_EVENT_PAYLOADS` for validation |
+| **Payload Size** | Event payloads MUST NOT exceed 1KB (existing rule) |
+| **CI Validation Test** | Architecture test verifies validation triggers on malformed payloads |
+
+---
+
+## Cascading Domain Unmount on Route Transitions
+
+Router middleware executes top-down `unmount()` across active domain facades with AbortSignal integration.
+
+### Required Router Middleware
+
+```javascript
+// src/App.js — Router with cascading unmount
+router = RouterService.createRouter({
+  routes,
+  middleware: [
+    async (ctx, next) => {
+      const requiredDomains = getDomainsForPath(ctx.pathname);
+      
+      // 1. Unmount departed domains BEFORE mounting new ones
+      const previousDomains = Array.from(currentDomains).filter(d => d !== 'core');
+      const requiredDomainSet = new Set(requiredDomains);
+      const toUnmount = previousDomains.filter(d => !requiredDomainSet.has(d));
+      
+      if (toUnmount.length > 0) {
+        await unmountDomains(toUnmount, ServiceRegistry);
+      }
+      
+      // 2. Mount new domains
+      await initializeDomains(requiredDomains, ServiceRegistry);
+      
+      currentDomains = new Set(['core', ...requiredDomains]);
+      next();
+    },
+  ],
+  outlet,
+  onNotFound: (outletEl) => { /* ... */ },
+});
+
+// src/bootstrap.js — Cascading unmount with AbortSignal
+export async function unmountDomains(domainNames, registry) {
+  for (const domainName of domainNames) {
+    const facade = await import(`@/domains/${domainName}`);
+    if (facade.default?.unmount) {
+      await facade.default.unmount(registry);
+    }
+    // Abort any in-flight L2 service calls for this domain
+    const abortController = registry.get(`${domainName}:abort`);
+    abortController?.abort();
+  }
+}
+```
+
+### DomainModule Unmount Contract Update
+
+```javascript
+// Domain facade MUST implement cascading unmount
+async unmount(registry) {
+  const stomp = registry.get('stomp');
+  
+  // 1. Abort domain-specific STOMP subscriptions
+  stomp.unsubscribeAll(domainName); // Scoped unsubscribe
+  
+  // 2. Clear domain timers/intervals
+  this._typingCleanupInterval?.clear?.();
+  
+  // 3. Abort in-flight L2 service calls
+  const services = ['chat', 'chatMessaging', 'chatQuery'];
+  for (const svcName of services) {
+    const svc = registry.get(svcName);
+    svc?.abort?.(); // L2 services implement abort()
+  }
+  
+  // 4. Clear ephemeral cache only (preserve persistent)
+  await chatRepository.clearEphemeralCache();
+}
+```
+
+### Enforcement Rules
+
+| Rule | Requirement |
+|------|-------------|
+| **Unmount Before Mount** | Router middleware MUST unmount departed domains before mounting new ones |
+| **Abort In-Flight Calls** | Domain `unmount()` MUST abort in-flight L2 service calls via AbortSignal |
+| **Scoped STOMP Unsubscribe** | `StompService` MUST support domain-scoped `unsubscribeAll(domainName)` |
+| **Ephemeral Cache Only** | `unmount()` clears ephemeral cache; `reset()` clears persistent stores |
+| **CI Integration Test** | Architecture test verifies cascading unmount on route transitions |
+
+---
+
 ---
 
 ## Async PersistenceService / IndexedDB (New Rule)

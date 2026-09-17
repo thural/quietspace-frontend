@@ -234,6 +234,8 @@ The catalog (`src/core/events/DomainEvents.js`) defines:
 - **Required**: `OfflineQueue` auto-flushes on `ConnectivityService.onChange(isOnline => true)`
 - **Required**: Conflict resolution uses `CONFLICT_STRATEGY` enum (`SERVER_TIMESTAMP` | `CLIENT_OVERRIDE` | `LAST_WRITE`)
 - **Required**: Presenter receives immediate optimistic update; Repository handles retry transparently
+- **Required**: Non-retryable 4xx mutations (VALIDATION_FAILED, UNAUTHORIZED) routed to Dead-Letter Queue (DLQ) in IndexedDB store `dead-letter:{domainName}`
+- **Required**: DLQ entries trigger system notification via `EVENT.system.DLQ_ENTRY_ADDED` with full error context
 
 ### Forbidden Patterns
 
@@ -356,6 +358,100 @@ L1 state is no longer a monolithic `src/modules/store/stores.js` — each domain
 * **Must Do:** `forbidden: [{ name:'no-cross-domain-imports', from:{path:'^src/domains/([^/]+)/'}, to:{path:'^src/domains/([^/]+)/', pathNot:'^src/domains/$1/'} }]` — `$1` is the captured domain of the `from` file.
 * **Forbidden:** Any file under `src/domains/auth/` that statically `import … from '@/domains/chat/…'` or `from '@/domains/feed/…'` — fails the graph check. `src/core` and `src/modules` are globally excluded, so they remain portable.
 
+---
+
+## Rule 16: Domain Facade Event Dictionaries (Typed Events)
+
+Each domain facade MUST export its own frozen event contract for domain-owned payload validation.
+
+### Required Domain Facade Exports
+
+```javascript
+// src/domains/chat/index.js — MUST export
+export const CHAT_EVENTS = Object.freeze({
+  MESSAGE: 'chat:message',
+  MESSAGE_SEEN: 'chat:message:seen',
+  UNREAD_COUNT_CHANGED: 'chat:unread-count-changed',
+  // ...
+});
+
+/** @typedef {Object} ChatMessagePayload
+ *  @property {string} messageId
+ *  @property {string} chatId
+ *  @property {string} senderId
+ *  @property {string} content
+ *  @property {number} timestamp
+ *  @property {boolean} isOptimistic
+ */
+
+export const CHAT_EVENT_PAYLOADS = Object.freeze({
+  [CHAT_EVENTS.MESSAGE]: /** @type {ChatMessagePayload} */ ({}),
+  // ...
+});
+
+// Domain-scoped typed helpers
+export function emitChat(eventName, payload) { emitTyped(eventName, payload); }
+export function onChat(eventName, handler) { return onTyped(eventName, handler); }
+```
+
+### Enforcement Rules
+
+| Rule | Requirement |
+|------|-------------|
+| **Event Dictionary Export** | Each domain facade MUST export `DOMAIN_EVENTS` and `DOMAIN_EVENT_PAYLOADS` |
+| **Payload Typedefs** | All event payloads MUST have JSDoc `@typedef` in the facade |
+| **Domain Helpers** | Facade MUST export `emitDomain()` and `onDomain()` helpers |
+| **Cross-Domain Usage** | Consumers MUST import from `@/domains/{domain}` facade, not central `DomainEvents.js` |
+| **Architecture Test** | CI verifies all domain facades export event dictionaries |
+
+---
+
+## Rule 17: AbortSignal Integration for L2 Services
+
+L2 Services MUST implement `AbortSignal` support for automatic cancellation of in-flight operations during domain unmount.
+
+### Required Service Contract
+
+```javascript
+// L2 Service base pattern
+export class ChatService {
+  constructor() {
+    this.abortController = new AbortController();
+    this.signal = this.abortController.signal;
+  }
+
+  // All async operations MUST accept signal
+  async sendMessage(message, options = {}) {
+    const signal = options.signal || this.signal;
+    const response = await NetworkService.post('/chat/messages', message, { signal });
+    return response;
+  }
+
+  // Abort all in-flight operations
+  abort() {
+    this.abortController.abort();
+    this.abortController = new AbortController();
+    this.signal = this.abortController.signal;
+  }
+
+  destroy() {
+    this.abort();
+  }
+}
+```
+
+### Enforcement Rules
+
+| Rule | Requirement |
+|------|-------------|
+| **Service AbortSignal** | Every L2 Service MUST have `abortController` and `signal` properties |
+| **Async Operations** | All async methods MUST accept `{ signal }` option and pass to fetch/websocket |
+| **abort() Method** | Every L2 Service MUST implement `abort()` to cancel in-flight operations |
+| **Domain Unmount** | Domain `unmount()` MUST call `service.abort()` for all domain services |
+| **destroy() Contract** | `destroy()` MUST call `abort()` for cleanup |
+
+---
+
 ## Rule 10: Testing & Mocking Specification
 
 Every `L2` service must provide a standardized mock contract so Presenters and Factories can be unit-tested without complex module stubbing.
@@ -416,6 +512,13 @@ Before committing any service file, verify:
 - [ ] Repositories implement outbox pattern: check `isOnline()`, enqueue with `idempotentKey`, auto-flush on reconnect (`Rule 8c`).
 - [ ] Presenters contain zero offline/retry logic — Repository handles transparently (`Rule 8c`).
 - [ ] Mutations include `clientTimestamp` for conflict resolution via `CONFLICT_STRATEGY` (`Rule 8c`).
+- [ ] Non-retryable 4xx mutations routed to DLQ (`dead-letter:{domain}`); `EVENT.system.DLQ_ENTRY_ADDED` emitted (`Rule 8c`).
+- [ ] Each domain facade exports `DOMAIN_EVENTS` and `DOMAIN_EVENT_PAYLOADS` (`Rule 16`).
+- [ ] Domain facade exports `emitDomain()` and `onDomain()` helpers (`Rule 16`).
+- [ ] Every L2 Service implements `abortController`, `signal`, and `abort()` method (`Rule 17`).
+- [ ] All L2 async methods accept `{ signal }` option and pass to fetch/websocket (`Rule 17`).
+- [ ] Domain `unmount()` calls `service.abort()` for all domain services (`Rule 17`).
+- [ ] Service `destroy()` calls `abort()` for cleanup (`Rule 17`).
 
 ---
 

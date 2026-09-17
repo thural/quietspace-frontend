@@ -73,6 +73,14 @@ Every component **must** consist of exactly three files:
 - ❌ `document.querySelector` (use `this.$()` scoped methods)
 - ❌ Business state management
 - ❌ Any logic beyond DOM rendering and event delegation
+- ❌ Manual `removeEventListener` / `clearTimeout` / `clearInterval` when `this.signal` is available
+
+### AbortSignal Integration (Required for Views)
+- **Required**: View MUST receive `signal` (AbortSignal) via constructor options
+- **Required**: All `addEventListener` calls MUST use `{ signal: this.signal }`
+- **Required**: `delegate()` MUST bind `this.signal` to all delegated listeners
+- **Required**: `destroy()` MUST call `this.abortController?.abort()` for automatic cleanup
+- **Required**: View constructor MUST create `this.abortController = new AbortController()` and `this.signal = this.abortController.signal` if not provided
 
 ---
 
@@ -83,13 +91,14 @@ Every component **must** consist of exactly three files:
 - Call L2 Services + L1 Stores via `this.services.*` DI
 - Subscribe to EventBus: `on(EVENT.EVENT_NAME, handler)` with `autoDispose()` cleanup
 - Drive View via update API: `onStateChange(prev, next)` calls `view.updateXxx()`
-- `constructor(view, options)` — stores view reference, initializes `this.services = {}`, `this.state = {}`, `this.disposers = []`
+- `constructor(view, options)` — stores view reference, initializes `this.services = {}`, `this.state = {}`, `this.disposers = []`, `this.signal = options.signal` (AbortSignal for auto-cleanup)
 - `injectServices(services)` — receives injected services map
 - `onInit(props)` — business logic, API calls, EventBus subscriptions
 - `onStateChange(prev, next)` — updates View when state changes
 - `setState(partialState)` — merges state and triggers `onStateChange`
-- `autoDispose(cleanupFn)` — registers cleanup callbacks
-- `destroy()` — runs all disposers, cleans up subscriptions
+- `autoDispose(cleanupFn)` — registers cleanup callbacks; auto-binds to `this.signal` if available
+- `onTyped(eventName, handler)` — subscribes to EventBus with automatic `autoDispose()` via `this.signal`
+- `destroy()` — runs all disposers, cleans up subscriptions; calls `this.abortController?.abort()`
 
 ### Forbidden in Presenters
 - ❌ `document` access
@@ -101,6 +110,16 @@ Every component **must** consist of exactly three files:
 - ❌ Tier 2 Infrastructure modules directly
 - ❌ Tier 3 facades for business validation (use L2 Validation Service instead)
 - ❌ **Direct consumption or DI injection of L2 Repositories** — Presenters must only interact with L2 Domain Services
+- ❌ Manual `removeEventListener` / `clearTimeout` / `clearInterval` when `this.signal` is available
+- ❌ Manual `autoDispose()` for EventBus subscriptions — use `onTyped()` which auto-binds to signal
+
+### AbortSignal Integration (Required for Presenters)
+- **Required**: Presenter MUST receive `signal` (AbortSignal) via constructor options (shared with View)
+- **Required**: Presenter MUST create `this.abortController = new AbortController()` and `this.signal = this.abortController.signal` if not provided via options
+- **Required**: All EventBus subscriptions MUST use `onTyped()` which auto-registers cleanup via `this.signal`
+- **Required**: All timers/intervals MUST use `this.signal` for automatic cleanup
+- **Required**: `destroy()` MUST call `this.abortController?.abort()` for automatic cleanup of all signal-bound resources
+- **Forbidden**: Manual cleanup code in `destroy()` when `this.signal` handles it automatically
 
 ---
 
@@ -113,14 +132,7 @@ Every component **must** consist of exactly three files:
 - Call `presenter.onInit(props)`
 - Return `{ mount(container), destroy() }` with proper ordering:
   - `presenter.destroy(); view.destroy()`
-
-### Must Do
-- Sole constructor of View+Presenter pairs
-- Pull services from `ServiceRegistry.getAll()` or receive as third argument
-- Call `presenter.injectServices(services)`
-- Call `presenter.onInit(props)`
-- Return `{ mount(container), destroy() }` with proper ordering:
-  - `presenter.destroy(); view.destroy()`
+- **Create shared `AbortController` and pass `signal` to both View and Presenter**
 - **Inject bound methods for cross-boundary callbacks**: When passing service methods to Presenters as callables, Factories must explicitly bind them (e.g., `fetchUserQuery: search.fetchUserQuery.bind(search)`). Never pass unbound instances to be invoked as functions — this crashes when the service attempts to access private fields (`this.#repo`).
 
 ### Forbidden in Factories
@@ -129,6 +141,12 @@ Every component **must** consist of exactly three files:
 - ❌ Service implementation
 - ❌ View class importing other Views
 - ❌ Fetching `*Repository` instances from the `ServiceRegistry` to pass to Presenters. Factories should only inject the top-level Domain Services into the Presenter.
+- ❌ Creating View/Presenter without shared `AbortSignal`
+
+### AbortSignal Integration (Required for Factories)
+- **Required**: Factory MUST create `const abortController = new AbortController()` for each component instance
+- **Required**: Factory MUST pass `{ signal: abortController.signal }` to both View and Presenter constructors
+- **Required**: Factory MUST ensure View and Presenter share the same `AbortSignal` for cascading cleanup
 
 ---
 
@@ -178,6 +196,22 @@ The boundary between Layer 2 Services and Layer 3b Presenters is defined by stri
 - ❌ **Realtime Protocol Handling:** WebSocket connections, STOMP subscriptions, frame parsing, heartbeats
 - ❌ **Offline Queuing & Conflict Resolution:** `OfflineQueue`, `idempotentKey`, conflict strategies
 - ❌ **Resilience & Retry Logic:** Retry routines, backoff algorithms, domain error mapping
+
+---
+
+## Rule 7a: Three-Tier Error Boundary Enforcement
+
+Error containment is structurally guaranteed across three tiers per `docs/patterns/resilience-performance.md`:
+
+| Tier | Layer | Responsibility |
+|------|-------|----------------|
+| **1** | **L3c Factory** | Wrap `presenter.onInit()` in try/catch; on failure, destroy both Presenter+View, re-throw |
+| **2** | **L3b Presenter** | `createPresenterErrorBoundary()` wraps `onInit`; calls `view.setError()` or `onFallback()` for inline UI fallback |
+| **3** | **L5 Router** | Wraps component mounting in try/catch; mounts inline fallback with retry button on catastrophic failure |
+
+**Required**: All three tiers implemented.
+**Forbidden**: Presenters/Factories handling errors outside their designated tier.
+**Required**: Utilities `destroyComponentPair(presenter, view)` and `mountFallbackUI({ container, message, onRetry })` used for safe teardown and fallback rendering.
 
 ---
 
@@ -246,14 +280,24 @@ Before committing any component file, verify:
 - [ ] No service imports, store imports, fetch calls, EventBus business subscriptions (`Rule 3`)
 - [ ] No `document.querySelector` — uses `this.$()` only (`Rule 3`)
 - [ ] Only DOM rendering, event delegation, and update methods (`Rule 3`)
+- [ ] Receives `signal` (AbortSignal) via constructor options (`Rule 3`)
+- [ ] All `addEventListener` calls use `{ signal: this.signal }` (`Rule 3`)
+- [ ] `delegate()` binds `this.signal` to all delegated listeners (`Rule 3`)
+- [ ] `destroy()` calls `this.abortController?.abort()` for automatic cleanup (`Rule 3`)
+- [ ] No manual `removeEventListener`/`clearTimeout` when `this.signal` available (`Rule 3`)
 
 ### Presenter (L3b)
 - [ ] No DOM access, no View/Factory imports, no direct service imports (`Rule 4`)
 - [ ] UI state (`loading`, `isEditing`, `error`) lives in `this.state` (`Rule 4`, `Rule 8`)
 - [ ] Uses `this.services.*` for all service calls (`Rule 4`)
-- [ ] Implements `constructor`, `injectServices`, `onInit`, `onStateChange`, `setState`, `autoDispose`, `destroy` (`Rule 4`)
+- [ ] Implements `constructor`, `injectServices`, `onInit`, `onStateChange`, `setState`, `autoDispose`, `destroy`, `onTyped` (`Rule 4`)
 - [ ] No raw network I/O, payload normalization, domain validation, realtime handling, offline queuing, retry logic (`Rule 7`)
 - [ ] **No direct consumption or DI injection of L2 Repositories** (`Rule 4`)
+- [ ] Receives `signal` (AbortSignal) via constructor options (shared with View) (`Rule 4`)
+- [ ] All EventBus subscriptions use `onTyped()` with auto-cleanup via `this.signal` (`Rule 4`)
+- [ ] All timers/intervals use `this.signal` for automatic cleanup (`Rule 4`)
+- [ ] `destroy()` calls `this.abortController?.abort()` for automatic cleanup (`Rule 4`)
+- [ ] No manual `autoDispose()` for EventBus subscriptions (`Rule 4`)
 
 ### Factory (L3c)
 - [ ] No business logic, DOM building, service implementation (`Rule 5`)
@@ -261,6 +305,8 @@ Before committing any component file, verify:
 - [ ] Calls `injectServices()` before `onInit()` (`Rule 5`)
 - [ ] Returns `{ mount, destroy }` with `presenter.destroy(); view.destroy()` ordering (`Rule 5`)
 - [ ] **No fetching `*Repository` instances from the `ServiceRegistry`** (`Rule 5`)
+- [ ] Creates shared `AbortController` and passes `signal` to View + Presenter (`Rule 5`)
+- [ ] Ensures View and Presenter share the same `AbortSignal` for cascading cleanup (`Rule 5`)
 
 ### Module Tier Compliance
 - [ ] Views only import Tier 1 utils directly (`Rule 2`)
@@ -277,6 +323,12 @@ Before committing any component file, verify:
 - [ ] Services contain no UI state, navigation, DOM, component imports, or view updates (`Rule 7`)
 - [ ] Presenters contain no raw I/O, payload normalization, domain validation, realtime protocols, offline queuing, retry logic (`Rule 7`)
 - [ ] **Presenters must NOT consume Repositories → Services consume Repositories → Repositories consume Tier 2 Cache** (`Rule 10`)
+
+### Three-Tier Error Boundaries
+- [ ] L3c Factory wraps `onInit()` in try/catch; destroys Presenter+View on failure (`Rule 7a`)
+- [ ] L3b Presenter uses `createPresenterErrorBoundary()` for inline fallback UI (`Rule 7a`)
+- [ ] L5 Router wraps mounting in try/catch; mounts fallback with retry button (`Rule 7a`)
+- [ ] `destroyComponentPair()` and `mountFallbackUI()` used for safe teardown/fallback (`Rule 7a`)
 
 ---
 

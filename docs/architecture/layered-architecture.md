@@ -892,3 +892,229 @@ L4 <-> L2 (platform API boundary only)
 - Module facades provide single stable API -> **Module Facade & Adapter** — `docs/patterns/module-facade-adapter.md`.
 - Cache keys and infinite-page transforms isolated in Repositories; services delegate via Repository (**Pattern B** — `docs/architecture/service-layer-architecture.md`).
 - No direct `invalidateQueries` / `getQueryData` / `setQueryData` in Domain Services — must delegate via Repository.
+- **AbortSignal** propagated to Views/Presenters for automatic lifecycle cleanup.
+- **Memory leak detection** via `FinalizationRegistry` in CI.
+- **EventBus schema validation** in development mode.
+- **ESLint boundaries** enforce tier/domain import rules.
+- **Cascading domain unmount** on route transitions.
+
+---
+
+## AbortSignal Lifecycle Integration (L0 → L3)
+
+To eliminate manual `destroy()` boilerplate and prevent memory leaks from forgotten `autoDispose()` calls, the architecture adopts native `AbortController`/`AbortSignal` for automatic resource cleanup.
+
+### BaseView AbortSignal Integration
+
+```javascript
+// src/core/BaseView.js
+export class BaseView {
+  constructor(props = {}) {
+    this.props = props;
+    this.element = null;
+    this.children = [];
+    this.disposers = [];
+    // AbortSignal for automatic cleanup
+    this.abortController = new AbortController();
+    this.signal = this.abortController.signal;
+  }
+
+  // Auto-attach listeners with signal
+  addEventListener(type, listener, options) {
+    this.element?.addEventListener(type, listener, { ...options, signal: this.signal });
+  }
+
+  // Delegate with automatic signal binding
+  delegate(actionMap) {
+    // ... existing delegation logic, but attach signal to listeners
+  }
+
+  destroy() {
+    this.abortController.abort(); // Auto-cleanup all signal-bound listeners
+    this.children.forEach(child => child.destroy());
+    this.disposers.forEach(d => d());
+    this.element?.remove();
+    this.element = null;
+  }
+}
+```
+
+### BasePresenter AbortSignal Integration
+
+```javascript
+// src/core/BasePresenter.js
+export class BasePresenter {
+  constructor(view, options = {}) {
+    this.view = view;
+    this.props = options.props || {};
+    this.services = {};
+    this.state = {};
+    this.disposers = [];
+    this._stateSources = {};
+    // Shared AbortSignal from View or own controller
+    this.abortController = options.signal ? null : new AbortController();
+    this.signal = options.signal || this.abortController.signal;
+  }
+
+  // Auto-dispose with signal
+  autoDispose(cleanupFn) {
+    if (this.signal?.addEventListener) {
+      const abortHandler = () => cleanupFn();
+      this.signal.addEventListener('abort', abortHandler, { once: true });
+      this.disposers.push(() => this.signal.removeEventListener('abort', abortHandler));
+    } else {
+      this.disposers.push(cleanupFn);
+    }
+  }
+
+  // EventBus subscription with automatic cleanup
+  onTyped(eventName, handler) {
+    const unsubscribe = onTyped(eventName, handler);
+    this.autoDispose(unsubscribe);
+    return unsubscribe;
+  }
+
+  destroy() {
+    this.abortController?.abort();
+    this.disposers.forEach(d => d());
+    this.services = {};
+    this.state = {};
+  }
+}
+```
+
+### Factory Wiring
+
+```javascript
+// L3c Factory passes signal to both View and Presenter
+function createXxxFactory() {
+  return createViewPresenterFactory(
+    XxxView,
+    XxxPresenter,
+    services,
+    { signal: new AbortSignal() } // or share from parent
+  );
+}
+```
+
+### Benefits
+
+- **Zero manual `autoDispose()`** for DOM listeners, timers, EventBus subscriptions
+- **Automatic cleanup** on `view.destroy()` / `presenter.destroy()` via `abortController.abort()`
+- **Native browser primitive** — zero runtime overhead, compiles to minimal code
+- **Composable** — parent components can share a single `AbortController` for cascading abort
+
+---
+
+## Cascading Domain Unmount on Route Transitions
+
+Router middleware executes top-down `unmount()` across active domain facades, immediately aborting L2 network calls and purging L1 store listeners.
+
+```javascript
+// src/App.js — Router middleware with cascading unmount
+router = RouterService.createRouter({
+  routes,
+  middleware: [
+    async (ctx, next) => {
+      const requiredDomains = getDomainsForPath(ctx.pathname);
+      
+      // 1. Unmount departed domains BEFORE mounting new ones
+      const previousDomains = Array.from(currentDomains).filter(d => d !== 'core');
+      const requiredDomainSet = new Set(requiredDomains);
+      const toUnmount = previousDomains.filter(d => !requiredDomainSet.has(d));
+      
+      if (toUnmount.length > 0) {
+        await unmountDomains(toUnmount); // Cascading unmount
+      }
+      
+      // 2. Mount new domains
+      await initializeDomains(requiredDomains);
+      
+      currentDomains = new Set(['core', ...requiredDomains]);
+      next();
+    },
+  ],
+  outlet,
+  onNotFound: (outletEl) => { /* ... */ },
+});
+
+// src/bootstrap.js — Cascading unmount with AbortSignal
+export async function unmountDomains(domainNames, registry) {
+  for (const domainName of domainNames) {
+    const facade = await import(`@/domains/${domainName}`);
+    if (facade.default?.unmount) {
+      await facade.default.unmount(registry);
+    }
+    // Abort any in-flight L2 service calls for this domain
+    const abortController = registry.get(`${domainName}:abort`);
+    abortController?.abort();
+  }
+}
+```
+
+---
+
+## Domain Facade Event Dictionaries (Typed Events)
+
+Each domain facade exports its own frozen event contract, eliminating central `DomainEvents.js` bottleneck and enabling domain-owned payload validation.
+
+```javascript
+// src/domains/chat/index.js
+export const CHAT_EVENTS = Object.freeze({
+  MESSAGE: 'chat:message',
+  MESSAGE_SEEN: 'chat:message:seen',
+  UNREAD_COUNT_CHANGED: 'chat:unread-count-changed',
+  TYPING_START: 'chat:typing:start',
+  TYPING_STOP: 'chat:typing:stop',
+  PRESENCE_CHANGED: 'chat:presence:changed',
+});
+
+/** @typedef {Object} ChatMessagePayload
+ *  @property {string} messageId
+ *  @property {string} chatId
+ *  @property {string} senderId
+ *  @property {string} content
+ *  @property {number} timestamp
+ *  @property {boolean} isOptimistic
+ */
+
+export const CHAT_EVENT_PAYLOADS = Object.freeze({
+  [CHAT_EVENTS.MESSAGE]: /** @type {ChatMessagePayload} */ ({}),
+  // ...
+});
+
+// Typed helpers scoped to domain
+export function emitChat(eventName, payload) { emitTyped(eventName, payload); }
+export function onChat(eventName, handler) { return onTyped(eventName, handler); }
+```
+
+**Cross-domain consumption:**
+```javascript
+import { CHAT_EVENTS, onChat } from '@/domains/chat';
+onChat(CHAT_EVENTS.MESSAGE, handleMessage);
+```
+
+---
+
+## EventBus Dev-Mode Schema Validation
+
+```javascript
+// src/core/EventBus.js — validation interceptor (dev only)
+const DEV_VALIDATION = process.env.NODE_ENV === 'development';
+
+if (DEV_VALIDATION) {
+  const originalEmit = EventBus.emit;
+  EventBus.emit = function(eventName, payload) {
+    const schema = EVENT_PAYLOADS[eventName] || 
+                   (DOMAIN_EVENT_PAYLOADS?.[eventName]);
+    if (schema && !validatePayload(payload, schema)) {
+      console.warn(`[EventBus] Invalid payload for ${eventName}:`, payload);
+    }
+    return originalEmit.call(this, eventName, payload);
+  };
+}
+```
+
+- **Zero production cost** — validation stripped by build-time env guard
+- **Early detection** — malformed payloads caught during development
+- **Domain-owned** — each domain facade exports its `EVENT_PAYLOADS` for validation

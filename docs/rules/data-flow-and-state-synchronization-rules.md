@@ -79,6 +79,72 @@ EventBus.emit('chat:message', payload);
 - **Required**: Event payloads MUST NOT exceed 1KB
 - **Required**: Large data MUST be stored in L1 stores; emit only IDs/metadata
 
+### 3.4 Domain Facade Event Dictionaries (Required)
+- **Required**: Each domain facade (`src/domains/{domain}/index.js`) MUST export `DOMAIN_EVENTS` and `DOMAIN_EVENT_PAYLOADS` frozen objects
+- **Required**: Event names MUST follow `<domain>:<entity>:<action>` format (e.g., `chat:message`, `feed:post:created`)
+- **Required**: Payload shapes MUST be defined via JSDoc `@typedef` in the domain facade
+- **Required**: Domain-specific typed helpers `emitDomain()` and `onDomain()` MUST be exported
+
+```javascript
+// src/domains/chat/index.js — Required exports
+export const CHAT_EVENTS = Object.freeze({
+  MESSAGE: 'chat:message',
+  MESSAGE_SEEN: 'chat:message:seen',
+  // ...
+});
+
+/** @typedef {Object} ChatMessagePayload
+ *  @property {string} messageId
+ *  @property {string} chatId
+ *  // ...
+ */
+
+export const CHAT_EVENT_PAYLOADS = Object.freeze({
+  [CHAT_EVENTS.MESSAGE]: /** @type {ChatMessagePayload} */ ({}),
+  // ...
+});
+
+export function emitChat(eventName, payload) { emitTyped(eventName, payload); }
+export function onChat(eventName, handler) { return onTyped(eventName, handler); }
+```
+
+**Cross-domain consumption:**
+```javascript
+import { CHAT_EVENTS, onChat } from '@/domains/chat';
+onChat(CHAT_EVENTS.MESSAGE, handleMessage);
+```
+
+### 3.5 EventBus Dev-Mode Schema Validation (Required)
+- **Required**: `EventBus.emit()` MUST validate payloads against domain event dictionaries in development mode only
+- **Required**: Validation code MUST be guarded by `process.env.NODE_ENV === 'development'`
+- **Required**: Build MUST strip validation code in production bundles (zero production cost)
+- **Required**: Validation MUST check payload shape against `DOMAIN_EVENT_PAYLOADS` from domain facades
+- **Forbidden**: Runtime validation in production builds
+
+```javascript
+// src/core/EventBus.js — Required dev-mode interceptor
+const DEV_VALIDATION = process.env.NODE_ENV === 'development';
+
+if (DEV_VALIDATION) {
+  const originalEmit = EventBus.emit;
+  EventBus.emit = function(eventName, payload) {
+    // Collect schemas from all domain facades
+    const schemas = {
+      ...DOMAIN_EVENT_PAYLOADS,
+      ...chatEvents.CHAT_EVENT_PAYLOADS,
+      ...feedEvents.FEED_EVENT_PAYLOADS,
+      // ... dynamically loaded from domain facades
+    };
+    
+    const schema = schemas[eventName];
+    if (schema && !validatePayload(payload, schema)) {
+      console.warn(`[EventBus] Invalid payload for ${eventName}:`, payload);
+    }
+    return originalEmit.call(this, eventName, payload);
+  };
+}
+```
+
 ---
 
 ## Rule 4: Repositories as Single Write Path (Pattern B)
@@ -327,6 +393,11 @@ Before committing any data flow or state synchronization changes, verify:
 - [ ] All mutations include `idempotentKey`, `mutationId`, `clientTimestamp`
 - [ ] All offline mutations enqueued via `OfflineQueue` with `CONFLICT_STRATEGY.SERVER_TIMESTAMP`
 - [ ] All cross-domain communication via `EventBus` with `EVENT.*` constants
+- [ ] Each domain facade exports `DOMAIN_EVENTS` and `DOMAIN_EVENT_PAYLOADS` (`Rule 3.4`)
+- [ ] Cross-domain EventBus consumption uses domain-specific `onDomain()` helpers (`Rule 3.4`)
+- [ ] `EventBus.emit()` validates payloads in development mode only (`Rule 3.5`)
+- [ ] Dev-mode validation guarded by `process.env.NODE_ENV === 'development'` (`Rule 3.5`)
+- [ ] Build strips validation code in production (`Rule 3.5`)
 - [ ] Presenters use `deriveFromStore()` for all domain data
 - [ ] No direct `@/domains/*` imports in other domains
 - [ ] No `fetch`/`NetworkService` calls in Presenters or Stores
@@ -334,6 +405,7 @@ Before committing any data flow or state synchronization changes, verify:
 - [ ] `OfflineQueue` auto-flushes on `ConnectivityService.onChange(online => true)`
 - [ ] `CONFLICT_STRATEGY.SERVER_TIMESTAMP` used as default
 - [ ] `idempotentKey` format: `<domain>:<action>:<unique-key>`
+- [ ] Non-retryable 4xx mutations routed to DLQ (`dead-letter:{domain}`); `EVENT.system.DLQ_ENTRY_ADDED` emitted
 - [ ] Architecture tests pass: `npm run test:arch`
 
 ---

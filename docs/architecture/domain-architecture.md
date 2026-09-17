@@ -106,6 +106,67 @@ export function registerChatServices(registry) {
 | Named exports = public API only | Code review / ESLint |
 | Internal structure hidden | `.dependency-cruiser.js` blocks deep imports |
 | Registration function named `register<Domain>Services` | Convention + bootstrap wiring |
+| **Event dictionary export** (`DOMAIN_EVENTS`, `DOMAIN_EVENT_PAYLOADS`) | Architecture test |
+
+---
+
+### Domain Facade Event Dictionaries (Typed Events)
+
+Each domain facade exports its own frozen event contract, enabling domain-owned payload validation and eliminating central `DomainEvents.js` bottleneck.
+
+```javascript
+// src/domains/chat/index.js
+export const CHAT_EVENTS = Object.freeze({
+  MESSAGE: 'chat:message',
+  MESSAGE_SEEN: 'chat:message:seen',
+  UNREAD_COUNT_CHANGED: 'chat:unread-count-changed',
+  TYPING_START: 'chat:typing:start',
+  TYPING_STOP: 'chat:typing:stop',
+  PRESENCE_CHANGED: 'chat:presence:changed',
+});
+
+/** @typedef {Object} ChatMessagePayload
+ *  @property {string} messageId
+ *  @property {string} chatId
+ *  @property {string} senderId
+ *  @property {string} content
+ *  @property {number} timestamp
+ *  @property {boolean} isOptimistic
+ */
+
+export const CHAT_EVENT_PAYLOADS = Object.freeze({
+  [CHAT_EVENTS.MESSAGE]: /** @type {ChatMessagePayload} */ ({}),
+  [CHAT_EVENTS.MESSAGE_SEEN]: /** @type {{ messageId: string; chatId: string }} */ ({}),
+  // ...
+});
+
+// Typed helpers scoped to domain
+export function emitChat(eventName, payload) { emitTyped(eventName, payload); }
+export function onChat(eventName, handler) { return onTyped(eventName, handler); }
+```
+
+**Cross-domain consumption:**
+```javascript
+import { CHAT_EVENTS, onChat } from '@/domains/chat';
+onChat(CHAT_EVENTS.MESSAGE, handleMessage);
+```
+
+**DomainModule lifecycle includes event dictionary validation (dev mode):**
+```javascript
+async mount(registry) {
+  // ...
+  if (process.env.NODE_ENV === 'development') {
+    validateEventPayloads(CHAT_EVENTS, CHAT_EVENT_PAYLOADS);
+  }
+}
+```
+
+### Benefits
+
+- **Domain-owned contracts** — each domain controls its event surface
+- **No central bottleneck** — eliminates `DomainEvents.js` as single point of contention
+- **Tree-shakable** — unused domain events excluded from bundle
+- **IDE support** — JSDoc typedefs provide autocomplete per domain
 
 ### Consumption Rules
 
@@ -311,15 +372,61 @@ function getDomainsForPath(pathname) {
 
 1. **Before navigation** (`onBeforeNavigate` / middleware):
    - Resolve required domains for target path
+   - **Call `unmountDomains(toUnmount)` — unmounts departed domains BEFORE mounting new ones** (cascading unmount)
    - Call `initializeDomains(requiredDomains)` — mounts new domains
-   - Call `unmountDomains(toUnmount)` — unmounts departed domains (optional, for memory)
    - Update `currentDomains` tracking set
 
 2. **On sign-out**:
    - `EVENT.USER_SIGNED_OUT` triggers `resetAllDomains(ServiceRegistry)`
    - Calls `reset()` on all initialized domains → clears stores, disconnects sockets, clears caches
 
-### Implementation Example (Chat Domain)
+### Cascading Unmount with AbortSignal Integration
+
+Router middleware executes top-down `unmount()` across active domain facades with AbortSignal integration for immediate cancellation of in-flight operations.
+
+```javascript
+// src/App.js — Router middleware with cascading unmount
+router = RouterService.createRouter({
+  routes,
+  middleware: [
+    async (ctx, next) => {
+      const requiredDomains = getDomainsForPath(ctx.pathname);
+      
+      // 1. Unmount departed domains BEFORE mounting new ones
+      const previousDomains = Array.from(currentDomains).filter(d => d !== 'core');
+      const requiredDomainSet = new Set(requiredDomains);
+      const toUnmount = previousDomains.filter(d => !requiredDomainSet.has(d));
+      
+      if (toUnmount.length > 0) {
+        await unmountDomains(toUnmount, ServiceRegistry); // Cascading unmount
+      }
+      
+      // 2. Mount new domains
+      await initializeDomains(requiredDomains, ServiceRegistry);
+      
+      currentDomains = new Set(['core', ...requiredDomains]);
+      next();
+    },
+  ],
+  outlet,
+  onNotFound: (outletEl) => { /* ... */ },
+});
+
+// src/bootstrap.js — Cascading unmount with AbortSignal
+export async function unmountDomains(domainNames, registry) {
+  for (const domainName of domainNames) {
+    const facade = await import(`@/domains/${domainName}`);
+    if (facade.default?.unmount) {
+      await facade.default.unmount(registry);
+    }
+    // Abort any in-flight L2 service calls for this domain
+    const abortController = registry.get(`${domainName}:abort`);
+    abortController?.abort();
+  }
+}
+```
+
+### Implementation Example (Chat Domain) with AbortSignal
 
 ```javascript
 // src/domains/chat/index.js
@@ -355,13 +462,22 @@ export const chatDomainModule = {
   async unmount(registry) {
     const stomp = registry.get('stomp');
     
-    stomp.unsubscribe('/user/queue/chat');
-    stomp.unsubscribe('/topic/chat/presence');
+    // 1. Abort domain-specific STOMP subscriptions
+    stomp.unsubscribeAll('chat'); // Scoped unsubscribe
     
+    // 2. Clear domain timers/intervals
     if (this._typingCleanupInterval) {
       clearInterval(this._typingCleanupInterval);
     }
     
+    // 3. Abort in-flight L2 service calls via AbortSignal
+    const services = ['chat', 'chatMessaging', 'chatQuery'];
+    for (const svcName of services) {
+      const svc = registry.get(svcName);
+      svc?.abort?.(); // L2 services implement abort()
+    }
+    
+    // 4. Clear ephemeral cache only (preserve persistent)
     await chatRepository.clearEphemeralCache();
   },
 

@@ -324,6 +324,126 @@ The following rules in `.dependency-cruiser.js` enforce domain boundaries:
 
 ---
 
+## Rule 9a: ESLint Plugin Boundaries (Tier & Domain Enforcement)
+
+Tier and domain import rules are codified as ESLint rules for IDE feedback and CI enforcement.
+
+### Required ESLint Configuration
+
+```javascript
+// .eslintrc.cjs — boundaries plugin config
+module.exports = {
+  plugins: ['boundaries'],
+  rules: {
+    // Tier 1 (utils) cannot import Tier 2/3
+    'boundaries/element-types': [
+      'error',
+      {
+        default: 'disallow',
+        rules: [
+          { from: 'tier1', allow: ['tier1'] },
+          { from: 'tier2', allow: ['tier1', 'tier2'] },
+          { from: 'tier3', allow: ['tier1', 'tier2', 'tier3'] },
+          { from: 'domain', allow: ['tier1', 'domain:same'] },
+        ],
+      },
+    ],
+    
+    // Cross-domain imports forbidden
+    'boundaries/entry-points': [
+      'error',
+      {
+        default: 'disallow',
+        rules: [
+          { from: 'src/domains/*', allow: ['src/domains/*/index.js', 'src/core/*', 'src/modules/*'] },
+        ],
+      },
+    ],
+  },
+  settings: {
+    'boundaries/elements': [
+      { type: 'tier1', pattern: 'src/modules/utils/**' },
+      { type: 'tier2', pattern: 'src/modules/{network,websocket,cache,store,persistence,pwa}' },
+      { type: 'tier3', pattern: 'src/modules/{validation,router,notification,logging,auth,config,connectivity}' },
+      { type: 'domain', pattern: 'src/domains/**' },
+      { type: 'core', pattern: 'src/core/**' },
+    ],
+  },
+};
+```
+
+### Enforcement Rules
+
+| Rule | Requirement |
+|------|-------------|
+| **Tier 1 Isolation** | `src/modules/utils/*` must not import from Tier 2/3 modules or domain code |
+| **Tier 2 Encapsulation** | `network`, `websocket`, `cache`, `persistence` only importable by Repositories (L2) |
+| **Tier 3 Facade Access** | `validation`, `router`, `notification` accessible by L2 Services and L3 Presenters |
+| **Cross-Domain Block** | `src/domains/{A}/**` cannot import `src/domains/{B}/**` for A ≠ B |
+| **Facade-Only Imports** | Cross-domain access only via `@/domains/{domain}` barrel (facade) |
+
+### CI Integration
+
+```bash
+# package.json
+"lint:boundaries": "eslint --rule 'boundaries/element-types: error' --rule 'boundaries/entry-points: error' src/"
+```
+
+---
+
+## Rule 9b: Domain Facade Event Dictionaries (Typed Events)
+
+Each domain facade MUST export its own frozen event contract for domain-owned payload validation.
+
+### Required Domain Facade Exports
+
+```javascript
+// src/domains/chat/index.js — MUST export
+export const CHAT_EVENTS = Object.freeze({
+  MESSAGE: 'chat:message',
+  MESSAGE_SEEN: 'chat:message:seen',
+  UNREAD_COUNT_CHANGED: 'chat:unread-count-changed',
+  // ...
+});
+
+/** @typedef {Object} ChatMessagePayload
+ *  @property {string} messageId
+ *  @property {string} chatId
+ *  @property {string} senderId
+ *  @property {string} content
+ *  @property {number} timestamp
+ *  @property {boolean} isOptimistic
+ */
+
+export const CHAT_EVENT_PAYLOADS = Object.freeze({
+  [CHAT_EVENTS.MESSAGE]: /** @type {ChatMessagePayload} */ ({}),
+  // ...
+});
+
+// Domain-scoped typed helpers
+export function emitChat(eventName, payload) { emitTyped(eventName, payload); }
+export function onChat(eventName, handler) { return onTyped(eventName, handler); }
+```
+
+### Enforcement Rules
+
+| Rule | Requirement |
+|------|-------------|
+| **Event Dictionary Export** | Each domain facade MUST export `DOMAIN_EVENTS` and `DOMAIN_EVENT_PAYLOADS` |
+| **Payload Typedefs** | All event payloads MUST have JSDoc `@typedef` in the facade |
+| **Domain Helpers** | Facade MUST export `emitDomain()` and `onDomain()` helpers |
+| **Cross-Domain Usage** | Consumers MUST import from `@/domains/{domain}` facade, not central `DomainEvents.js` |
+| **Architecture Test** | CI verifies all domain facades export event dictionaries |
+
+### Facade Checklist Additions
+
+- [ ] Domain facade exports `DOMAIN_EVENTS` frozen object (`Rule 9b`)
+- [ ] Domain facade exports `DOMAIN_EVENT_PAYLOADS` with JSDoc typedefs (`Rule 9b`)
+- [ ] Domain facade exports `emitDomain()` and `onDomain()` helpers (`Rule 9b`)
+- [ ] Architecture test verifies event dictionary exports (`Rule 9b`)
+
+---
+
 ## Rule 10: Domain vs. Feature Classification
 
 When creating new functionality, **you must classify it as either a new domain or a feature within an existing domain** before implementation. Apply the three boundary tests from `domain-architecture.md §7`:
