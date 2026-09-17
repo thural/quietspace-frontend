@@ -5,6 +5,7 @@ import { PersistenceService } from "@/modules/persistence";
 import { ConnectivityService } from "@/modules/connectivity";
 import { OfflineQueue } from "@/services/OfflineQueue.js";
 import { DomainErrorCode } from "@/modules/error/domainErrorCode.js";
+import { EVENT, emitTyped } from "@/core/EventBus";
 
 export class PostRepository {
   #keys = {
@@ -18,6 +19,7 @@ export class PostRepository {
   #persistence = PersistenceService;
   #connectivity = ConnectivityService;
   #outbox = new OfflineQueue('feed', { persistence: this.#persistence, connectivity: this.#connectivity });
+  #snapshotMap = new Map();
 
   constructor() {
     this.#connectivity.onChange((isOnline) => {
@@ -116,19 +118,18 @@ export class PostRepository {
   // --- Helpers for tempId reconciliation ---
 
   /**
-   * Replace an optimistic temp entry with the confirmed server entity.
-   * Preserves pagination order by swapping in-place, avoiding full re-render.
+   * Replace optimistic tempId entry with server-confirmed entity
+   * @param {string} tempId - Temporary ID
+   * @param {Object} serverPost - Server response with real ID
+   * @param {Function} [onReconciled] - Optional callback after reconciliation
    */
-  _replaceOptimisticPost(tempId, serverPost) {
+  _replaceOptimisticPost(tempId, serverPost, onReconciled) {
     const keysToCheck = [this.#keys.feed, this.#keys.saved, this.#keys.replied];
     for (const key of keysToCheck) {
       const data = getQueryData(key);
       if (!data) continue;
-      const hasTemp = DataUtils.isPageIncludesEntity ? (() => {
-        try { return JSON.stringify(data).includes(tempId); } catch { return false; }
-      })() : true;
+      const hasTemp = data.pages.some(page => DataUtils.isPageIncludesEntity(page, tempId));
       if (!hasTemp) continue;
-      // Remove tempId entry then insert server entity at same position via update
       this.removePost(tempId, key);
       this.insertPost({ ...serverPost, isOptimistic: false }, key);
     }
@@ -142,6 +143,13 @@ export class PostRepository {
         this.insertPost({ ...serverPost, isOptimistic: false }, userKey);
       }
     }
+    
+    // Notify reconciliation complete
+    onReconciled?.(serverPost);
+    // Emit domain event for observability
+    try {
+      emitTyped(EVENT.feed.POST_RECONCILED, { postId: serverPost.id, tempId });
+    } catch { /* ignore emit errors */ }
   }
 
   // --- Offline Mutation Methods (Pattern B Outbox) ---
@@ -169,8 +177,7 @@ export class PostRepository {
       return { success: true, data: { ...post, id: tempId, status: 'pending' } };
     }
 
-    // Snapshot for rollback
-    const previousFeed = getQueryData(this.#keys.feed);
+    this.#takeSnapshot(mutation.mutationId, this.#keys.feed);
     const optimisticPost = { ...post, id: tempId, status: 'pending', isOptimistic: true };
     this.insertPost(optimisticPost);
 
@@ -187,15 +194,15 @@ export class PostRepository {
     } catch (err) {
       const code = this.#mapErrorToCode(err);
       if (code === DomainErrorCode.UNAUTHORIZED || code === DomainErrorCode.VALIDATION_FAILED) {
-        if (previousFeed !== undefined) setQueryData(this.#keys.feed, previousFeed);
-        else this.removePost(tempId);
+        this.#restoreSnapshot(mutation.mutationId);
         return { success: false, error: err, code };
       }
       if (code === DomainErrorCode.NETWORK_ERROR || code === DomainErrorCode.SERVER_ERROR) {
         await this.#outbox.enqueue(mutation);
+        this.#discardSnapshot(mutation.mutationId);
         return { success: false, error: err, code };
       }
-      if (previousFeed !== undefined) setQueryData(this.#keys.feed, previousFeed);
+      this.#discardSnapshot(mutation.mutationId);
       return { success: false, error: err, code };
     }
   }
@@ -220,7 +227,7 @@ export class PostRepository {
       return { success: true, data: { status: 'pending', previous } };
     }
 
-    const previousFeed = getQueryData(this.#keys.feed);
+    this.#takeSnapshot(mutation.mutationId, this.#keys.feed);
     this.removePost(postId);
     // Emit cross-repo invalidation event optimistically via EventBus
     try {
@@ -236,13 +243,15 @@ export class PostRepository {
     } catch (err) {
       const code = this.#mapErrorToCode(err);
       if (code === DomainErrorCode.UNAUTHORIZED || code === DomainErrorCode.VALIDATION_FAILED) {
-        if (previousFeed !== undefined) setQueryData(this.#keys.feed, previousFeed);
+        this.#restoreSnapshot(mutation.mutationId);
         return { success: false, error: err, code };
       }
       if (code === DomainErrorCode.NETWORK_ERROR || code === DomainErrorCode.SERVER_ERROR) {
         await this.#outbox.enqueue(mutation);
+        this.#discardSnapshot(mutation.mutationId);
         return { success: false, error: err, code };
       }
+      this.#discardSnapshot(mutation.mutationId);
       return { success: false, error: err, code };
     }
   }
@@ -372,6 +381,23 @@ export class PostRepository {
 
   destroy() {
     this.#outbox.destroy();
+    this.#snapshotMap.clear();
+  }
+
+  #takeSnapshot(mutationId, queryKey) {
+    this.#snapshotMap.set(mutationId, { queryKey, data: getQueryData(queryKey) });
+  }
+
+  #restoreSnapshot(mutationId) {
+    const snapshot = this.#snapshotMap.get(mutationId);
+    if (snapshot) {
+      setQueryData(snapshot.queryKey, snapshot.data);
+      this.#snapshotMap.delete(mutationId);
+    }
+  }
+
+  #discardSnapshot(mutationId) {
+    this.#snapshotMap.delete(mutationId);
   }
 
   #mapErrorToCode(err) {

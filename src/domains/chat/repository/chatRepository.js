@@ -5,6 +5,7 @@ import { PersistenceService } from "@/modules/persistence";
 import { ConnectivityService } from "@/modules/connectivity";
 import { OfflineQueue } from "@/services/OfflineQueue.js";
 import { DomainErrorCode } from "@/modules/error/domainErrorCode.js";
+import { EVENT, emitTyped } from "@/core/EventBus";
 
 export class ChatRepository {
   #keys = {
@@ -16,6 +17,7 @@ export class ChatRepository {
   #persistence = PersistenceService;
   #connectivity = ConnectivityService;
   #outbox = new OfflineQueue('chat', { persistence: this.#persistence, connectivity: this.#connectivity });
+  #snapshotMap = new Map();
 
   constructor() {
     // Auto-flush on reconnect
@@ -140,21 +142,33 @@ export class ChatRepository {
 
   // --- Helpers for tempId reconciliation ---
 
-  _replaceOptimisticMessage(tempId, serverMessage) {
+  /**
+   * Replace optimistic tempId entry with server-confirmed entity
+   * @param {string} tempId - Temporary ID
+   * @param {Object} serverMessage - Server response with real ID
+   * @param {Function} [onReconciled] - Optional callback after reconciliation
+   */
+  _replaceOptimisticMessage(tempId, serverMessage, onReconciled) {
     const chatId = serverMessage.chatId;
     if (!chatId || !tempId) return;
     const queryKey = this.#keys.messages(chatId);
     const data = getQueryData(queryKey);
     if (!data) {
       this.insertMessage(serverMessage);
+      onReconciled?.(serverMessage);
       return;
     }
-    // Remove tempId entry if present, then insert server entity
-    const hasTemp = (() => {
-      try { return JSON.stringify(data).includes(tempId); } catch { return true; }
-    })();
+    // Check if tempId exists in any page using DataUtils
+    const hasTemp = data.pages.some(page => DataUtils.isPageIncludesEntity(page, tempId));
     if (hasTemp) this.deleteMessage(chatId, tempId);
     this.insertMessage({ ...serverMessage, isOptimistic: false });
+    
+    // Notify reconciliation complete
+    onReconciled?.(serverMessage);
+    // Emit domain event for observability
+    try {
+      emitTyped(EVENT.chat.MESSAGE_RECONCILED, { messageId: serverMessage.id, tempId, chatId });
+    } catch { /* ignore emit errors */ }
   }
 
   // --- Offline Mutation Methods (Pattern B Outbox) ---
@@ -229,23 +243,23 @@ export class ChatRepository {
     }
 
     const queryKey = this.#keys.messages(chatId);
-    const previousData = getQueryData(queryKey);
+    this.#takeSnapshot(mutation.mutationId, queryKey);
     this.deleteMessage(chatId, messageId);
 
     try {
       const { NetworkService } = await import('@/modules/network');
       await NetworkService.delete(`/chat/messages/${messageId}`);
+      this.#discardSnapshot(mutation.mutationId);
       return { success: true, data: null };
     } catch (err) {
       const code = this.#mapErrorToCode(err);
       if (code === DomainErrorCode.UNAUTHORIZED || code === DomainErrorCode.VALIDATION_FAILED) {
-        if (previousData !== undefined) {
-          setQueryData(queryKey, previousData);
-        }
+        this.#restoreSnapshot(mutation.mutationId);
         return { success: false, error: err, code };
       }
       if (code === DomainErrorCode.NETWORK_ERROR || code === DomainErrorCode.SERVER_ERROR) {
         await this.#outbox.enqueue(mutation);
+        this.#discardSnapshot(mutation.mutationId);
         return { success: false, error: err, code };
       }
       throw err;
@@ -272,21 +286,23 @@ export class ChatRepository {
     }
 
     const queryKey = this.#keys.messages(chatId);
-    const previousData = getQueryData(queryKey);
+    this.#takeSnapshot(mutation.mutationId, queryKey);
     this.setMessageSeen(chatId, messageId);
 
     try {
       const { NetworkService } = await import('@/modules/network');
       await NetworkService.post(`/chat/messages/${messageId}/seen`);
+      this.#discardSnapshot(mutation.mutationId);
       return { success: true, data: null };
     } catch (err) {
       const code = this.#mapErrorToCode(err);
       if (code === DomainErrorCode.UNAUTHORIZED || code === DomainErrorCode.VALIDATION_FAILED) {
-        if (previousData !== undefined) setQueryData(queryKey, previousData);
+        this.#restoreSnapshot(mutation.mutationId);
         return { success: false, error: err, code };
       }
       if (code === DomainErrorCode.NETWORK_ERROR || code === DomainErrorCode.SERVER_ERROR) {
         await this.#outbox.enqueue(mutation);
+        this.#discardSnapshot(mutation.mutationId);
         return { success: false, error: err, code };
       }
       throw err;
@@ -309,6 +325,23 @@ export class ChatRepository {
 
   destroy() {
     this.#outbox.destroy();
+    this.#snapshotMap.clear();
+  }
+
+  #takeSnapshot(mutationId, queryKey) {
+    this.#snapshotMap.set(mutationId, { queryKey, data: getQueryData(queryKey) });
+  }
+
+  #restoreSnapshot(mutationId) {
+    const snapshot = this.#snapshotMap.get(mutationId);
+    if (snapshot) {
+      setQueryData(snapshot.queryKey, snapshot.data);
+      this.#snapshotMap.delete(mutationId);
+    }
+  }
+
+  #discardSnapshot(mutationId) {
+    this.#snapshotMap.delete(mutationId);
   }
 
   #mapErrorToCode(err) {

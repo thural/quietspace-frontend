@@ -9,6 +9,7 @@ export const EVENT = Object.freeze({
     MESSAGE: 'chat:message',
     MESSAGE_SEEN: 'chat:message:seen',
     MESSAGE_DELETED: 'chat:message:deleted',
+    MESSAGE_RECONCILED: 'chat:message:reconciled',
     UNREAD_COUNT_CHANGED: 'chat:unread-count-changed',
     TYPING_START: 'chat:typing:start',
     TYPING_STOP: 'chat:typing:stop',
@@ -20,6 +21,7 @@ export const EVENT = Object.freeze({
     POST_CREATED: 'feed:post:created',
     POST_UPDATED: 'feed:post:updated',
     POST_DELETED: 'feed:post:deleted',
+    POST_RECONCILED: 'feed:post:reconciled',
     POST_LIKED: 'feed:post:liked',
     POST_REPOSTED: 'feed:post:reposted',
     COMMENT_CREATED: 'feed:comment:created',
@@ -124,6 +126,19 @@ export const EVENT = Object.freeze({
  * @typedef {Object} ChatLeftPayload
  * @property {string} chatId
  * @property {string} userId
+ */
+
+/**
+ * @typedef {Object} ChatMessageReconciledPayload
+ * @property {string} messageId
+ * @property {string} tempId
+ * @property {string} chatId
+ */
+
+/**
+ * @typedef {Object} FeedPostReconciledPayload
+ * @property {string} postId
+ * @property {string} tempId
  */
 
 /**
