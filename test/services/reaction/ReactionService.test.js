@@ -30,7 +30,7 @@ describe('ReactionService', () => {
 
       const result = await reactionService.toggleReaction(reactionBody);
 
-      expect(postRequestsMock.fetchReaction).toHaveBeenCalledWith(reactionBody);
+      expect(postRequestsMock.fetchReaction).toHaveBeenCalledWith(reactionBody, expect.objectContaining({ signal: expect.any(Object) }));
       expect(reactionRepository.invalidatePostCache).toHaveBeenCalledWith('p1');
       expect(reactionRepository.invalidateFeedCache).toHaveBeenCalled();
       expect(result).toEqual({ success: true, data: mockResult });
