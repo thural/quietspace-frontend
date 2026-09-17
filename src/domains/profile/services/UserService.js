@@ -14,14 +14,17 @@ import { buildPageParams } from "@/modules/fetch";
 
 export class UserService {
   #repo;
+  #abortController;
 
   constructor(repository = userRepository) {
     this.#repo = repository;
+    this.#abortController = new AbortController();
+    this.signal = this.#abortController.signal;
   }
 
-  async getCurrentUser() {
+  async getCurrentUser({ signal } = {}) {
     try {
-      const data = await fetchUser();
+      const data = await fetchUser({ signal: signal || this.signal });
       this.#repo.setCurrentUser(data);
       return { success: true, data };
     } catch (error) {
@@ -33,9 +36,9 @@ export class UserService {
     }
   }
 
-  async queryUsers(queryText) {
+  async queryUsers(queryText, { signal } = {}) {
     try {
-      const data = await fetchUsersByQuery(queryText);
+      const data = await fetchUsersByQuery(queryText, { signal: signal || this.signal });
       return { success: true, data };
     } catch (error) {
       return {
@@ -46,9 +49,9 @@ export class UserService {
     }
   }
 
-  async getUserById(userId) {
+  async getUserById(userId, { signal } = {}) {
     try {
-      const data = await fetchUserById(userId);
+      const data = await fetchUserById(userId, { signal: signal || this.signal });
       this.#repo.setUserById(userId, data);
       return { success: true, data };
     } catch (error) {
@@ -60,10 +63,10 @@ export class UserService {
     }
   }
 
-  async getFollowers(userId, pageParam = 0) {
+  async getFollowers(userId, pageParam = 0, { signal } = {}) {
     try {
       const pageParams = buildPageParams(pageParam, 9);
-      const data = await fetchFollowers(userId, pageParams);
+      const data = await fetchFollowers(userId, pageParams, { signal: signal || this.signal });
       this.#repo.setFollowers(userId, data);
       return { success: true, data };
     } catch (error) {
@@ -75,10 +78,10 @@ export class UserService {
     }
   }
 
-  async getFollowings(userId, pageParam = 0) {
+  async getFollowings(userId, pageParam = 0, { signal } = {}) {
     try {
       const pageParams = buildPageParams(pageParam, 9);
-      const data = await fetchFollowings(userId, pageParams);
+      const data = await fetchFollowings(userId, pageParams, { signal: signal || this.signal });
       this.#repo.setFollowings(userId, data);
       return { success: true, data };
     } catch (error) {
@@ -90,9 +93,9 @@ export class UserService {
     }
   }
 
-  async toggleFollow(userId) {
+  async toggleFollow(userId, { signal } = {}) {
     try {
-      const data = await fetchToggleFollow(userId);
+      const data = await fetchToggleFollow(userId, { signal: signal || this.signal });
       this.#repo.invalidateFollowingsCache(userId);
       this.#repo.invalidateFollowersCache(userId);
       const nowFollowing = data?.following ?? data?.isFollowing ?? true;
@@ -111,9 +114,9 @@ export class UserService {
     }
   }
 
-  async blockUser(userId) {
+  async blockUser(userId, { signal } = {}) {
     try {
-      const data = await fetchBlockUserById(userId);
+      const data = await fetchBlockUserById(userId, { signal: signal || this.signal });
       this.#repo.invalidateFollowingsCache(userId);
       this.#repo.invalidateFollowersCache(userId);
       return { success: true, data };
@@ -126,7 +129,15 @@ export class UserService {
     }
   }
 
-  destroy() {}
+  abort() {
+    this.#abortController.abort();
+    this.#abortController = new AbortController();
+    this.signal = this.#abortController.signal;
+  }
+
+  destroy() {
+    this.abort();
+  }
 }
 
 export const userService = new UserService();

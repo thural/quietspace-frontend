@@ -77,7 +77,7 @@ describe('UserService', () => {
 
       const result = await userService.queryUsers('test');
 
-      expect(userRequestsMock.fetchUsersByQuery).toHaveBeenCalledWith('test');
+      expect(userRequestsMock.fetchUsersByQuery).toHaveBeenCalledWith('test', expect.objectContaining({ signal: expect.any(Object) }));
       expect(result).toEqual({ success: true, data: mockUsers });
     });
 
@@ -98,7 +98,7 @@ describe('UserService', () => {
 
       const result = await userService.getUserById('u1');
 
-      expect(userRequestsMock.fetchUserById).toHaveBeenCalledWith('u1');
+      expect(userRequestsMock.fetchUserById).toHaveBeenCalledWith('u1', expect.objectContaining({ signal: expect.any(Object) }));
       expect(userRepository.setUserById).toHaveBeenCalledWith('u1', mockUser);
       expect(result).toEqual({ success: true, data: mockUser });
     });
@@ -120,7 +120,7 @@ describe('UserService', () => {
 
       const result = await userService.getFollowers('u1', 0);
 
-      expect(userRequestsMock.fetchFollowers).toHaveBeenCalledWith('u1', '?page=0&size=9');
+      expect(userRequestsMock.fetchFollowers).toHaveBeenCalledWith('u1', '?page=0&size=9', expect.objectContaining({ signal: expect.any(Object) }));
       expect(userRepository.setFollowers).toHaveBeenCalledWith('u1', mockFollowers);
       expect(result).toEqual({ success: true, data: mockFollowers });
     });
@@ -142,7 +142,7 @@ describe('UserService', () => {
 
       const result = await userService.getFollowings('u1', 0);
 
-      expect(userRequestsMock.fetchFollowings).toHaveBeenCalledWith('u1', '?page=0&size=9');
+      expect(userRequestsMock.fetchFollowings).toHaveBeenCalledWith('u1', '?page=0&size=9', expect.objectContaining({ signal: expect.any(Object) }));
       expect(userRepository.setFollowings).toHaveBeenCalledWith('u1', mockFollowings);
       expect(result).toEqual({ success: true, data: mockFollowings });
     });
@@ -164,7 +164,7 @@ describe('UserService', () => {
 
       const result = await userService.toggleFollow('u2');
 
-      expect(userRequestsMock.fetchToggleFollow).toHaveBeenCalledWith('u2');
+      expect(userRequestsMock.fetchToggleFollow).toHaveBeenCalledWith('u2', expect.objectContaining({ signal: expect.any(Object) }));
       expect(userRepository.invalidateFollowingsCache).toHaveBeenCalledWith('u2');
       expect(userRepository.invalidateFollowersCache).toHaveBeenCalledWith('u2');
       expect(emit).toHaveBeenCalledWith(EVENT.USER_FOLLOWED, { userId: 'u2', followedAt: expect.any(Number) });
@@ -197,7 +197,7 @@ describe('UserService', () => {
 
       const result = await userService.blockUser('u2');
 
-      expect(userRequestsMock.fetchBlockUserById).toHaveBeenCalledWith('u2');
+      expect(userRequestsMock.fetchBlockUserById).toHaveBeenCalledWith('u2', expect.objectContaining({ signal: expect.any(Object) }));
       expect(userRepository.invalidateFollowingsCache).toHaveBeenCalledWith('u2');
       expect(userRepository.invalidateFollowersCache).toHaveBeenCalledWith('u2');
       expect(result).toEqual({ success: true, data: mockResult });
