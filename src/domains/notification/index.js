@@ -1,6 +1,7 @@
 import { NotificationService, notificationService } from './services/NotificationService.js';
 import { useNotificationStore } from './stores/useNotificationStore.js';
 import { notificationRepository } from './repository/notificationRepository.js';
+import { DLQNotificationService, dlqNotificationService } from '@/modules/notification/DLQNotificationService.js';
 
 /** @type {import('@/core/events/DomainEvents').DomainModule} */
 export const notificationDomainModule = {
@@ -9,7 +10,7 @@ export const notificationDomainModule = {
     registerNotificationServices(registry);
   },
 
-  /** Mount: connect notification sockets, hydrate caches */
+  /** Mount: connect notification sockets, hydrate caches, init DLQ notifications */
   async mount(registry) {
     const stomp = registry.get('stomp');
     const connectivity = registry.get('connectivity');
@@ -26,11 +27,14 @@ export const notificationDomainModule = {
       }
     }
     
+    // Initialize DLQ notification service
+    dlqNotificationService.init?.();
+    
     // Hydrate notifications from persistence
     await notificationRepository.hydrateFromPersistence?.();
   },
 
-  /** Unmount: disconnect notification sockets, clear caches */
+  /** Unmount: disconnect notification sockets, clear caches, destroy DLQ service */
   async unmount(registry) {
     const stomp = registry.get('stomp');
     
@@ -39,6 +43,7 @@ export const notificationDomainModule = {
       stomp.unsubscribe('/topic/notifications');
     }
     
+    dlqNotificationService.destroy?.();
     await notificationRepository.clearEphemeralCache?.();
   },
 
@@ -54,7 +59,9 @@ export default notificationDomainModule;
 export { NotificationService, notificationService };
 export { useNotificationStore };
 export { notificationRepository };
+export { DLQNotificationService, dlqNotificationService };
 
 export function registerNotificationServices(registry) {
   registry.register('notification', notificationService);
+  registry.register('dlqNotification', dlqNotificationService);
 }

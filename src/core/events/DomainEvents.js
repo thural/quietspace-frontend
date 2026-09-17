@@ -58,6 +58,7 @@ export const EVENT = Object.freeze({
     WS_CONNECTED: 'system:ws:connected',
     WS_DISCONNECTED: 'system:ws:disconnected',
     ERROR: 'system:error',
+    DLQ_ENTRY_ADDED: 'system:dlq:entry-added',
   },
 });
 
@@ -139,6 +140,16 @@ export const EVENT = Object.freeze({
  * @typedef {Object} FeedPostReconciledPayload
  * @property {string} postId
  * @property {string} tempId
+ */
+
+/**
+ * @typedef {Object} SystemDlqEntryAddedPayload
+ * @property {string} mutationId
+ * @property {string} type
+ * @property {string} message
+ * @property {number} status
+ * @property {string} domainName
+ * @property {number} timestamp
  */
 
 /**

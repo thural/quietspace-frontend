@@ -4,6 +4,7 @@
  */
 import { PersistenceService } from '@/modules/persistence';
 import { ConnectivityService } from '@/modules/connectivity';
+import { EVENT, emitTyped } from '@/core/EventBus';
 // CONFLICT_STRATEGY reserved for future deterministic replay (serverTimestamp vs clientTimestamp)
 
 const STORE_NAME = 'outbox';
@@ -245,19 +246,22 @@ export class OfflineQueue {
       },
       failedAt: Date.now(),
       attempts: mutation.retryCount || 0,
-      status: 'dead-lettered'
+      status: 'dead-lettered',
+      domainName: this.domainName,
     };
 
     await db.delete(this.storeName, mutation.id);
     await db.put(DLQ_STORE_NAME, dlqEntry);
-    // Also emit event for UI notification
+    // Emit DLQ event for UI notification
     try {
-      const { EVENT, emitTyped } = await import('@/core/events/DomainEvents.js');
-      emitTyped(EVENT.system.ERROR, {
-        message: `Mutation ${mutation.type} failed: ${error.message}`,
-        code: error.code || error.status,
+      emitTyped(EVENT.system.DLQ_ENTRY_ADDED, {
         mutationId: mutation.mutationId,
-        status: 'dead-lettered'
+        type: mutation.type,
+        message: error.message,
+        status: error.status,
+        code: error.code || error.status,
+        domainName: this.domainName,
+        timestamp: Date.now(),
       });
     } catch { /* ignore emit errors */ }
   }
