@@ -450,39 +450,6 @@ export class ChatService {
 | **Domain Unmount** | Domain `unmount()` MUST call `service.abort()` for all domain services |
 | **destroy() Contract** | `destroy()` MUST call `abort()` for cleanup |
 
----
-
-## Rule 10: Testing & Mocking Specification
-
-Every `L2` service must provide a standardized mock contract so Presenters and Factories can be unit-tested without complex module stubbing.
-
-### Mock Factory Requirements
-
-- `createMock<ServiceName>(overrides = {})`: Returns a mock instance that respects the service contract (same methods, same normalized return types).
-- **Default Behavior:** Mock instances return successful empty results (`{ success: true, data: null }`) unless overridden.
-- **Error Simulation:** Overrides must allow injecting failure states (`{ success: false, error: ... }`) for error-boundary testing.
-
-### Example Mock Contract
-
-```javascript
-export function createMockFeedService(overrides = {}) {
-  return {
-    load: async () => ({ success: true, data: [] }),
-    post: async () => ({ success: true, data: null }),
-    destroy: () => {},
-    ...overrides,
-  };
-}
-```
-
-### Testing Rules
-
-- **Presenter Tests:** Must inject mock services via `presenter.injectServices({ feed: createMockFeedService() })`. Never import real service instances.
-- **Service Tests:** Must test domain logic in isolation by mocking Tier 2 modules (`network`, `cache`) via their facade mocks, not by mocking global state directly.
-- **Integration Tests:** Must verify the full pipeline (`bootstrap` → `ServiceRegistry` → `Factory` → `Presenter`) to ensure DI contracts are preserved.
-
----
-
 ## Enforcement Checklist
 
 Before committing any service file, verify:

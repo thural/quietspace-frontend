@@ -250,16 +250,16 @@ export function resolveConflict(mutation, serverResponse, strategy = CONFLICT_ST
 
 ---
 
-## Rule 6: Offline Queue Implementation
+## Rule 7: Offline Queue Implementation
 
-### 6.1 OfflineQueue Requirements
+### 7.1 OfflineQueue Requirements
 - **Required**: `OfflineQueue` MUST use lazy IndexedDB initialization (`#getDB()`)
 - **Required**: Mutations MUST include `idempotentKey`, `mutationId`, `clientTimestamp`
 - **Required**: Auto-flush on `ConnectivityService.onChange(isOnline => true)`
 - **Required**: Mutations flushed in `clientTimestamp` order
 - **Required**: Failed mutations requeued with exponential backoff (max 30s)
 
-### 6.2 Mutation Schema (Enforced)
+### 7.2 Mutation Schema (Enforced)
 ```javascript
 {
   type: 'chat:sendMessage',           // domain:action (required)
@@ -274,7 +274,7 @@ export function resolveConflict(mutation, serverResponse, strategy = CONFLICT_ST
 }
 ```
 
-### 6.3 Forbidden in Offline Queue
+### 7.3 Forbidden in Offline Queue
 - ❌ Missing `idempotentKey` — required for deduplication
 - ❌ Missing `clientTimestamp` — required for conflict resolution
 - ❌ Missing `mutationId` — required for unique identification
@@ -282,14 +282,14 @@ export function resolveConflict(mutation, serverResponse, strategy = CONFLICT_ST
 
 ---
 
-## Rule 7: Cross-Domain Synchronization
+## Rule 8: Cross-Domain Synchronization
 
-### 7.1 EventBus for Cross-Domain Events
+### 8.1 EventBus for Cross-Domain Events
 - **Required**: All cross-domain communication MUST go through EventBus
 - **Required**: Use `EVENT.*` constants from `DomainEvents.js`
 - **Forbidden**: Direct imports between domains (`@/domains/chat` → `@/domains/feed`)
 
-### 7.2 Event-Driven Cross-Domain Sync
+### 8.2 Event-Driven Cross-Domain Sync
 | Source Domain | Event | Consumer Domain | Handler |
 |---------------|-------|-----------------|---------|
 | `auth` | `USER_SIGNED_OUT` | `chat`, `feed`, `notification` | `resetAllDomains()`, clear stores |
@@ -300,9 +300,9 @@ export function resolveConflict(mutation, serverResponse, strategy = CONFLICT_ST
 
 ---
 
-## Rule 7: Presenter Unidirectional Data Flow
+## Rule 9: Presenter Unidirectional Data Flow
 
-### 7.1 State Derivation (Enforced)
+### 9.1 State Derivation (Enforced)
 - **Required**: Presenters MUST derive domain data via `deriveFromStore(key, deriveFn, defaultValue)`
 - **Forbidden**: Presenters holding isolated copies of domain data
 - **Required**: Local `this.state` MUST only hold UI state (loading, error, modal flags)
@@ -320,15 +320,15 @@ onInit() {
 }
 ```
 
-### 7.2 State Source Tracking
+### 9.2 State Source Tracking
 - **Required**: Presenters MUST track state sources via `this._stateSources`
 - **Required**: `getStateSource(key)` MUST return `'store'`, `'store-fallback'`, or `'local'`
 
 ---
 
-## Rule 8: Optimistic Updates & Offline Support
+## Rule 10: Optimistic Updates & Offline Support
 
-### 8.1 Optimistic Update Pattern (Required)
+### 10.1 Optimistic Update Pattern (Required)
 1. **Immediate** cache/store update for instant UI feedback
 2. **Async** network request
 3. **On success**: Replace optimistic data with server response
@@ -360,18 +360,18 @@ async sendMessage(message) {
 
 ---
 
-## Rule 8: Cross-Domain Communication
+## Rule 11: Cross-Domain Communication
 
-### 8.1 Allowed Patterns
+### 11.1 Allowed Patterns
 1. **EventBus** (decoupled): `emitTyped(EVENT.chat.MESSAGE, payload)` → `onTyped(EVENT.chat.MESSAGE, handler)`
 2. **ServiceRegistry DI** (explicit): `bootstrap.js` wires cross-domain service dependencies
 
-### 8.2 Forbidden Patterns
+### 11.2 Forbidden Patterns
 - ❌ Direct imports: `import { useChatStore } from '@/domains/chat/stores'`
 - ❌ Direct service calls: `import { chatService } from '@/domains/chat/services'`
 - ❌ ServiceRegistry access in domain modules: `ServiceRegistry.get('chat')`
 
-### 8.3 Bootstrap Wiring (Only Place for Cross-Domain Wiring)
+### 11.3 Bootstrap Wiring (Only Place for Cross-Domain Wiring)
 ```javascript
 // bootstrap.js — ONLY place for cross-domain wiring
 const { store, notification, chatMessaging, chatQuery, search, auth, chat, post, user, post } = ServiceRegistry.getAll();
