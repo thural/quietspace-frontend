@@ -27,7 +27,7 @@ describe('FeedService', () => {
 
       const result = await feedService.loadFeed(0);
 
-      expect(postRequestsMock.fetchPosts).toHaveBeenCalledWith(0);
+      expect(postRequestsMock.fetchPosts).toHaveBeenCalledWith(0, expect.objectContaining({ signal: expect.any(Object) }));
       expect(postRepository.setFeed).toHaveBeenCalledWith(mockFeed);
       expect(result).toEqual({ success: true, data: mockFeed });
     });

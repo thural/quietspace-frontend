@@ -4,14 +4,17 @@ import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 
 export class FeedService {
   #repo;
+  #abortController;
 
   constructor(repository = postRepository) {
     this.#repo = repository;
+    this.#abortController = new AbortController();
+    this.signal = this.#abortController.signal;
   }
 
-  async loadFeed(pageParam = 0) {
+  async loadFeed(pageParam = 0, { signal } = {}) {
     try {
-      const data = await fetchPosts(pageParam);
+      const data = await fetchPosts(pageParam, { signal: signal || this.signal });
       this.#repo.setFeed(data);
       return { success: true, data };
     } catch (error) {
@@ -23,7 +26,15 @@ export class FeedService {
     }
   }
 
-  destroy() {}
+  abort() {
+    this.#abortController.abort();
+    this.#abortController = new AbortController();
+    this.signal = this.#abortController.signal;
+  }
+
+  destroy() {
+    this.abort();
+  }
 }
 
 export const feedService = new FeedService();

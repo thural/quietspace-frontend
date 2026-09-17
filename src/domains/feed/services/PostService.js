@@ -17,15 +17,18 @@ import { buildPageParams } from "@/modules/fetch";
 
 export class PostService {
   #repo;
+  #abortController;
 
   constructor(repository = postRepository) {
     this.#repo = repository;
+    this.#abortController = new AbortController();
+    this.signal = this.#abortController.signal;
   }
 
-  async getPagedPosts(pageParam = 0) {
+  async getPagedPosts(pageParam = 0, { signal } = {}) {
     try {
       const pageParams = buildPageParams(pageParam, 9);
-      const data = await fetchPosts(pageParams);
+      const data = await fetchPosts(pageParams, { signal: signal || this.signal });
       this.#repo.setFeed(data);
       return { success: true, data };
     } catch (error) {
@@ -37,9 +40,9 @@ export class PostService {
     }
   }
 
-  async getPostById(postId) {
+  async getPostById(postId, { signal } = {}) {
     try {
-      const data = await fetchPostById(postId);
+      const data = await fetchPostById(postId, { signal: signal || this.signal });
       this.#repo.setPostById(postId, data);
       return { success: true, data };
     } catch (error) {
@@ -51,10 +54,10 @@ export class PostService {
     }
   }
 
-  async getPostsByUserId(userId, pageParam = 0) {
+  async getPostsByUserId(userId, pageParam = 0, { signal } = {}) {
     try {
       const pageParams = buildPageParams(pageParam, 9);
-      const data = await fetchPostsByUserId(userId, pageParams);
+      const data = await fetchPostsByUserId(userId, pageParams, { signal: signal || this.signal });
       this.#repo.setUserPosts(userId, data);
       return { success: true, data };
     } catch (error) {
@@ -66,10 +69,10 @@ export class PostService {
     }
   }
 
-  async getRepliedPostsByUserId(userId, pageParam = 0) {
+  async getRepliedPostsByUserId(userId, pageParam = 0, { signal } = {}) {
     try {
       const pageParams = buildPageParams(pageParam, 9);
-      const data = await fetchRepliedPostsByUserId(userId, pageParams);
+      const data = await fetchRepliedPostsByUserId(userId, pageParams, { signal: signal || this.signal });
       this.#repo.setRepliedPosts(userId, data);
       return { success: true, data };
     } catch (error) {
@@ -81,10 +84,10 @@ export class PostService {
     }
   }
 
-  async getSavedPostsByUserId(userId, pageParam = 0) {
+  async getSavedPostsByUserId(userId, pageParam = 0, { signal } = {}) {
     try {
       const pageParams = buildPageParams(pageParam, 9);
-      const data = await fetchSavedPostsByUser(pageParams);
+      const data = await fetchSavedPostsByUser(pageParams, { signal: signal || this.signal });
       this.#repo.setSavedPosts(data);
       return { success: true, data };
     } catch (error) {
@@ -96,9 +99,9 @@ export class PostService {
     }
   }
 
-  async createPost(postData) {
+  async createPost(postData, { signal } = {}) {
     try {
-      const data = await fetchCreatePost(postData);
+      const data = await fetchCreatePost(postData, { signal: signal || this.signal });
       this.#repo.insertPost(data);
       emit(EVENT.POST_CREATED, { post: data, source: 'self' });
       return { success: true, data };
@@ -111,9 +114,9 @@ export class PostService {
     }
   }
 
-  async editPost(postData, postId) {
+  async editPost(postData, postId, { signal } = {}) {
     try {
-      const data = await fetchEditPost(postData, postId);
+      const data = await fetchEditPost(postData, postId, { signal: signal || this.signal });
       this.#repo.updatePost(data);
       emit(EVENT.POST_UPDATED, { postId, post: data });
       return { success: true, data };
@@ -126,9 +129,9 @@ export class PostService {
     }
   }
 
-  async deletePost(postId) {
+  async deletePost(postId, { signal } = {}) {
     try {
-      const data = await fetchDeletePost(postId);
+      const data = await fetchDeletePost(postId, { signal: signal || this.signal });
       this.#repo.removePost(postId);
       emit(EVENT.POST_DELETED, { postId });
       return { success: true, data };
@@ -141,9 +144,9 @@ export class PostService {
     }
   }
 
-  async savePost(postId) {
+  async savePost(postId, { signal } = {}) {
     try {
-      const data = await fetchSavePost(postId);
+      const data = await fetchSavePost(postId, { signal: signal || this.signal });
       return { success: true, data };
     } catch (error) {
       return {
@@ -154,9 +157,9 @@ export class PostService {
     }
   }
 
-  async queryPosts(queryText) {
+  async queryPosts(queryText, { signal } = {}) {
     try {
-      const data = await fetchPostQuery(queryText);
+      const data = await fetchPostQuery(queryText, { signal: signal || this.signal });
       return { success: true, data };
     } catch (error) {
       return {
@@ -167,7 +170,15 @@ export class PostService {
     }
   }
 
-  destroy() {}
+  abort() {
+    this.#abortController.abort();
+    this.#abortController = new AbortController();
+    this.signal = this.#abortController.signal;
+  }
+
+  destroy() {
+    this.abort();
+  }
 }
 
 export const postService = new PostService();

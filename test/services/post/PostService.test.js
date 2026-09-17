@@ -57,7 +57,7 @@ describe('PostService', () => {
 
       const result = await postService.getPagedPosts(1);
 
-      expect(postRequestsMock.fetchPosts).toHaveBeenCalledWith('?page=1&size=9');
+      expect(postRequestsMock.fetchPosts).toHaveBeenCalledWith('?page=1&size=9', expect.objectContaining({ signal: expect.any(Object) }));
       expect(postRepository.setFeed).toHaveBeenCalledWith(mockPosts);
       expect(result).toEqual({ success: true, data: mockPosts });
     });
@@ -80,7 +80,7 @@ describe('PostService', () => {
 
       const result = await postService.getPostById('p1');
 
-      expect(postRequestsMock.fetchPostById).toHaveBeenCalledWith('p1');
+      expect(postRequestsMock.fetchPostById).toHaveBeenCalledWith('p1', expect.objectContaining({ signal: expect.any(Object) }));
       expect(postRepository.setPostById).toHaveBeenCalledWith('p1', mockPost);
       expect(result).toEqual({ success: true, data: mockPost });
     });
@@ -102,7 +102,7 @@ describe('PostService', () => {
 
       const result = await postService.getPostsByUserId('u1', 0);
 
-      expect(postRequestsMock.fetchPostsByUserId).toHaveBeenCalledWith('u1', '?page=0&size=9');
+      expect(postRequestsMock.fetchPostsByUserId).toHaveBeenCalledWith('u1', '?page=0&size=9', expect.objectContaining({ signal: expect.any(Object) }));
       expect(postRepository.setUserPosts).toHaveBeenCalledWith('u1', mockPosts);
       expect(result).toEqual({ success: true, data: mockPosts });
     });
@@ -115,7 +115,7 @@ describe('PostService', () => {
 
       const result = await postService.getRepliedPostsByUserId('u1', 0);
 
-      expect(postRequestsMock.fetchRepliedPostsByUserId).toHaveBeenCalledWith('u1', '?page=0&size=9');
+      expect(postRequestsMock.fetchRepliedPostsByUserId).toHaveBeenCalledWith('u1', '?page=0&size=9', expect.objectContaining({ signal: expect.any(Object) }));
       expect(postRepository.setRepliedPosts).toHaveBeenCalledWith('u1', mockPosts);
       expect(result).toEqual({ success: true, data: mockPosts });
     });
@@ -128,7 +128,7 @@ describe('PostService', () => {
 
       const result = await postService.getSavedPostsByUserId('u1', 0);
 
-      expect(postRequestsMock.fetchSavedPostsByUser).toHaveBeenCalledWith('?page=0&size=9');
+      expect(postRequestsMock.fetchSavedPostsByUser).toHaveBeenCalledWith('?page=0&size=9', expect.objectContaining({ signal: expect.any(Object) }));
       expect(postRepository.setSavedPosts).toHaveBeenCalledWith(mockPosts);
       expect(result).toEqual({ success: true, data: mockPosts });
     });
@@ -142,7 +142,7 @@ describe('PostService', () => {
 
       const result = await postService.createPost(postData);
 
-      expect(postRequestsMock.fetchCreatePost).toHaveBeenCalledWith(postData);
+      expect(postRequestsMock.fetchCreatePost).toHaveBeenCalledWith(postData, expect.objectContaining({ signal: expect.any(Object) }));
       expect(postRepository.insertPost).toHaveBeenCalledWith(createdPost);
       expect(emit).toHaveBeenCalledWith(EVENT.POST_CREATED, { post: createdPost, source: 'self' });
       expect(result).toEqual({ success: true, data: createdPost });
@@ -166,7 +166,7 @@ describe('PostService', () => {
 
       const result = await postService.editPost(postData, 'p1');
 
-      expect(postRequestsMock.fetchEditPost).toHaveBeenCalledWith(postData, 'p1');
+      expect(postRequestsMock.fetchEditPost).toHaveBeenCalledWith(postData, 'p1', expect.objectContaining({ signal: expect.any(Object) }));
       expect(postRepository.updatePost).toHaveBeenCalledWith(updatedPost);
       expect(emit).toHaveBeenCalledWith(EVENT.POST_UPDATED, { postId: 'p1', post: updatedPost });
       expect(result).toEqual({ success: true, data: updatedPost });
@@ -188,7 +188,7 @@ describe('PostService', () => {
 
       const result = await postService.deletePost('p1');
 
-      expect(postRequestsMock.fetchDeletePost).toHaveBeenCalledWith('p1');
+      expect(postRequestsMock.fetchDeletePost).toHaveBeenCalledWith('p1', expect.objectContaining({ signal: expect.any(Object) }));
       expect(postRepository.removePost).toHaveBeenCalledWith('p1');
       expect(emit).toHaveBeenCalledWith(EVENT.POST_DELETED, { postId: 'p1' });
       expect(result).toEqual({ success: true, data: { deleted: true } });
@@ -210,7 +210,7 @@ describe('PostService', () => {
 
       const result = await postService.savePost('p1');
 
-      expect(postRequestsMock.fetchSavePost).toHaveBeenCalledWith('p1');
+      expect(postRequestsMock.fetchSavePost).toHaveBeenCalledWith('p1', expect.objectContaining({ signal: expect.any(Object) }));
       expect(result).toEqual({ success: true, data: { saved: true } });
     });
 
@@ -231,7 +231,7 @@ describe('PostService', () => {
 
       const result = await postService.queryPosts('test');
 
-      expect(postRequestsMock.fetchPostQuery).toHaveBeenCalledWith('test');
+      expect(postRequestsMock.fetchPostQuery).toHaveBeenCalledWith('test', expect.objectContaining({ signal: expect.any(Object) }));
       expect(result).toEqual({ success: true, data: mockResult });
     });
 
