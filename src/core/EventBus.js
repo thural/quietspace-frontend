@@ -161,6 +161,82 @@ function isLargePayload(detail) {
   }
 }
 
+const DEV_VALIDATION = process.env.NODE_ENV === 'development';
+
+// Lazy-load domain event schemas for dev-mode validation
+let _domainEventSchemas = null;
+async function getDomainEventSchemas() {
+  if (_domainEventSchemas) return _domainEventSchemas;
+  
+  try {
+    const [
+      { CHAT_EVENT_PAYLOADS },
+      { FEED_EVENT_PAYLOADS },
+      { AUTH_EVENT_PAYLOADS },
+      { NOTIFICATION_EVENT_PAYLOADS },
+      { PROFILE_EVENT_PAYLOADS },
+      { SEARCH_EVENT_PAYLOADS },
+      { SETTINGS_EVENT_PAYLOADS },
+    ] = await Promise.all([
+      import('@/domains/chat'),
+      import('@/domains/feed'),
+      import('@/domains/auth'),
+      import('@/domains/notification'),
+      import('@/domains/profile'),
+      import('@/domains/search'),
+      import('@/domains/settings'),
+    ]);
+    
+    _domainEventSchemas = {
+      ...(CHAT_EVENT_PAYLOADS || {}),
+      ...(FEED_EVENT_PAYLOADS || {}),
+      ...(AUTH_EVENT_PAYLOADS || {}),
+      ...(NOTIFICATION_EVENT_PAYLOADS || {}),
+      ...(PROFILE_EVENT_PAYLOADS || {}),
+      ...(SEARCH_EVENT_PAYLOADS || {}),
+      ...(SETTINGS_EVENT_PAYLOADS || {}),
+    };
+  } catch {
+    _domainEventSchemas = {};
+  }
+  return _domainEventSchemas;
+}
+
+let _schemasLoaded = false;
+async function ensureSchemasLoaded() {
+  if (!_schemasLoaded) {
+    await getDomainEventSchemas();
+    _schemasLoaded = true;
+  }
+}
+
+// Reference to the loaded schemas for validation
+let DOMAIN_EVENT_SCHEMAS = {};
+Object.defineProperty(globalThis, 'DOMAIN_EVENT_SCHEMAS', {
+  get() { return _domainEventSchemas; },
+  configurable: true,
+});
+
+function validatePayload(payload, schema) {
+  if (!schema) return true;
+  try {
+    if (typeof schema === 'object' && schema !== null) {
+      if (payload === null || payload === undefined) {
+        console.warn('[EventBus] Payload is null/undefined but schema expects object');
+        return false;
+      }
+      if (typeof payload !== 'object') {
+        console.warn('[EventBus] Payload is not an object');
+        return false;
+      }
+    }
+    return true;
+  } catch (err) {
+    console.warn('[EventBus] Payload validation error:', err);
+    return false;
+  }
+}
+
 function emit(eventName, detail = {}) {
   if (isLargePayload(detail)) {
     console.warn(
@@ -168,6 +244,17 @@ function emit(eventName, detail = {}) {
       `Store large data in L1 Global State and emit only IDs/metadata.`
     );
   }
+
+  // Dev-mode schema validation (async, non-blocking)
+  if (DEV_VALIDATION) {
+    ensureSchemasLoaded().then(() => {
+      const schema = DOMAIN_EVENT_SCHEMAS[eventName];
+      if (schema && !validatePayload(detail, schema)) {
+        console.warn(`[EventBus] Invalid payload for ${eventName}:`, detail);
+      }
+    });
+  }
+
   document.dispatchEvent(new CustomEvent(eventName, { detail }));
 }
 
