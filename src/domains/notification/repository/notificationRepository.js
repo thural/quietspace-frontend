@@ -14,6 +14,7 @@ export class NotificationRepository {
   #persistence = PersistenceService;
   #connectivity = ConnectivityService;
   #outbox = new OfflineQueue('notification', { persistence: this.#persistence, connectivity: this.#connectivity });
+  #snapshotMap = new Map();
 
   constructor() {
     this.#connectivity.onChange((isOnline) => {
@@ -170,6 +171,23 @@ export class NotificationRepository {
 
   destroy() {
     this.#outbox.destroy();
+    this.#snapshotMap.clear();
+  }
+
+  #takeSnapshot(mutationId, queryKey) {
+    this.#snapshotMap.set(mutationId, { queryKey, data: getQueryData(queryKey) });
+  }
+
+  #restoreSnapshot(mutationId) {
+    const snapshot = this.#snapshotMap.get(mutationId);
+    if (snapshot) {
+      setQueryData(snapshot.queryKey, snapshot.data);
+      this.#snapshotMap.delete(mutationId);
+    }
+  }
+
+  #discardSnapshot(mutationId) {
+    this.#snapshotMap.delete(mutationId);
   }
 
   #mapErrorToCode(err) {
