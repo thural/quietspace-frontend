@@ -4,10 +4,13 @@ import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 export class ChatQueryService {
   #repo;
   #userService;
+  #abortController;
 
   constructor(repository = chatRepository, userService = null) {
     this.#repo = repository;
     this.#userService = userService;
+    this.#abortController = new AbortController();
+    this.signal = this.#abortController.signal;
   }
 
   setUserService(userService) {
@@ -72,7 +75,15 @@ export class ChatQueryService {
     return { success: true, data: result.data?.content || [] };
   }
 
-  destroy() {}
+  abort() {
+    this.#abortController.abort();
+    this.#abortController = new AbortController();
+    this.signal = this.#abortController.signal;
+  }
+
+  destroy() {
+    this.abort();
+  }
 }
 
 export const chatQueryService = new ChatQueryService();

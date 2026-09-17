@@ -7,11 +7,14 @@ export class ChatMessagingService {
   #repo;
   #userService;
   #chatService;
+  #abortController;
 
   constructor(repository = chatRepository, userSvc = null, chatSvc = null) {
     this.#repo = repository;
     this.#userService = userSvc;
     this.#chatService = chatSvc;
+    this.#abortController = new AbortController();
+    this.signal = this.#abortController.signal;
   }
 
   setUserService(userSvc) {
@@ -241,7 +244,15 @@ export class ChatMessagingService {
     }
   }
 
-  destroy() {}
+  abort() {
+    this.#abortController.abort();
+    this.#abortController = new AbortController();
+    this.signal = this.#abortController.signal;
+  }
+
+  destroy() {
+    this.abort();
+  }
 }
 
 export const chatMessagingService = new ChatMessagingService();

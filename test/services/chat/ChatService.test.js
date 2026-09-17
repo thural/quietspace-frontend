@@ -41,7 +41,7 @@ describe('ChatService', () => {
 
       const result = await chatService.getChats('u1');
 
-      expect(chatRequestsMock.fetchChatByUserId).toHaveBeenCalledWith('u1');
+      expect(chatRequestsMock.fetchChatByUserId).toHaveBeenCalledWith('u1', expect.objectContaining({ signal: expect.any(Object) }));
       expect(chatRepository.setChats).toHaveBeenCalledWith(mockChats);
       expect(result).toEqual({ success: true, data: mockChats });
     });
@@ -64,7 +64,7 @@ describe('ChatService', () => {
 
       const result = await chatService.createChat(chatBody);
 
-      expect(chatRequestsMock.fetchCreateChat).toHaveBeenCalledWith(chatBody);
+      expect(chatRequestsMock.fetchCreateChat).toHaveBeenCalledWith(chatBody, expect.objectContaining({ signal: expect.any(Object) }));
       expect(chatRepository.insertInitChatCache).toHaveBeenCalledWith(mockChat);
       expect(result).toEqual({ success: true, data: mockChat });
     });
@@ -86,7 +86,7 @@ describe('ChatService', () => {
 
       const result = await chatService.getMessagesByChatId('c1', 0);
 
-      expect(messageRequestsMock.fetchMessages).toHaveBeenCalledWith('c1', '?page=0&size=9');
+      expect(messageRequestsMock.fetchMessages).toHaveBeenCalledWith('c1', '?page=0&size=9', expect.objectContaining({ signal: expect.any(Object) }));
       expect(chatRepository.setMessages).toHaveBeenCalledWith('c1', mockMessages);
       expect(result).toEqual({ success: true, data: mockMessages });
     });
@@ -107,7 +107,7 @@ describe('ChatService', () => {
 
       const result = await chatService.deleteChat('c1');
 
-      expect(chatRequestsMock.fetchDeleteChat).toHaveBeenCalledWith('c1');
+      expect(chatRequestsMock.fetchDeleteChat).toHaveBeenCalledWith('c1', expect.objectContaining({ signal: expect.any(Object) }));
       expect(chatRepository.removeChatCache).toHaveBeenCalledWith('c1');
       expect(result).toEqual({ success: true, data: { deleted: true } });
     });
