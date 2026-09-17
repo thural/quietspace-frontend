@@ -4,14 +4,17 @@ import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 
 export class RepostService {
   #repo;
+  #abortController;
 
   constructor(repository = postRepository) {
     this.#repo = repository;
+    this.#abortController = new AbortController();
+    this.signal = this.#abortController.signal;
   }
 
-  async createRepost(repostData) {
+  async createRepost(repostData, { signal } = {}) {
     try {
-      const data = await fetchCreateRepost(repostData);
+      const data = await fetchCreateRepost(repostData, { signal: signal || this.signal });
       this.#repo.insertPost(data);
       return { success: true, data };
     } catch (error) {
@@ -23,7 +26,15 @@ export class RepostService {
     }
   }
 
-  destroy() {}
+  abort() {
+    this.#abortController.abort();
+    this.#abortController = new AbortController();
+    this.signal = this.#abortController.signal;
+  }
+
+  destroy() {
+    this.abort();
+  }
 }
 
 export const repostService = new RepostService();

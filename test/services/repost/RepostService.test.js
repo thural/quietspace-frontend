@@ -28,7 +28,7 @@ describe('RepostService', () => {
 
       const result = await repostService.createRepost(repostData);
 
-      expect(postRequestsMock.fetchCreateRepost).toHaveBeenCalledWith(repostData);
+      expect(postRequestsMock.fetchCreateRepost).toHaveBeenCalledWith(repostData, expect.objectContaining({ signal: expect.any(Object) }));
       expect(postRepository.insertPost).toHaveBeenCalledWith(createdRepost);
       expect(result).toEqual({ success: true, data: createdRepost });
     });
