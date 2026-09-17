@@ -300,7 +300,9 @@ export function createMockFeedService(overrides = {}) {
 
 - Cache key arrays (e.g., `["posts", postId, "comments"]`) and infinite-page mutation algorithms (e.g., pushing to a specific page block) must be strictly isolated as private members inside `src/domains/<domain>/repository/*Repository.js`.
 - Domain Services must delegate state persistence to injected Repositories (e.g., `this.#repo.insertComment(data)`).
-- Cross-repo invalidation uses shared key builders (e.g., `postCacheKeys.byUser(userId)` from `PostRepository`).
+- **Cross-repo invalidation (Hybrid Approach — Option C):**
+  - **Intra-domain (same bounded context):** Use shared key builders exported from the owning Repository (e.g., `postCacheKeys.byUser(userId)` from `PostRepository` for `PostService`/`FeedService` internal use).
+  - **Cross-domain (different bounded contexts):** Use EventBus-driven invalidation instead of importing foreign cache keys. The owning domain emits a domain event (e.g., `EVENT.feed.POST_DELETED`), and dependent repositories subscribe via EventBus in their `mount()` lifecycle (e.g., `ReactionRepository` subscribes to `EVENT.feed.POST_DELETED` and calls `invalidateQueries(["posts", postId])` internally).
 
 ### Forbidden
 

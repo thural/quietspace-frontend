@@ -533,23 +533,54 @@ if (isClientError(err)) {
 - `OfflineQueue.clearDeadLetterQueue()` — removes all DLQ mutations
 - DLQ mutations are **not retried automatically** — they require manual resolution
 
-### Snapshot Mechanism
+### Snapshot Mechanism (Map keyed by mutationId)
 
-Repositories capture cache state before optimistic insert:
+Repositories capture cache state before optimistic insert using a `#snapshotMap` keyed by `mutationId`:
 
 ```javascript
-const previousFeed = getQueryData(this.#keys.feed);
+// Before optimistic mutation
+this.#takeSnapshot(mutation.mutationId, queryKey);
 this.insertPost(optimisticPost);
+
 // ... network call ...
-if (err.isClientError()) {
-  setQueryData(this.#keys.feed, previousFeed); // rollback
+if (code === DomainErrorCode.UNAUTHORIZED || code === DomainErrorCode.VALIDATION_FAILED) {
+  this.#restoreSnapshot(mutation.mutationId); // rollback
+  return { success: false, error: err, code };
+}
+if (code === DomainErrorCode.NETWORK_ERROR || code === DomainErrorCode.SERVER_ERROR) {
+  await this.#outbox.enqueue(mutation);
+  this.#discardSnapshot(mutation.mutationId); // cleanup
+  return { success: false, error: err, code };
+}
+// On success
+this.#discardSnapshot(mutation.mutationId);
+return { success: true, data: serverPost };
+```
+
+**Helper methods (in each Repository):**
+```javascript
+#takeSnapshot(mutationId, queryKey) {
+  this.#snapshotMap.set(mutationId, { queryKey, data: getQueryData(queryKey) });
+}
+
+#restoreSnapshot(mutationId) {
+  const snapshot = this.#snapshotMap.get(mutationId);
+  if (snapshot) {
+    setQueryData(snapshot.queryKey, snapshot.data);
+    this.#snapshotMap.delete(mutationId);
+  }
+}
+
+#discardSnapshot(mutationId) {
+  this.#snapshotMap.delete(mutationId);
 }
 ```
 
 **Properties:**
-- Local variables (not Map) — lightweight, no cleanup tracking needed
-- Single-mutation sequential protection (current usage pattern)
-- Restored via `setQueryData` on 4xx; never cleared on success (cache already updated by server confirm)
+- `Map<mutationId, { queryKey, data }>` — enables concurrent mutations, explicit lifecycle
+- Restored via `setQueryData` on 4xx (`UNAUTHORIZED`/`VALIDATION_FAILED`)
+- Discarded on success or enqueue (5xx/network)
+- Auto-cleared in `destroy()` for cleanup on sign-out
 
 ### tempId Reconciliation
 
