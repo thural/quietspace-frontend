@@ -44,7 +44,7 @@ describe('CommentService', () => {
 
       const result = await commentService.getCommentsByPostId('p1');
 
-      expect(commentRequestsMock.fetchCommentsByPostId).toHaveBeenCalledWith('p1');
+      expect(commentRequestsMock.fetchCommentsByPostId).toHaveBeenCalledWith('p1', expect.objectContaining({ signal: expect.any(Object) }));
       expect(commentRepository.setPostComments).toHaveBeenCalledWith('p1', mockComments);
       expect(result).toEqual({ success: true, data: mockComments });
     });
@@ -67,7 +67,7 @@ describe('CommentService', () => {
 
       const result = await commentService.getLatestComment('u1', 'p1');
 
-      expect(commentRequestsMock.fetchLatestComment).toHaveBeenCalledWith('u1', 'p1');
+      expect(commentRequestsMock.fetchLatestComment).toHaveBeenCalledWith('u1', 'p1', expect.objectContaining({ signal: expect.any(Object) }));
       expect(commentRepository.setPostComments).toHaveBeenCalledWith('p1', mockComment);
       expect(result).toEqual({ success: true, data: mockComment });
     });
@@ -90,7 +90,7 @@ describe('CommentService', () => {
 
       const result = await commentService.postComment(commentData);
 
-      expect(commentRequestsMock.fetchCreateComment).toHaveBeenCalledWith(commentData);
+      expect(commentRequestsMock.fetchCreateComment).toHaveBeenCalledWith(commentData, expect.objectContaining({ signal: expect.any(Object) }));
       expect(commentRepository.insertComment).toHaveBeenCalledWith('p1', createdComment);
       expect(emit).toHaveBeenCalledWith(EVENT.COMMENT_CREATED, { comment: createdComment, postId: 'p1' });
       expect(result).toEqual({ success: true, data: createdComment });
@@ -112,7 +112,7 @@ describe('CommentService', () => {
 
       const result = await commentService.deleteComment('c1', 'p1');
 
-      expect(commentRequestsMock.fetchDeleteComment).toHaveBeenCalledWith('c1');
+      expect(commentRequestsMock.fetchDeleteComment).toHaveBeenCalledWith('c1', expect.objectContaining({ signal: expect.any(Object) }));
       expect(commentRepository.removeComment).toHaveBeenCalledWith('p1', 'c1');
       expect(emit).toHaveBeenCalledWith(EVENT.COMMENT_DELETED, { commentId: 'c1' });
       expect(result).toEqual({ success: true, data: { deleted: true } });
