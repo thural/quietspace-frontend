@@ -23,7 +23,7 @@ on(EVENT.THEME_CHANGE, (e) => {
  *   bindEvents() {
  *     this.element.addEventListener('click', (e) => {
  *       const action = e.target.closest('[data-action]');
-       if (action?.dataset.action === 'click') this.props.onClick?.();
+ *        if (action?.dataset.action === 'click') this.props.onClick?.();
  *     });
  *   }
  * }
@@ -37,6 +37,10 @@ export class BaseView {
     this.children = [];
     /** @type {Function[]} Cleanup callbacks (unsubscribes, timers, observers) */
     this.disposers = [];
+    /** @type {AbortController} AbortController for automatic listener cleanup */
+    this.abortController = new AbortController();
+    /** @type {AbortSignal} AbortSignal for automatic listener cleanup */
+    this.signal = this.abortController.signal;
   }
 
   /**
@@ -91,7 +95,7 @@ export class BaseView {
    * @param {string} [eventType='click'] - Event type to listen for
    */
   delegate(actionMap, eventType = 'click') {
-    const tracker = createDelegationTracker(this.element, actionMap, eventType);
+    const tracker = createDelegationTracker(this.element, actionMap, eventType, { signal: this.signal });
     tracker.attach();
     this.autoDispose(() => tracker.detach());
   }
@@ -141,6 +145,8 @@ export class BaseView {
    * Always called recursively — parent views call destroy() on all items in this.children.
    */
   destroy() {
+    this.abortController.abort(); // Auto-cleanup ALL signal-bound resources
+
     this.children.forEach(c => c.destroy());
     this.children = [];
 

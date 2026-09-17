@@ -98,6 +98,8 @@ describe('BasePresenter', () => {
       presenter.autoDispose(fn);
 
       expect(presenter.disposers).toContain(fn);
+      // Each autoDispose adds 2 functions: the cleanup fn + signal listener cleanup
+      expect(presenter.disposers).toHaveLength(2);
     });
 
     it('adds multiple cleanup callbacks', () => {
@@ -106,7 +108,8 @@ describe('BasePresenter', () => {
       presenter.autoDispose(fn1);
       presenter.autoDispose(fn2);
 
-      expect(presenter.disposers).toHaveLength(2);
+      // Each autoDispose adds 2 functions: the cleanup fn + signal listener cleanup
+      expect(presenter.disposers).toHaveLength(4);
       expect(presenter.disposers).toContain(fn1);
       expect(presenter.disposers).toContain(fn2);
     });
@@ -121,6 +124,7 @@ describe('BasePresenter', () => {
 
       presenter.destroy();
 
+      // Each cleanup function called once (by abort handler or destroy)
       expect(fn1).toHaveBeenCalledTimes(1);
       expect(fn2).toHaveBeenCalledTimes(1);
     });
@@ -144,6 +148,7 @@ describe('BasePresenter', () => {
 
       presenter.destroy();
 
+      // Only the main cleanup functions push to order (signal cleanup functions don't)
       expect(order).toEqual([1, 2, 3]);
     });
   });

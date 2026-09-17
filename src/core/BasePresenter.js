@@ -10,12 +10,16 @@
  * - Domain data should be derived from L1 stores via this.services.*
  */
 export class BasePresenter {
-  constructor(view, _options = {}) {
+  constructor(view, options = {}) {
     this.view = view;
     this.services = {};
     this.state = {};
     this.disposers = [];
     this._stateSources = {};  // Tracks where each state key is derived from
+    /** @type {AbortController} AbortController for automatic listener cleanup */
+    this.abortController = options.signal ? null : new AbortController();
+    /** @type {AbortSignal} AbortSignal for automatic listener cleanup (shared with View) */
+    this.signal = options.signal || this.abortController.signal;
   }
 
   /**
@@ -83,19 +87,46 @@ export class BasePresenter {
   onStateChange(_prevState, _nextState) {}
 
   /**
-   * Register cleanup callback.
+   * Register cleanup callback. If signal is available, auto-remove on abort.
    * @param {Function} cleanupFn
    */
   autoDispose(cleanupFn) {
     this.disposers.push(cleanupFn);
+    if (this.signal?.addEventListener) {
+      const handler = () => {
+        // Call the cleanup function on abort
+        cleanupFn();
+        // Remove the cleanup function from disposers so it's not called twice by destroy()
+        const idx = this.disposers.indexOf(cleanupFn);
+        if (idx !== -1) this.disposers.splice(idx, 1);
+      };
+      this.signal.addEventListener('abort', handler, { once: true });
+      this.disposers.push(() => this.signal.removeEventListener('abort', handler));
+    }
+  }
+
+  /**
+   * Subscribe to EventBus with automatic cleanup via signal.
+   * @param {string} eventName
+   * @param {Function} handler
+   * @returns {Function} unsubscribe function
+   */
+  onTyped(eventName, handler) {
+    const { on } = require('./EventBus.js');
+    const unsubscribe = on(eventName, handler);
+    this.autoDispose(unsubscribe);
+    return unsubscribe;
   }
 
   /**
    * Cleanup all subscriptions and resources.
    */
   destroy() {
+    this.abortController?.abort();
     this.disposers.forEach(fn => fn());
     this.disposers = [];
+    this.services = {};
+    this.state = {};
   }
 }
 

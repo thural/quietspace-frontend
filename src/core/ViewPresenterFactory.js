@@ -9,8 +9,12 @@
  */
 export function createViewPresenterFactory(ViewClass, PresenterClass, services = {}) {
   return function factory(props) {
+    // Create shared AbortController for cascading cleanup
+    const abortController = new AbortController();
+    const signal = abortController.signal;
+
     const view = new ViewClass(props);
-    const presenter = new PresenterClass(view, { props });
+    const presenter = new PresenterClass(view, { props, signal });
 
     presenter.injectServices(services);
 
