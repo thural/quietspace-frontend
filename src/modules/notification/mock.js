@@ -16,3 +16,18 @@ export function createMockNotificationService(overrides = {}) {
     ...overrides,
   };
 }
+
+/**
+ * Create a mock DLQNotificationService for testing.
+ * @param {Object} overrides - Override specific methods
+ * @returns {import('./DLQNotificationService').DLQNotificationService}
+ */
+export function createMockDLQNotificationService(overrides = {}) {
+  return {
+    init: vi.fn(),
+    destroy: vi.fn(),
+    getDLQEntries: vi.fn(() => []),
+    clearDLQEntries: vi.fn(),
+    ...overrides,
+  };
+}
