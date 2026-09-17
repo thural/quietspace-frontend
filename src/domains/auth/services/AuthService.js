@@ -7,14 +7,20 @@ import { toResult } from "@/modules/result";
 export class AuthService {
   #refreshIntervalId = 0;
   #refreshInterval = 490000;
+  #abortController;
+
+  constructor() {
+    this.#abortController = new AbortController();
+    this.signal = this.#abortController.signal;
+  }
 
   setRefreshInterval(interval) {
     this.#refreshInterval = interval;
     return { success: true, data: undefined };
   }
 
-  async authenticate(formData) {
-    const result = await toResult(() => fetchLogin(formData));
+  async authenticate(formData, { signal } = {}) {
+    const result = await toResult(() => fetchLogin(formData, { signal: signal || this.signal }));
     if (result.success) {
       setRefreshToken(extractRefreshToken(result.data));
     }
@@ -26,8 +32,8 @@ export class AuthService {
     };
   }
 
-  async signup(formData) {
-    const result = await toResult(() => fetchSignup(formData));
+  async signup(formData, { signal } = {}) {
+    const result = await toResult(() => fetchSignup(formData, { signal: signal || this.signal }));
     return {
       success: result.success,
       data: result.data,
@@ -36,8 +42,8 @@ export class AuthService {
     };
   }
 
-  async activate(code) {
-    const result = await toResult(() => fetchActivation(code));
+  async activate(code, { signal } = {}) {
+    const result = await toResult(() => fetchActivation(code, { signal: signal || this.signal }));
     return {
       success: result.success,
       data: result.data,
@@ -46,10 +52,10 @@ export class AuthService {
     };
   }
 
-  async signout() {
+  async signout({ signal } = {}) {
     try {
       const refreshToken = validateRefreshToken(getRefreshToken());
-      const result = await toResult(() => fetchLogout(refreshToken));
+      const result = await toResult(() => fetchLogout(refreshToken, { signal: signal || this.signal }));
       clearAuthTokens();
       emit(EVENT.USER_LOGOUT, { timestamp: Date.now() });
       return {
@@ -68,8 +74,8 @@ export class AuthService {
     }
   }
 
-  async refreshAccessToken(refreshToken) {
-    const result = await toResult(() => fetchAccessToken(refreshToken));
+  async refreshAccessToken(refreshToken, { signal } = {}) {
+    const result = await toResult(() => fetchAccessToken(refreshToken, { signal: signal || this.signal }));
     return {
       success: result.success,
       data: result.data,
@@ -94,9 +100,9 @@ export class AuthService {
     return { success: true, data: undefined };
   }
 
-  async fetchAndRefreshToken() {
+  async fetchAndRefreshToken({ signal } = {}) {
     const refreshToken = validateRefreshToken(getRefreshToken());
-    const result = await this.refreshAccessToken(refreshToken);
+    const result = await this.refreshAccessToken(refreshToken, { signal });
 
     if (result.success) {
       // The store will be updated by the caller
@@ -106,8 +112,15 @@ export class AuthService {
     }
   }
 
-  destroy() {
+  abort() {
+    this.#abortController.abort();
+    this.#abortController = new AbortController();
+    this.signal = this.#abortController.signal;
     this.stopTokenAutoRefresh();
+  }
+
+  destroy() {
+    this.abort();
     return { success: true, data: undefined };
   }
 }

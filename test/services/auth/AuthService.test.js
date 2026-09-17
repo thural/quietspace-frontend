@@ -228,7 +228,7 @@ describe('AuthService', () => {
 
       const result = await authService.fetchAndRefreshToken();
 
-      expect(authRequestsMock.fetchAccessToken).toHaveBeenCalledWith('refresh');
+      expect(authRequestsMock.fetchAccessToken).toHaveBeenCalledWith('refresh', expect.objectContaining({ signal: expect.any(Object) }));
       expect(result.success).toBe(true);
       expect(result.data).toEqual({ accessToken: 'new-token' });
     });
@@ -240,7 +240,7 @@ describe('AuthService', () => {
 
       const result = await authService.fetchAndRefreshToken();
 
-      expect(authRequestsMock.fetchAccessToken).toHaveBeenCalledWith('refresh');
+      expect(authRequestsMock.fetchAccessToken).toHaveBeenCalledWith('refresh', expect.objectContaining({ signal: expect.any(Object) }));
       expect(result.success).toBe(false);
     });
   });
