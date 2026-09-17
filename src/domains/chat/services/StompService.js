@@ -9,9 +9,12 @@ import { SocketEventType } from "@/api/schemas/websocket";
 
 export class StompService {
   #getSignedUser;
+  #abortController;
 
   constructor(getSignedUser) {
     this.#getSignedUser = getSignedUser;
+    this.#abortController = new AbortController();
+    this.signal = this.#abortController.signal;
   }
 
   #onErrorSubscribe = (message) => {
@@ -173,7 +176,15 @@ export class StompService {
     });
   }
 
-  destroy() {}
+  abort() {
+    this.#abortController.abort();
+    this.#abortController = new AbortController();
+    this.signal = this.#abortController.signal;
+  }
+
+  destroy() {
+    this.abort();
+  }
 }
 
 export function createMockStompService(overrides = {}) {
