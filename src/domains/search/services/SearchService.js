@@ -14,6 +14,7 @@ export class SearchService {
   #postIsPending = false;
   #postIsError = false;
   #postError = null;
+  #abortController;
 
   constructor(userService = null, postService = null) {
     this.#userService = userService;
@@ -25,6 +26,9 @@ export class SearchService {
     this.#postDebounce = createDebounce((value) => {
       this.fetchPostQuery(value);
     }, 300);
+
+    this.#abortController = new AbortController();
+    this.signal = this.#abortController.signal;
   }
 
   setUserService(userService) {
@@ -77,13 +81,13 @@ export class SearchService {
     return this.#postError;
   }
 
-  async fetchUserQuery(queryText) {
+  async fetchUserQuery(queryText, { signal } = {}) {
     this.#userIsPending = true;
     this.#userIsError = false;
     this.#userError = null;
 
     try {
-      const result = await this.#userService.queryUsers(queryText);
+      const result = await this.#userService.queryUsers(queryText, { signal: signal || this.signal });
       if (result.success) {
         this.#userQueryList = result.data?.content || [];
         this.#userIsPending = false;
@@ -110,13 +114,13 @@ export class SearchService {
     }
   }
 
-  async fetchPostQuery(queryText) {
+  async fetchPostQuery(queryText, { signal } = {}) {
     this.#postIsPending = true;
     this.#postIsError = false;
     this.#postError = null;
 
     try {
-      const result = await this.#postService.queryPosts(queryText);
+      const result = await this.#postService.queryPosts(queryText, { signal: signal || this.signal });
       if (result.success) {
         this.#postQueryList = result.data?.content || [];
         this.#postIsPending = false;
@@ -153,9 +157,16 @@ export class SearchService {
     return { success: true, data: undefined };
   }
 
-  destroy() {
+  abort() {
+    this.#abortController.abort();
+    this.#abortController = new AbortController();
+    this.signal = this.#abortController.signal;
     this.#userDebounce.cancel();
     this.#postDebounce.cancel();
+  }
+
+  destroy() {
+    this.abort();
   }
 }
 

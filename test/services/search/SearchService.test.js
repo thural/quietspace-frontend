@@ -42,7 +42,7 @@ describe('SearchService', () => {
 
       const result = await searchService.fetchUserQuery('test');
 
-      expect(searchService.getUserService().queryUsers).toHaveBeenCalledWith('test');
+      expect(searchService.getUserService().queryUsers).toHaveBeenCalledWith('test', expect.objectContaining({ signal: expect.any(Object) }));
       expect(searchService.userQueryList).toEqual([{ id: 'u2' }]);
       expect(searchService.userIsPending).toBe(false);
       expect(result).toEqual({ success: true, data: [{ id: 'u2' }] });
@@ -80,7 +80,7 @@ describe('SearchService', () => {
 
       const result = await searchService.fetchPostQuery('test');
 
-      expect(searchService.getPostService().queryPosts).toHaveBeenCalledWith('test');
+      expect(searchService.getPostService().queryPosts).toHaveBeenCalledWith('test', expect.objectContaining({ signal: expect.any(Object) }));
       expect(searchService.postQueryList).toEqual([{ id: 'p1' }]);
       expect(searchService.postIsPending).toBe(false);
       expect(result).toEqual({ success: true, data: [{ id: 'p1' }] });
