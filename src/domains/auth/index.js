@@ -31,9 +31,13 @@ export const authDomainModule = {
     }
   },
 
-  /** Unmount: disconnect sockets, stop timers, clear ephemeral caches (called on route leave) */
-  async unmount(_registry) {
+  /** Unmount: disconnect sockets, stop timers, clear ephemeral caches, abort L2 services (called on route leave) */
+  async unmount(registry) {
     authService.stopTokenAutoRefresh?.();
+    
+    // Abort L2 services
+    const services = registry.getAll();
+    [services.auth, services.loginForm, services.signupForm, services.activationForm, services.signout].forEach(s => s?.abort?.());
   },
 
   /** Reset: full cleanup for sign-out (unmount + clear stores) */

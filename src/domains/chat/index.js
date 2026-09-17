@@ -45,13 +45,17 @@ export const chatDomainModule = {
     chatService.startTypingCleanupInterval?.();
   },
 
-  /** Unmount: disconnect EventBus subscriptions, stop timers, clear ephemeral caches */
+  /** Unmount: disconnect EventBus subscriptions, stop timers, clear ephemeral caches, abort L2 services */
   async unmount(registry) {
     this._unsubscribers?.forEach(unsub => unsub());
     this._unsubscribers = [];
     
     chatService.stopTypingCleanupInterval?.();
     await chatRepository.clearEphemeralCache?.();
+    
+    // Abort L2 services
+    const services = registry.getAll();
+    [services.chat, services.chatMessaging, services.chatQuery, services.message].forEach(s => s?.abort?.());
   },
 
   /** Reset: full cleanup for sign-out (unmount + clear stores) */

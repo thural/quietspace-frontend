@@ -154,11 +154,52 @@ export async function unmountDomain(domainName, registry) {
     if (module?.unmount) {
       await module.unmount(registry);
     }
+    // Abort all L2 services for this domain
+    abortDomainServices(domainName, registry);
     initializedDomains.delete(domainName);
     console.log(`[lazy-bootstrap] Domain "${domainName}" unmounted`);
   } catch (err) {
     console.error(`[lazy-bootstrap] Failed to unmount domain "${domainName}":`, err);
   }
+}
+
+/**
+ * Abort all L2 services for a domain
+ * @param {string} domainName
+ * @param {ServiceRegistry} registry
+ */
+function abortDomainServices(domainName, registry) {
+  const services = registry.getAll();
+  const domainServices = getDomainServiceNames(domainName);
+  
+  for (const serviceName of domainServices) {
+    const service = services[serviceName];
+    if (service && typeof service.abort === 'function') {
+      try {
+        service.abort();
+      } catch (err) {
+        console.error(`[lazy-bootstrap] Failed to abort service ${serviceName}:`, err);
+      }
+    }
+  }
+}
+
+/**
+ * Get service names for a domain
+ * @param {string} domainName
+ * @returns {string[]}
+ */
+function getDomainServiceNames(domainName) {
+  const serviceMap = {
+    chat: ['chat', 'chatMessaging', 'chatQuery', 'message'],
+    feed: ['feed', 'post', 'reaction', 'poll', 'repost', 'comment', 'commentForm', 'createCommentForm', 'createPostForm', 'createRepostForm', 'editCommentForm', 'editPostForm', 'createRepostForm', 'editCommentForm', 'replyForm'],
+    auth: ['auth', 'loginForm', 'signupForm', 'activationForm', 'signoutForm'],
+    notification: ['notification'],
+    profile: ['profile', 'user'],
+    search: ['search'],
+    settings: ['settings'],
+  };
+  return serviceMap[domainName] || [];
 }
 
 /**

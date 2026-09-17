@@ -13,9 +13,13 @@ export const searchDomainModule = {
     // Search doesn't need persistent connections
   },
 
-  /** Unmount: clear ephemeral search caches */
+  /** Unmount: clear ephemeral search caches, abort L2 services */
   async unmount(registry) {
     // Clear any ephemeral search state
+    
+    // Abort L2 services
+    const services = registry.getAll();
+    [services.search].forEach(s => s?.abort?.());
   },
 
   /** Reset: full cleanup for sign-out */

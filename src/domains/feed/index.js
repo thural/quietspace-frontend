@@ -37,12 +37,16 @@ export const feedDomainModule = {
     }
   },
 
-  /** Unmount: clear ephemeral caches, stop polling */
+  /** Unmount: clear ephemeral caches, stop polling, abort L2 services */
   async unmount(registry) {
     reactionRepository.unmount();
     await postRepository.clearEphemeralCache?.();
     await reactionRepository.clearEphemeralCache?.();
     await commentRepository.clearEphemeralCache?.();
+    
+    // Abort L2 services
+    const services = registry.getAll();
+    [services.feed, services.post, services.reaction, services.poll, services.repost, services.comment, services.commentForm, services.createCommentForm, services.createPostForm, services.createRepostForm, services.editCommentForm, services.editPostForm, services.createRepostForm, services.editCommentForm, services.replyForm].forEach(s => s?.abort?.());
   },
 
   /** Reset: full cleanup for sign-out (unmount + clear stores) */

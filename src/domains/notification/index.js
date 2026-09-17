@@ -34,7 +34,7 @@ export const notificationDomainModule = {
     await notificationRepository.hydrateFromPersistence?.();
   },
 
-  /** Unmount: disconnect notification sockets, clear caches, destroy DLQ service */
+  /** Unmount: disconnect notification sockets, clear caches, destroy DLQ service, abort L2 services */
   async unmount(registry) {
     const stomp = registry.get('stomp');
     
@@ -45,6 +45,10 @@ export const notificationDomainModule = {
     
     dlqNotificationService.destroy?.();
     await notificationRepository.clearEphemeralCache?.();
+    
+    // Abort L2 services
+    const services = registry.getAll();
+    [services.notification, services.dlqNotification].forEach(s => s?.abort?.());
   },
 
   /** Reset: full cleanup for sign-out (unmount + clear stores) */

@@ -19,9 +19,13 @@ export const profileDomainModule = {
     }
   },
 
-  /** Unmount: clear ephemeral caches */
+  /** Unmount: clear ephemeral caches, abort L2 services */
   async unmount(registry) {
     await userRepository.clearEphemeralCache?.();
+    
+    // Abort L2 services
+    const services = registry.getAll();
+    [services.profile, services.user].forEach(s => s?.abort?.());
   },
 
   /** Reset: full cleanup for sign-out (unmount + clear stores) */
