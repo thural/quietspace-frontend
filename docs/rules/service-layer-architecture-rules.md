@@ -115,6 +115,14 @@ Every service file must export a clean, mockable unit with an explicit contract.
   | 5xx | `SERVER_ERROR` | Enqueue to OfflineQueue |
   | Network/Timeout | `NETWORK_ERROR` | Enqueue to OfflineQueue |
   | Unknown | `SERVER_ERROR` | Enqueue to OfflineQueue |
+
+  **Error Classification Consolidation:** The codebase provides a unified error classification facade at `src/utils/errorUtils.js` which re-exports core classifiers from `src/modules/error/classifiers.js`:
+  - `classifyError(error)` — categorizes error as `'network' | 'auth' | 'validation' | 'timeout' | 'server' | 'client' | 'unknown'`
+  - `getUserMessage(error)` — returns user-friendly message for the error category
+  - `getSeverity(error)` — returns `'low' | 'medium' | 'high' | 'critical'` for alerting
+  - `isRetryableError(error)`, `isClientError(error)`, `isServerError(error)`, `isNetworkError(error)` — predicate helpers for control flow
+  - `getErrorStatus(error)` — extracts HTTP status code
+  This eliminates duplication and provides single source of truth for error handling across repositories, services, and presenters.
 5. **Clean Mock Contract:** Every service file must export a mock factory (e.g., `createMockFeedService(overrides = {})`) for instant Presenter testing.
 
 ---
