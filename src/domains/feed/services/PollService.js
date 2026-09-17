@@ -4,14 +4,17 @@ import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 
 export class PollService {
   #repo;
+  #abortController;
 
   constructor(repository = postRepository) {
     this.#repo = repository;
+    this.#abortController = new AbortController();
+    this.signal = this.#abortController.signal;
   }
 
-  async votePoll(postId, voteData) {
+  async votePoll(postId, voteData, { signal } = {}) {
     try {
-      const data = await fetchVotePoll(voteData);
+      const data = await fetchVotePoll(voteData, { signal: signal || this.signal });
       // Update post cache with new poll data
       const post = this.#repo.getCachedPostById(postId);
       if (post) {
@@ -27,7 +30,15 @@ export class PollService {
     }
   }
 
-  destroy() {}
+  abort() {
+    this.#abortController.abort();
+    this.#abortController = new AbortController();
+    this.signal = this.#abortController.signal;
+  }
+
+  destroy() {
+    this.abort();
+  }
 }
 
 export const pollService = new PollService();

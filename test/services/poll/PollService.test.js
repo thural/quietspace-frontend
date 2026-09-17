@@ -30,7 +30,7 @@ describe('PollService', () => {
 
       const result = await pollService.votePoll('p1', voteData);
 
-      expect(postRequestsMock.fetchVotePoll).toHaveBeenCalledWith(voteData);
+      expect(postRequestsMock.fetchVotePoll).toHaveBeenCalledWith(voteData, expect.objectContaining({ signal: expect.any(Object) }));
       expect(postRepository.getCachedPostById).toHaveBeenCalledWith('p1');
       expect(postRepository.updatePost).toHaveBeenCalledWith({ id: 'p1' });
       expect(result).toEqual({ success: true, data: mockResult });
