@@ -9,6 +9,7 @@ module.exports = {
   transformIgnorePatterns: [
     '/node_modules/(?!(idb)/)'
   ],
+  setupFilesAfterEnv: ['<rootDir>/test/setup.cjs'],
   moduleNameMapper: {
     '^@auth-domain/(.*)$': '<rootDir>/src/domains/auth/$1',
     '^@auth-domain$': '<rootDir>/src/domains/auth',

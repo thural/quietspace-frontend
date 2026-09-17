@@ -4,7 +4,90 @@ import { ChatQueryService, chatQueryService } from './services/ChatQueryService.
 import { MessageService, messageService } from './services/MessageService.js';
 import { useChatStore } from './stores/useChatStore.js';
 import { chatRepository } from './repository/chatRepository.js';
-import { EVENT, on } from '@/core/EventBus';
+import { EVENT, onTyped, emitTyped } from '@/core/EventBus.js';
+
+/** @typedef {Object} ChatMessagePayload
+ *  @property {string} messageId
+ *  @property {string} chatId
+ *  @property {string} senderId
+ *  @property {string} content
+ *  @property {number} timestamp
+ *  @property {boolean} isOptimistic
+ */
+
+/** @typedef {Object} ChatMessageSeenPayload
+ *  @property {string} messageId
+ *  @property {string} chatId
+ *  @property {string} userId
+ */
+
+/** @typedef {Object} ChatUnreadCountChangedPayload
+ *  @property {string} chatId
+ *  @property {number} count
+ */
+
+/** @typedef {Object} ChatTypingPayload
+ *  @property {string} chatId
+ *  @property {string} userId
+ */
+
+/** @typedef {Object} ChatPresenceChangedPayload
+ *  @property {string} userId
+ *  @property {boolean} isOnline
+ */
+
+/** @typedef {Object} ChatJoinedPayload
+ *  @property {string} chatId
+ *  @property {string} userId
+ */
+
+/** @typedef {Object} ChatLeftPayload
+ *  @property {string} chatId
+ *  @property {string} userId
+ */
+
+/** @typedef {Object} ChatMessageDeletedPayload
+ *  @property {string} messageId
+ *  @property {string} chatId
+ *  @property {boolean} isSelf
+ */
+
+/** @typedef {Object} ChatMessageReconciledPayload
+ *  @property {string} messageId
+ *  @property {string} tempId
+ *  @property {string} chatId
+ */
+
+// Domain Event Dictionary
+export const CHAT_EVENTS = Object.freeze({
+  MESSAGE: 'chat:message',
+  MESSAGE_SEEN: 'chat:message:seen',
+  UNREAD_COUNT_CHANGED: 'chat:unread-count-changed',
+  TYPING_START: 'chat:typing:start',
+  TYPING_STOP: 'chat:typing:stop',
+  PRESENCE_CHANGED: 'chat:presence:changed',
+  MESSAGE_DELETED: 'chat:message:deleted',
+  MESSAGE_RECONCILED: 'chat:message:reconciled',
+  CHAT_JOINED: 'chat:joined',
+  CHAT_LEFT: 'chat:left',
+});
+
+export const CHAT_EVENT_PAYLOADS = Object.freeze({
+  [CHAT_EVENTS.MESSAGE]: /** @type {ChatMessagePayload} */ ({}),
+  [CHAT_EVENTS.MESSAGE_SEEN]: /** @type {ChatMessageSeenPayload} */ ({}),
+  [CHAT_EVENTS.UNREAD_COUNT_CHANGED]: /** @type {ChatUnreadCountChangedPayload} */ ({}),
+  [CHAT_EVENTS.TYPING_START]: /** @type {ChatTypingPayload} */ ({}),
+  [CHAT_EVENTS.TYPING_STOP]: /** @type {ChatTypingPayload} */ ({}),
+  [CHAT_EVENTS.PRESENCE_CHANGED]: /** @type {ChatPresenceChangedPayload} */ ({}),
+  [CHAT_EVENTS.MESSAGE_DELETED]: /** @type {ChatMessageDeletedPayload} */ ({}),
+  [CHAT_EVENTS.MESSAGE_RECONCILED]: /** @type {ChatMessageReconciledPayload} */ ({}),
+  [CHAT_EVENTS.CHAT_JOINED]: /** @type {ChatJoinedPayload} */ ({}),
+  [CHAT_EVENTS.CHAT_LEFT]: /** @type {ChatLeftPayload} */ ({}),
+});
+
+// Typed emit/subscribe helpers
+export function emitChat(eventName, payload) { return emitTyped(eventName, payload); }
+export function onChat(eventName, handler) { return onTyped(eventName, handler); }
 
 /** @type {import('@/core/events/DomainEvents').DomainModule} */
 export const chatDomainModule = {

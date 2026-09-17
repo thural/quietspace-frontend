@@ -4,6 +4,44 @@ import { SignupFormService, signupFormService } from './services/SignupFormServi
 import { ActivationFormService, activationFormService } from './services/ActivationFormService.js';
 import { SignoutService, signoutService } from './services/SignoutService.js';
 import { useAuthStore } from './stores/useAuthStore.js';
+import { EVENT, onTyped, emitTyped } from '@/core/EventBus.js';
+
+/** @typedef {Object} AuthUserSignedInPayload
+ *  @property {string} userId
+ *  @property {string} email
+ *  @property {Object} permissions
+ */
+
+/** @typedef {Object} AuthUserSignedOutPayload
+ *  @property {string} userId
+ */
+
+/** @typedef {Object} AuthSessionRefreshedPayload
+ *  @property {string} accessToken
+ */
+
+/** @typedef {Object} AuthSessionExpiredPayload
+ *  @property {string} userId
+ */
+
+// Domain Event Dictionary
+export const AUTH_EVENTS = Object.freeze({
+  USER_SIGNED_IN: 'auth:user:signed-in',
+  USER_SIGNED_OUT: 'auth:user:signed-out',
+  SESSION_REFRESHED: 'auth:session:refreshed',
+  SESSION_EXPIRED: 'auth:session:expired',
+});
+
+export const AUTH_EVENT_PAYLOADS = Object.freeze({
+  [AUTH_EVENTS.USER_SIGNED_IN]: /** @type {AuthUserSignedInPayload} */ ({}),
+  [AUTH_EVENTS.USER_SIGNED_OUT]: /** @type {AuthUserSignedOutPayload} */ ({}),
+  [AUTH_EVENTS.SESSION_REFRESHED]: /** @type {AuthSessionRefreshedPayload} */ ({}),
+  [AUTH_EVENTS.SESSION_EXPIRED]: /** @type {AuthSessionExpiredPayload} */ ({}),
+});
+
+// Typed emit/subscribe helpers
+export function emitAuth(eventName, payload) { return emitTyped(eventName, payload); }
+export function onAuth(eventName, handler) { return onTyped(eventName, handler); }
 
 /** @type {import('@/core/events/DomainEvents').DomainModule} */
 export const authDomainModule = {

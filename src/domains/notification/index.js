@@ -2,6 +2,54 @@ import { NotificationService, notificationService } from './services/Notificatio
 import { useNotificationStore } from './stores/useNotificationStore.js';
 import { notificationRepository } from './repository/notificationRepository.js';
 import { DLQNotificationService, dlqNotificationService } from '@/modules/notification/DLQNotificationService.js';
+import { EVENT, onTyped, emitTyped } from '@/core/EventBus.js';
+
+/** @typedef {Object} NotificationReceivedPayload
+ *  @property {string} notificationId
+ *  @property {string} type
+ *  @property {string} title
+ *  @property {string} body
+ *  @property {Object} data
+ */
+
+/** @typedef {Object} NotificationReadPayload
+ *  @property {string} notificationId
+ */
+
+/** @typedef {Object} NotificationClearedPayload
+ *  @property {string} notificationId
+ */
+
+/** @typedef {Object} DLQEntryAddedPayload
+ *  @property {string} mutationId
+ *  @property {string} type
+ *  @property {string} message
+ *  @property {number} status
+ *  @property {string} code
+ *  @property {string} domainName
+ *  @property {number} timestamp
+ */
+
+// Domain Event Dictionary
+export const NOTIFICATION_EVENTS = Object.freeze({
+  RECEIVED: 'notification:received',
+  READ: 'notification:read',
+  CLEARED: 'notification:cleared',
+  SEEN_REQUESTED: 'notification:seen-requested',
+  DLQ_ENTRY_ADDED: 'system:dlq:entry-added',
+});
+
+export const NOTIFICATION_EVENT_PAYLOADS = Object.freeze({
+  [NOTIFICATION_EVENTS.RECEIVED]: /** @type {NotificationReceivedPayload} */ ({}),
+  [NOTIFICATION_EVENTS.READ]: /** @type {NotificationReadPayload} */ ({}),
+  [NOTIFICATION_EVENTS.CLEARED]: /** @type {NotificationClearedPayload} */ ({}),
+  [NOTIFICATION_EVENTS.SEEN_REQUESTED]: /** @type {NotificationReadPayload} */ ({}),
+  [NOTIFICATION_EVENTS.DLQ_ENTRY_ADDED]: /** @type {DLQEntryAddedPayload} */ ({}),
+});
+
+// Typed emit/subscribe helpers
+export function emitNotification(eventName, payload) { return emitTyped(eventName, payload); }
+export function onNotification(eventName, handler) { return onTyped(eventName, handler); }
 
 /** @type {import('@/core/events/DomainEvents').DomainModule} */
 export const notificationDomainModule = {

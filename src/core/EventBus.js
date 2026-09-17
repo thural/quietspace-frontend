@@ -202,6 +202,13 @@ function createScopedEmitter() {
   };
 }
 
+function onTyped(eventName, handler) {
+  if (typeof handler !== 'function') {
+    throw new Error('[EventBus] onTyped: handler must be a function');
+  }
+  return on(eventName, handler);
+}
+
 function waitFor(eventName, { timeout = 5000, predicate = () => true } = {}) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
@@ -220,6 +227,6 @@ function waitFor(eventName, { timeout = 5000, predicate = () => true } = {}) {
 
 function listEvents() { return Object.keys(getAllEvents()); }
 
-export { EVENT, emit, on, once, registerEvent, getAllEvents, emitTyped, createScopedEmitter, waitFor, listEvents };
+export { EVENT, emit, on, once, registerEvent, getAllEvents, emitTyped, onTyped, createScopedEmitter, waitFor, listEvents };
 export { EventBus } from './events/DomainEvents.js';
 export { DOMAIN_EVENTS, FLAT_DOMAIN_EVENTS };
