@@ -1,6 +1,6 @@
 import { WebSocketService } from "@/modules/websocket";
 import { STOMP_DESTINATIONS } from "@/constants/stompPaths";
-import { useChatStore, useStompStore } from "@/modules/store/stores.js";
+import { useStompStore } from "@/modules/store/stores.js";
 import { emit, EVENT } from "@/core/EventBus";
 import { parsePayload } from "@/workers/payloadParserService";
 import { ZodError } from "zod";
@@ -13,15 +13,6 @@ export class StompService {
   constructor(getSignedUser) {
     this.#getSignedUser = getSignedUser;
   }
-
-  #EVENT_HANDLER_REGISTRY = {
-    [SocketEventType.CONNECT]: () => {},
-    [SocketEventType.DISCONNECT]: () => {},
-    [SocketEventType.DELETE_MESSAGE]: () => {},
-    [SocketEventType.SEEN_MESSAGE]: () => {},
-    [SocketEventType.LEFT_CHAT]: () => {},
-    [SocketEventType.EXCEPTION]: () => {},
-  };
 
   #onErrorSubscribe = (message) => {
     const errorMessage = message.body;
@@ -42,8 +33,28 @@ export class StompService {
 
       if (results.chatEvent?.success) {
         const chatEvent = results.chatEvent.data;
-        const handler = this.#EVENT_HANDLER_REGISTRY[chatEvent.type];
-        if (handler) return handler(chatEvent);
+        switch (chatEvent.type) {
+          case SocketEventType.DELETE_MESSAGE:
+            emit(EVENT.chat.MESSAGE_DELETED, { messageId: chatEvent.messageId, chatId: chatEvent.chatId, isSelf: false });
+            break;
+          case SocketEventType.SEEN_MESSAGE:
+            emit(EVENT.chat.MESSAGE_SEEN, { messageId: chatEvent.messageId, chatId: chatEvent.chatId, userId: chatEvent.userId });
+            break;
+          case SocketEventType.JOINED_CHAT:
+            emit(EVENT.chat.CHAT_JOINED, { chatId: chatEvent.chatId, userId: chatEvent.actorId });
+            break;
+          case SocketEventType.LEFT_CHAT:
+            emit(EVENT.chat.CHAT_LEFT, { chatId: chatEvent.chatId, userId: chatEvent.actorId });
+            break;
+          case SocketEventType.EXCEPTION:
+          case SocketEventType.ERROR:
+            console.error("Chat event error:", chatEvent);
+            emit(EVENT.system.ERROR, { message: chatEvent.message, code: 'CHAT_EVENT_ERROR' });
+            break;
+          default:
+            console.warn("Unknown chat event type:", chatEvent.type);
+        }
+        return;
       }
     } catch (err) {
       if (err instanceof ZodError) {

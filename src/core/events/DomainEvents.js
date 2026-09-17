@@ -8,10 +8,13 @@ export const EVENT = Object.freeze({
   chat: {
     MESSAGE: 'chat:message',
     MESSAGE_SEEN: 'chat:message:seen',
+    MESSAGE_DELETED: 'chat:message:deleted',
     UNREAD_COUNT_CHANGED: 'chat:unread-count-changed',
     TYPING_START: 'chat:typing:start',
     TYPING_STOP: 'chat:typing:stop',
     PRESENCE_CHANGED: 'chat:presence:changed',
+    CHAT_JOINED: 'chat:joined',
+    CHAT_LEFT: 'chat:left',
   },
   feed: {
     POST_CREATED: 'feed:post:created',
@@ -102,6 +105,25 @@ export const EVENT = Object.freeze({
  * @typedef {Object} ChatPresenceChangedPayload
  * @property {string} userId
  * @property {boolean} isOnline
+ */
+
+/**
+ * @typedef {Object} ChatMessageDeletedPayload
+ * @property {string} messageId
+ * @property {string} chatId
+ * @property {boolean} isSelf
+ */
+
+/**
+ * @typedef {Object} ChatJoinedPayload
+ * @property {string} chatId
+ * @property {string} userId
+ */
+
+/**
+ * @typedef {Object} ChatLeftPayload
+ * @property {string} chatId
+ * @property {string} userId
  */
 
 /**

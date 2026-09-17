@@ -4,6 +4,7 @@ import { ChatQueryService, chatQueryService } from './services/ChatQueryService.
 import { MessageService, messageService } from './services/MessageService.js';
 import { useChatStore } from './stores/useChatStore.js';
 import { chatRepository } from './repository/chatRepository.js';
+import { EVENT, on } from '@/core/EventBus';
 
 /** @type {import('@/core/events/DomainEvents').DomainModule} */
 export const chatDomainModule = {
@@ -12,7 +13,7 @@ export const chatDomainModule = {
     registerChatServices(registry);
   },
 
-  /** Mount: connect STOMP, subscribe to chat events, hydrate caches */
+  /** Mount: connect STOMP, subscribe to chat events via EventBus, hydrate caches */
   async mount(registry) {
     const stomp = registry.get('stomp');
     const connectivity = registry.get('connectivity');
@@ -21,28 +22,33 @@ export const chatDomainModule = {
       await stomp.connect?.();
     }
     
-    // Subscribe to chat-specific STOMP destinations
-    if (stomp?.subscribe) {
-      stomp.subscribe('/user/queue/chat', (_message) => {
-        // Handle chat messages
-      });
-      stomp.subscribe('/topic/chat/presence', (_message) => {
-        // Handle presence updates
-      });
-    }
+    // Subscribe to chat domain events from StompService via EventBus
+    this._unsubscribers = [
+      on(EVENT.chat.MESSAGE_RECEIVED, ({ detail }) => {
+        if (detail?.message) chatRepository.insertMessage(detail.message);
+      }),
+      on(EVENT.chat.MESSAGE_DELETED, ({ detail }) => {
+        if (detail?.chatId && detail?.messageId) chatRepository.deleteMessage(detail.chatId, detail.messageId);
+      }),
+      on(EVENT.chat.MESSAGE_SEEN, ({ detail }) => {
+        if (detail?.chatId && detail?.messageId) chatRepository.setMessageSeen(detail.chatId, detail.messageId);
+      }),
+      on(EVENT.chat.CHAT_JOINED, ({ detail }) => {
+        if (detail?.chatId) chatRepository.updateChatCache({ chatId: detail.chatId, recentMessage: null });
+      }),
+      on(EVENT.chat.CHAT_LEFT, ({ detail }) => {
+        if (detail?.chatId) chatRepository.updateChatCache({ chatId: detail.chatId, recentMessage: null });
+      }),
+    ];
     
     // Start chat-specific timers (e.g., typing indicators cleanup)
     chatService.startTypingCleanupInterval?.();
   },
 
-  /** Unmount: disconnect STOMP subs, stop timers, clear ephemeral caches */
+  /** Unmount: disconnect EventBus subscriptions, stop timers, clear ephemeral caches */
   async unmount(registry) {
-    const stomp = registry.get('stomp');
-    
-    if (stomp?.unsubscribe) {
-      stomp.unsubscribe('/user/queue/chat');
-      stomp.unsubscribe('/topic/chat/presence');
-    }
+    this._unsubscribers?.forEach(unsub => unsub());
+    this._unsubscribers = [];
     
     chatService.stopTypingCleanupInterval?.();
     await chatRepository.clearEphemeralCache?.();
@@ -53,6 +59,8 @@ export const chatDomainModule = {
     await this.unmount(registry);
     useChatStore.getState().reset();
   },
+  
+  _unsubscribers: [],
 };
 
 export default chatDomainModule;
