@@ -32,8 +32,9 @@ export default [
         { type: 'L3_MVP', pattern: 'src/domains/*/components/**', capture: ['path'] },
         { type: 'L4_Platform', pattern: 'public/**', capture: ['path'] },
         { type: 'L5_App', pattern: 'src/bootstrap.js', capture: ['path'] },
-        { type: 'Modules_Tier2', pattern: 'src/modules/**', capture: ['path'] },
         { type: 'Modules_Tier1', pattern: 'src/modules/utils/**', capture: ['path'] },
+        { type: 'Modules_Tier2', pattern: 'src/modules/{network,websocket,cache,store,persistence,pwa}/**', capture: ['path'] },
+        { type: 'Modules_Tier3', pattern: 'src/modules/{validation,router,notification,logging,auth,config,connectivity}/**', capture: ['path'] },
       ],
     },
     rules: {
@@ -51,6 +52,10 @@ export default [
             // Cross-domain isolation
             { from: { element: { type: 'L2_Services' } }, disallow: [{ element: { type: 'L2_Services' }, pathNot: 'same-domain' }] },
             { from: { element: { type: 'L3_MVP' } }, disallow: [{ element: { type: 'L3_MVP' }, pathNot: 'same-domain' }] },
+            // Tier 1 Isolation: Utils cannot import Tier 2/3
+            { from: { element: { type: 'Modules_Tier1' } }, disallow: [{ element: { types: ['Modules_Tier2', 'Modules_Tier3'] } }] },
+            // L3_MVP can conditionally access Tier 3 Facades
+            { from: { element: { type: 'L3_MVP' } }, allow: [{ element: { types: ['Modules_Tier3'] } }] },
           ],
         },
       ],
