@@ -69,7 +69,7 @@ describe('NotificationService', () => {
 
       const result = await notificationService.getNotifications(0);
 
-      expect(notificationRequestsMock.fetchNotifications).toHaveBeenCalledWith('?page=0&size=9');
+      expect(notificationRequestsMock.fetchNotifications).toHaveBeenCalledWith('?page=0&size=9', expect.objectContaining({ signal: expect.any(Object) }));
       expect(notificationRepository.setNotifications).toHaveBeenCalledWith(mockNotifications);
       expect(result).toEqual({ success: true, data: mockNotifications });
     });
@@ -91,7 +91,7 @@ describe('NotificationService', () => {
 
       const result = await notificationService.countPendingNotifications();
 
-      expect(notificationRequestsMock.fetchCountOfPendingNotifications).toHaveBeenCalled();
+      expect(notificationRequestsMock.fetchCountOfPendingNotifications).toHaveBeenCalledWith(expect.objectContaining({ signal: expect.any(Object) }));
       expect(result).toEqual({ success: true, data: mockCount });
     });
 

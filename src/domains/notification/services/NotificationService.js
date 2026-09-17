@@ -12,20 +12,23 @@ export class NotificationService {
   #repo;
   #seenListenerRegistered = false;
   #getSignedUser;
+  #abortController;
 
   constructor(repository = notificationRepository, getSignedUser = null) {
     this.#repo = repository;
     this.#getSignedUser = getSignedUser;
+    this.#abortController = new AbortController();
+    this.signal = this.#abortController.signal;
   }
 
   setGetSignedUser(getSignedUser) {
     this.#getSignedUser = getSignedUser;
   }
 
-  async getNotifications(pageParam = 0) {
+  async getNotifications(pageParam = 0, { signal } = {}) {
     try {
       const pageParams = buildPageParams(pageParam, 9);
-      const data = await fetchNotifications(pageParams);
+      const data = await fetchNotifications(pageParams, { signal: signal || this.signal });
       this.#repo.setNotifications(data);
       return { success: true, data };
     } catch (error) {
@@ -37,9 +40,9 @@ export class NotificationService {
     }
   }
 
-  async countPendingNotifications() {
+  async countPendingNotifications({ signal } = {}) {
     try {
-      const data = await fetchCountOfPendingNotifications();
+      const data = await fetchCountOfPendingNotifications({ signal: signal || this.signal });
       return { success: true, data };
     } catch (error) {
       return {
@@ -123,7 +126,15 @@ export class NotificationService {
     return { success: true, data: { hasPendingNotification, hasUnreadChat } };
   }
 
-  destroy() {}
+  abort() {
+    this.#abortController.abort();
+    this.#abortController = new AbortController();
+    this.signal = this.#abortController.signal;
+  }
+
+  destroy() {
+    this.abort();
+  }
 }
 
 export const notificationService = new NotificationService();
