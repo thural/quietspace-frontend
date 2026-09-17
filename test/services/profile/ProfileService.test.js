@@ -37,7 +37,7 @@ describe('ProfileService', () => {
 
       const result = await profileService.saveProfileSettings(settingsForm);
 
-      expect(userRequestsMock.fetchSaveSettings).toHaveBeenCalledWith(settingsForm);
+      expect(userRequestsMock.fetchSaveSettings).toHaveBeenCalledWith(settingsForm, expect.objectContaining({ signal: expect.any(Object) }));
       expect(userRepository.invalidateCurrentUser).toHaveBeenCalled();
       expect(emit).toHaveBeenCalledWith(EVENT.SETTINGS_UPDATED, { settings: mockResult, updatedAt: expect.any(Number) });
       expect(result).toEqual({ success: true, data: mockResult });
@@ -62,7 +62,7 @@ describe('ProfileService', () => {
 
       const result = await profileService.uploadProfilePhoto(formData);
 
-      expect(userRequestsMock.fetchUploadPhoto).toHaveBeenCalledWith(formData);
+      expect(userRequestsMock.fetchUploadPhoto).toHaveBeenCalledWith(formData, expect.objectContaining({ signal: expect.any(Object) }));
       expect(userRepository.invalidateCurrentUser).toHaveBeenCalled();
       expect(result).toEqual({ success: true, data: mockResult });
     });

@@ -4,9 +4,16 @@ import { emit, EVENT } from "@/core/EventBus";
 import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 
 export class ProfileService {
-  async saveProfileSettings(settingsForm) {
+  #abortController;
+
+  constructor() {
+    this.#abortController = new AbortController();
+    this.signal = this.#abortController.signal;
+  }
+
+  async saveProfileSettings(settingsForm, { signal } = {}) {
     try {
-      const data = await fetchSaveSettings(settingsForm);
+      const data = await fetchSaveSettings(settingsForm, { signal: signal || this.signal });
       userRepository.invalidateCurrentUser();
       emit(EVENT.SETTINGS_UPDATED, { settings: data, updatedAt: Date.now() });
       return { success: true, data };
@@ -19,9 +26,9 @@ export class ProfileService {
     }
   }
 
-  async uploadProfilePhoto(formData) {
+  async uploadProfilePhoto(formData, { signal } = {}) {
     try {
-      const data = await fetchUploadPhoto(formData);
+      const data = await fetchUploadPhoto(formData, { signal: signal || this.signal });
       userRepository.invalidateCurrentUser();
       return { success: true, data };
     } catch (error) {
@@ -33,7 +40,15 @@ export class ProfileService {
     }
   }
 
-  destroy() {}
+  abort() {
+    this.#abortController.abort();
+    this.#abortController = new AbortController();
+    this.signal = this.#abortController.signal;
+  }
+
+  destroy() {
+    this.abort();
+  }
 }
 
 export const profileService = new ProfileService();
