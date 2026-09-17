@@ -111,8 +111,8 @@ export class BasePresenter {
    * @param {Function} handler
    * @returns {Function} unsubscribe function
    */
-  onTyped(eventName, handler) {
-    const { on } = require('./EventBus.js');
+  async onTyped(eventName, handler) {
+    const { on } = await import('./EventBus.js');
     const unsubscribe = on(eventName, handler);
     this.autoDispose(unsubscribe);
     return unsubscribe;
