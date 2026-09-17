@@ -1,4 +1,5 @@
 import { emit, on as eventOn, EVENT } from '@/core/EventBus';
+import { mountFallbackUI } from '@/core/ViewPresenterFactory';
 
 /**
  * Standalone History API router.
@@ -160,16 +161,12 @@ export function createRouter({ routes, outlet, middleware: initialMiddleware = [
         }
         currentInstance = null;
 
-        // Mount inline fallback UI
-        outlet.textContent = '';
-        const fallback = document.createElement('div');
-        fallback.className = 'router-error-fallback';
-        fallback.innerHTML = `
-          <p>Failed to load ${route.path}</p>
-          <button class="retry-btn">Retry</button>
-        `;
-        fallback.querySelector('.retry-btn').addEventListener('click', () => render(pathname));
-        outlet.appendChild(fallback);
+        // Mount inline fallback UI using Tier 3 error boundary
+        mountFallbackUI({
+          container: outlet,
+          message: `Failed to load ${route.path}: ${error.message}`,
+          onRetry: () => render(pathname),
+        });
 
         // Emit error event for higher-layer error handlers
         emit(EVENT.APP_ERROR, {
