@@ -1,8 +1,10 @@
 /**
  * Error utility functions for classifying and handling errors.
+ * Re-exports from classifiers.js for single source of truth.
  */
 
 import { ApiError } from '@/modules/network/types.js';
+import { classifyError, getUserMessage, getSeverity } from '@/modules/error/classifiers.js';
 
 /**
  * Checks if an error is a retryable error (network error or server error).
@@ -16,8 +18,6 @@ export function isRetryableError(error) {
   
   // Network errors (no response) are retryable
   return error.code === 'ECONNABORTED' || error.code === 'ENOTFOUND' || error.code === 'ETIMEDOUT' || error.code === 'ENETUNREACH';
-  
-
 }
 
 /**
@@ -68,4 +68,6 @@ export function getErrorStatus(error) {
   return error.response?.status || null;
 }
 
+// Re-export classifiers for unified error handling
+export { classifyError, getUserMessage, getSeverity } from '@/modules/error/classifiers.js';
 export { ApiError } from '@/modules/network/types.js';
