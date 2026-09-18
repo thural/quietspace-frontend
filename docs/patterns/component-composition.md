@@ -6,6 +6,8 @@ Component composition governs how L3c Factories pair Views and Presenters, how P
 
 The guiding principle: **Factories are the sole constructors of component pairs. Parent Factories compose Child Factories via props, never via direct View instantiation in business logic.**
 
+**Required**: File size limits (Factory ≤100, View ≤300, Presenter ≤300), Module tier compliance, AbortSignal integration, no 4th "UI Logic" file, 3-tier error boundaries, component lifecycle enforcement.
+
 ---
 
 ## The Factory Method Contract
@@ -28,6 +30,12 @@ export function createPostCardFactory() {
   );
 }
 ```
+
+### Factory AbortSignal Requirements (Required)
+
+- **Required**: Factory MUST create `const abortController = new AbortController()` for each component instance
+- **Required**: Factory MUST pass `{ signal: abortController.signal }` to both View and Presenter constructors
+- **Required**: Factory MUST ensure View and Presenter share the same `AbortSignal` for cascading cleanup
 
 ### Factory Composition: Parent Injects Child via Props
 
@@ -406,6 +414,12 @@ PostCardView + PostCardPresenter
 | **Reusability** | Child factories reused across multiple Parents |
 | **Encapsulation** | Child implementation hidden behind factory interface |
 | **Tree Shaking** | Leaf factories enable lazy child creation |
+| **AbortSignal Automation** | Shared signal ensures cascading cleanup of View + Presenter |
+| **File Size Limits** | Enforced limits (Factory ≤100, View ≤300, Presenter ≤300) prevent bloated components |
+| **Tier Compliance** | Module tier matrix ensures proper dependency direction |
+| **3-Tier Error Boundaries** | Structured error containment at Factory, Presenter, Router levels |
+
+---
 
 ---
 
@@ -441,27 +455,3 @@ PostCardView + PostCardPresenter
 | `src/components/feed/post/PostList.js` | Feed list using `VirtualList` with `renderItem` builder |
 | `src/components/chat/message/MessageList.js` | Chat message list using `renderItem` strategy pattern |
 | `src/components/notification/notification-list/NotificationList.js` | Notification list using presenter-driven card selection |
-
----
-
-## Verification
-
-```bash
-# Verify Parent Views do not import Child Views
-grep -rn "import.*View" src/components/feed/ --include="*.js" | grep -v "BaseView"
-
-# Verify factories inject child factories via props
-grep -rn "createPostCard\|createRepostCard\|createMessageBox" src/components/ --include="*Factory.js"
-
-# Verify leaf factories use createViewFactory
-grep -rn "createViewFactory" src/components/shared/ --include="*.js"
-
-# Verify VirtualList renderItem usage
-grep -rn "renderItem" src/components/ --include="*.js"
-
-# Verify mountChildren overrides
-grep -rn "mountChildren()" src/components/ --include="*.js"
-
-# Run full test suite
-NODE_OPTIONS=--experimental-vm-modules npx jest --no-coverage
-```

@@ -6,7 +6,7 @@ External infrastructure modules must export a **single facade entry point**, pre
 
 This pattern replaces scattered primitives in L0/L1/L2 with unified, swappable abstractions.
 
----
+**Required**: Default export as mandatory (not just convenience), legacy code cleanup, Tier 1 UI Module with 30+ lazy-loaded components, mock bridge for Jest.
 
 ## The Facade Contract
 
@@ -37,7 +37,7 @@ export function registerModuleNameService(registry) {
   registry.register('moduleName', ModuleNameService);
 }
 
-// 3. Default export for convenience
+// 3. Default export — MANDATORY (not just for convenience)
 export default ModuleNameService;
 ```
 
@@ -70,9 +70,160 @@ export function createMockModuleNameService(overrides = {}) {
 }
 ```
 
+### Mock Bridge (Required for Jest)
+
+```javascript
+// In Jest, use the bridge at the top of test files:
+import { jest } from '@jest/globals';
+globalThis.vi = { fn: jest.fn };
+```
+
+### Legacy Code Cleanup (Required)
+
+- Legacy code and shims must be deleted immediately after migration.
+- No deprecated files, shims, or dead code should remain in the codebase.
+
 ---
 
-## Primitive-Only Stores
+## Tier 1 UI Module (`src/modules/ui/`) — Required
+
+The `src/modules/ui/` module is a **Tier 1 Pure Utility** module containing 30+ generic, domain-agnostic UI components. It follows the same facade contract as other modules but has special rules due to its unique role as a universal UI primitive provider.
+
+### Module Structure (Enforced)
+
+```
+src/modules/ui/
+├── components/           # 30+ generic UI components
+│   ├── buttons/          # Button variants (Gradient, Dark, Light, Outline, Custom)
+│   ├── connection-banner/
+│   ├── errors/
+│   ├── follow-toggle/
+│   ├── notification-badge/
+│   ├── overlay/
+│   ├── overlay-with-store/
+│   ├── routes/
+│   ├── user-avatar-photo/
+│   │   ├── user-card/
+│   │   ├── user-query-item/
+│   │   ├── BaseCard.js
+│   │   ├── BoxStyled.js
+│   │   ├── CheckBox.js
+│   │   ├── Clickable.js
+│   │   ├── CloseButtonStyled.js
+│   │   ├── ComponentList.js
+│   │   ├── Conditional.js
+│   │   ├── CountDownTimer.js
+│   │   ├── DefaultContainer.js
+│   │   ├── DefaultContainerFactory.js
+│   │   ├── EmojiInput.js
+│   │   ├── EmojiText.js
+│   │   ├── EmojiTextFactory.js
+│   │   ├── FlexStyled.js
+│   │   ├── FormStyled.js
+│   │   ├── FullLoadingOverlay.js
+│   │   ├── HiddenFileInput.js
+│   │   ├── InfinateScrollContainer.js
+│   │   ├── InfinateScrollContainerFactory.js
+│   │   ├── InputBoxStyled.js
+│   │   ├── InputBoxStyledWrapper.js
+│   │   ├── InputStyled.js
+│   │   ├── InputStyledFactory.js
+│   │   ├── ListMenu.js
+│   │   ├── ListMenuFactory.js
+│   │   ├── LoaderStyled.js
+│   │   ├── LoaderStyledFactory.js
+│   │   ├── ModalStyled.js
+│   │   ├── NavStyled.js
+│   │   ├── NotificationSkeleton.js
+│   │   ├── PostMessageSkeleton.js
+│   │   ├── PostMessageSkeletonFactory.js
+│   │   ├── PostSkeleton.js
+│   │   ├── PostSkeletonFactory.js
+│   │   ├── PassInput.js
+│   │   ├── PhotoDisplay.js
+│   │   ├── PhotoDisplayFactory.js
+│   │   ├── PrivateBlock.js
+│   │   ├── SwitchStyled.js
+│   │   ├── SwitchStyledFactory.js
+│   │   ├── TextAreaStyled.js
+│   │   ├── TextAreaStyledFactory.js
+│   │   ├── TextInputStyled.js
+│   │   ├── TextInputStyledFactory.js
+│   │   ├── Typography.js
+│   │   ├── TypographyFactory.js
+│   │   ├── UserAvatar.js
+│   │   ├── UserAvatarFactory.js
+│   │   ├── UserDetails.js
+│   │   ├── UserDetailsFactory.js
+│   │   ├── VirtualList.js
+│   │   └── VirtualListFactory.js
+│   └── index.js          # UiService facade with lazy component loading
+```
+
+### UiService Facade (Enforced)
+
+The module **must** export a `UiService` facade with lazy-loaded components:
+
+```javascript
+// src/modules/ui/index.js
+export const UiService = {
+  components: {
+    // Layout & Containers
+    BaseCard: () => import('./components/BaseCard.js'),
+    BoxStyled: () => import('./components/BoxStyled.js'),
+    // ... all components as lazy imports
+    get buttons() { return import('./components/buttons/index.js'); },
+    get 'connection-banner'() { return import('./components/connection-banner/index.js'); },
+    // ... other sub-components
+  },
+  createMock: createMockUiService,
+};
+
+export default UiService;
+export function registerUiService(registry) {
+  registry.register('ui', UiService);
+}
+```
+
+### Tier 1 UI Module Rules (Enforced)
+
+| Rule | Requirement |
+|------|-------------|
+| **Tier Classification** | `src/modules/ui/` is **Tier 1** (Pure Utilities) — same tier as `src/modules/utils/*` |
+| **Zero Dependencies** | Must have **zero** dependencies on L1/L2/L3 (`@/domains/*`, `@/modules/store`, `@/services/*`) |
+| **Consumption** | All layers (L1–L5) may import directly via `@/modules/ui` |
+| **Lazy Loading** | All components exposed via dynamic `import()` for code-splitting |
+| **Zero Domain Logic** | Components must be pure UI — no API calls, STOMP, global state, or business logic |
+| **Sub-component Exports** | Sub-directories (buttons/, errors/, etc.) **must** export `index.js` barrels |
+| **Lazy Loading** | All components exported as `() => import(...)` functions for code-splitting |
+
+### Forbidden in src/modules/ui/
+
+| ❌ Forbidden | Reason |
+|--------------|--------|
+| Domain-specific business logic | Tier 1 must be domain-agnostic |
+| API calls / STOMP subscriptions | Infrastructure belongs in L2 Services |
+| Imports from `@/domains/*` | Cross-domain coupling forbidden |
+| Imports from `@/modules/store` | State management is L1/L2 responsibility |
+| Imports from `@/services/*` | Transport/I/O is L2 responsibility |
+| `document`/`window` outside component lifecycle | Components must be self-contained |
+| Global state mutations | State management is L1/L2 responsibility |
+
+### Consumption Rules
+
+| Layer | Access Pattern |
+|-------|----------------|
+| **L1–L5** | Direct import: `import { UiService } from '@/modules/ui'` |
+| **Domain Components** | Dynamic import: `const { VirtualList } = await import('@/modules/ui/components/VirtualList')` |
+| **Tests** | Mock via `createMockUiService()` |
+
+### Enforcement
+
+- **Architecture Test**: Verify `src/modules/ui/` has zero imports from `@/domains/`, `@/modules/store/`, `@/services/`
+- **Dependency Cruiser**: Enforce `src/modules/ui/` imports only from L0 (`@/core/*`) and intra-module
+- **Lint**: Flag any `@/domains/` or `@/services/` imports in `src/modules/ui/**/*.js`
+
+---
 
 ### The Rule: Store Module vs. L1 Domain State
 
@@ -409,6 +560,11 @@ Module Facades (cross-cutting)
 | **JSDoc Types** | IDE support without TypeScript |
 | **Adapter Pattern** | Validation module ready for Zod swap via schema adapters |
 | **Async Validation** | `validateAsync` for network-backed rules at contract boundary |
+| **Default Export Mandatory** | Every module must provide default export |
+| **Legacy Cleanup** | No deprecated files, shims, or dead code |
+| **Tier 1 UI Module** | 30+ lazy-loaded generic components with zero domain dependencies |
+
+---
 
 ---
 
@@ -432,24 +588,3 @@ Module Facades (cross-cutting)
 | `config` | `src/modules/config/index.js` | `src/modules/config/mock.js` | `registerConfigService` |
 | `notification` | `src/modules/notification/index.js` | `src/modules/notification/mock.js` | `registerNotificationService` |
 | `utils/*` | `src/modules/utils/index.js` | Individual `mock.js` files | N/A (pure utilities) |
-
----
-
-## Verification
-
-```bash
-# Verify all modules export a single facade + createMock
-find src/modules -name "index.js" | xargs grep -l "createMock"
-
-# Verify no module imports from L1-L5
-grep -rn "from '@/services\|from '@/components\|from '@/pages\|from '@/api" src/modules/ --include="*.js"
-
-# Verify JSDoc types exist
-find src/modules -name "types.js" | wc -l
-
-# Verify adapter registration in validation module
-grep -rn "registerSchemaAdapter\|registerAsyncRuleAdapter" src/modules/validation/ --include="*.js"
-
-# Run full test suite
-NODE_OPTIONS=--experimental-vm-modules npx jest --no-coverage
-```

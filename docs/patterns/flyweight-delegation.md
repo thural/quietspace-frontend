@@ -3,6 +3,8 @@
 ## Overview
 The Flyweight / Delegation Pattern reduces the number of event listeners by using **event delegation** on a container element instead of attaching individual listeners to each component instance. This is particularly important for long feeds (1000+ posts) where per-instance listeners would cause memory and performance issues on low-end mobile devices.
 
+**Required**: AbortSignal integration for `delegate()` — all delegated listeners MUST bind `this.signal` for automatic cleanup. No manual `removeEventListener` when signal available.
+
 ## The Problem: Per-Instance Event Listeners
 
 ### Without Delegation (Anti-Pattern)
@@ -31,23 +33,22 @@ containerElement.addEventListener('click', (e) => {
 
 ## Implementation: `this.delegate()` Helper
 
-### BaseView `delegate()` Method
+### BaseView `delegate()` Method (with AbortSignal)
 
 ```javascript
-// ✅ BaseView provides centralized event delegation
+// ✅ BaseView provides centralized event delegation with AbortSignal
 delegate(actionMap, eventType = 'click') {
-  const tracker = createDelegationTracker(this.element, actionMap, eventType);
+  const tracker = createDelegationTracker(this.element, actionMap, eventType, this.signal);
   tracker.attach();
-  // ✅ Automatic cleanup registration
-  this.autoDispose(() => tracker.detach());
+  // ✅ No manual cleanup needed — AbortSignal handles it automatically
 }
 ```
 
-### `createDelegationTracker` Helper
+### `createDelegationTracker` Helper (with AbortSignal)
 
 ```javascript
-// ✅ Centralized delegation tracker
-export const createDelegationTracker = (element, actionMap, eventType = 'click') => {
+// ✅ Centralized delegation tracker with AbortSignal support
+export const createDelegationTracker = (element, actionMap, eventType = 'click', signal) => {
   const handlers = {};
   
   const dispatchHandler = (e) => {
@@ -59,7 +60,7 @@ export const createDelegationTracker = (element, actionMap, eventType = 'click')
     }
   };
   
-  element.addEventListener(eventType, dispatchHandler);
+  element.addEventListener(eventType, dispatchHandler, { signal });
   
   return {
     attach: () => {},  // Already attached above
@@ -69,6 +70,14 @@ export const createDelegationTracker = (element, actionMap, eventType = 'click')
   };
 };
 ```
+
+### AbortSignal Enforcement Rules for Delegation
+
+| Rule | Requirement |
+|------|-------------|
+| **delegate() signal** | MUST bind `this.signal` to all delegated listeners |
+| **No manual cleanup** | No manual `removeEventListener` when `this.signal` available |
+| **destroy() contract** | `destroy()` calls `abortController.abort()` which auto-cleans delegated listeners |
 
 ## Usage Patterns in The Codebase
 
@@ -273,19 +282,4 @@ These files already had the delegation pattern implemented before the MVP refact
 | **Centralized Event Routing** | All events flow through container delegation |
 | **Backward Compatibility** | Existing per-instance listeners can coexist with delegation |
 | **Supports Large Feeds** | 1000+ posts without performance degradation |
-
-## Verification
-
-```bash
-# Count event listeners before/after delegation
-# (requires Chrome DevTools Performance tab)
-
-// Verify delegation is used in key files
-grep -rn "this.delegate(" src/components/ --include="*.js" | wc -l
-
-# Verify createDelegationTracker usage
-grep -rn "createDelegationTracker" src/ --include="*.js"
-
-# Run test suite to ensure no regressions
-NODE_OPTIONS=--experimental-vm-modules npx jest --no-coverage
-```
+| **AbortSignal Automation** | Automatic cleanup via shared signal — no manual dispose needed |

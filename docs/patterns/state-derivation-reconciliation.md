@@ -7,6 +7,10 @@ This document defines the Single Source of Truth and Unidirectional Data Flow ru
 - **Presenters must derive state strictly from L1 Global State Stores** rather than local caches or sibling Views.
 - **Heavy data payloads are barred from the EventBus** to prevent state drift and race conditions.
 - **Offline mutations use idempotent markers** (unique IDs and timestamps) and resolve reconnection conflicts deterministically using precedence rules.
+- **Domain facade event dictionaries** (`DOMAIN_EVENTS`, `DOMAIN_EVENT_PAYLOADS`) are required for all cross-domain events.
+- **Dev-mode schema validation** on EventBus emits against domain payloads.
+- **Repository Pattern B**: Repositories are the ONLY write path to L1 stores and offline queue.
+- **DLQ handling**: Non-retryable 4xx mutations route to `dead-letter:{domain}` with `EVENT.system.DLQ_ENTRY_ADDED`.
 
 ---
 
@@ -210,75 +214,112 @@ emit(EVENT.SIGNAL_NAME, { key: value });
 
 ---
 
-## EventBus Payload Constraints
+## Domain Facade Event Dictionaries (Required)
 
-### The Rule
+### 3.1 Required Exports per Domain
 
-The EventBus is for **transient, app-wide signals only**. Heavy data payloads are forbidden.
-
-| Allowed Payloads | Forbidden Payloads |
-|-----------------|-------------------|
-| `{ postId, source }` — signal with identifier | Full post object `{ id, content, author, likes, ... }` |
-| `{ chatId }` — navigation signal | Full chat history |
-| `APP_OFFLINE`, `WS_RECONNECTING` — connection signals | Array of notifications |
-| `{ tabValue }` — UI state signal | Large JSON payloads from STOMP |
-
-### Why This Matters
+Each domain facade (`src/domains/{domain}/index.js`) MUST export:
 
 ```javascript
-// ❌ Anti-pattern — EventBus carries heavy data
-emit(EVENT.POST_CREATED, {
-  post: { id, content, author, likes, comments, reposts, ... } // 5KB payload
+// src/domains/chat/index.js — Required exports
+export const CHAT_EVENTS = Object.freeze({
+  MESSAGE: 'chat:message',
+  MESSAGE_SEEN: 'chat:message:seen',
+  // ...
 });
 
-// ✅ Correct — EventBus carries signal only; Presenter re-derives from L1
-emit(EVENT.POST_CREATED, { postId, source }); // ~20 bytes
-// Presenter receives signal and re-derives:
-this.deriveFromStore('posts', () => this.services.feedStore.getPosts(), []);
+/** @typedef {Object} ChatMessagePayload
+ *  @property {string} messageId
+ *  @property {string} chatId
+ *  // ...
+ */
+
+export const CHAT_EVENT_PAYLOADS = Object.freeze({
+  [CHAT_EVENTS.MESSAGE]: /** @type {ChatMessagePayload} */ ({}),
+  // ...
+});
+
+export function emitChat(eventName, payload) { emitTyped(eventName, payload); }
+export function onChat(eventName, handler) { return onTyped(eventName, handler); }
 ```
 
-**Problems with heavy EventBus payloads:**
-- Creates invisible dependencies between components
-- Bypasses L1 store — state drift when payload differs from store
-- Race conditions when multiple subscribers update at different times
-- Memory pressure from duplicated data in memory
+### 3.2 Cross-Domain Consumption
+
+```javascript
+import { CHAT_EVENTS, onChat } from '@/domains/chat';
+onChat(CHAT_EVENTS.MESSAGE, handleMessage);
+```
+
+### 3.3 Event Naming Format
+
+- **Required**: `<domain>:<entity>:<action>` format (e.g., `chat:message`, `feed:post:created`)
+- **Forbidden**: Raw string literals in `EventBus.emit()` or `EventBus.on()`
 
 ---
 
-## State Drift Prevention
+## Dev-Mode Schema Validation (Required)
 
-### The Problem: Divergent State
-
-When Presenters maintain local copies of domain data, mutations can cause state to drift:
+### 3.4 Validation Interceptor
 
 ```javascript
-// ❌ Anti-pattern — Two sources of truth
-const storePosts = feedStore.getPosts();    // Source A
-const presenterLocalPosts = [...];           // Source B (can drift)
+// src/core/EventBus.js — Required dev-mode interceptor
+const DEV_VALIDATION = process.env.NODE_ENV === 'development';
 
-// User likes a post:
-presenterLocalPosts[0].likes++;             // Updates B only
-// Store still has old value → other components see stale data
+if (DEV_VALIDATION) {
+  const originalEmit = EventBus.emit;
+  EventBus.emit = function(eventName, payload) {
+    const schemas = {
+      ...DOMAIN_EVENT_PAYLOADS,
+      ...chatEvents.CHAT_EVENT_PAYLOADS,
+      ...feedEvents.FEED_EVENT_PAYLOADS,
+    };
+    
+    const schema = schemas[eventName];
+    if (schema && !validatePayload(payload, schema)) {
+      console.warn(`[EventBus] Invalid payload for ${eventName}:`, payload);
+    }
+    return originalEmit.call(this, eventName, payload);
+  };
+}
 ```
 
-### The Solution: Single Derivation Point
+### 3.5 Enforcement Rules
+
+- **Required**: Validation code MUST be guarded by `process.env.NODE_ENV === 'development'`
+- **Required**: Build MUST strip validation code in production bundles (zero production cost)
+- **Required**: Validation MUST check payload shape against `DOMAIN_EVENT_PAYLOADS` from domain facades
+- **Forbidden**: Runtime validation in production builds
+
+---
+
+## Repository Pattern B (Single Write Path)
+
+### 4.1 Repository Responsibilities
+
+- **Required**: Repositories MUST be the ONLY write path to L1 stores and offline queue
+- **Required**: Repositories MUST own all cache key definitions (private `#keys`)
+- **Required**: Repositories MUST encapsulate all Tier 2 `cache` and `persistence` module access
+
+### 4.2 Cache Operations
+
+- **Required**: All cache reads MUST use `getQueryData(key)`
+- **Required**: All cache writes MUST use `setQueryData(key, data)`
+- **Forbidden**: Direct `CacheService` calls in Services or Presenters
+
+### 4.3 Repository Mutation Methods
 
 ```javascript
-// ✅ Correct — Single source of truth
-this.deriveFromStore('posts', () => this.services.feedStore.getPosts(), []);
-// Any mutation updates L1 store → all Presenters re-derive
-```
+// ✅ Required: Async mutation methods with *Async suffix for offline support
+async sendMessageAsync(message) { ... }
+async deleteMessageAsync(chatId, messageId) { ... }
+async setMessageSeenAsync(chatId, messageId) { ... }
 
-### Store Subscription Pattern
+// ✅ Required: Synchronous cache updates for optimistic UI
+setMessageSeen(chatId, messageId) { ... } // synchronous, no *Async suffix
 
-```javascript
-// Presenter subscribes to store changes
-onInit(props) {
-  this.autoDispose(
-    this.services.feedStore.subscribe(() => {
-      this.deriveFromStore('posts', () => this.services.feedStore.getPosts(), []);
-    })
-  );
+// ❌ Forbidden: Direct cache manipulation in Services
+async sendMessage() {
+  await CacheService.set(...) // FORBIDDEN
 }
 ```
 
@@ -301,6 +342,7 @@ async enqueue(mutation) {
     ...mutation,
     mutationId,              // Unique ID for this specific enqueue
     idempotentKey,           // Stable key for deduplication (type:key)
+    domainName: mutation.domainName,  // Required: domain prefix (e.g., 'chat')
     mutationType: mutation.mutationType || MUTATION_TYPE.UPDATE,
     clientTimestamp: Date.now(),
     serverTimestamp: null,
@@ -318,140 +360,144 @@ async enqueue(mutation) {
 |--------|---------|
 | `mutationId` | Unique ID for this specific enqueue (`type:key:timestamp`) |
 | `idempotentKey` | Stable key for deduplication (`type:key`) |
+| `domainName` | Domain prefix (e.g., `'chat'`) — REQUIRED for DLQ routing |
 | `clientTimestamp` | When the mutation was created (client-side) |
 | `serverTimestamp` | When the server processed the mutation (null until flushed) |
 
-### Deterministic Conflict Resolution
+### Enqueue Rules
 
-When offline mutations are flushed on reconnection, they may conflict with server state. The `OfflineQueue` resolves conflicts using explicit precedence rules:
+- **Required**: ALL mutations MUST include `idempotentKey` (format: `type:key`)
+- **Required**: ALL mutations MUST include `clientTimestamp: Date.now()`
+- **Required**: ALL mutations MUST include `domainName` (domain prefix)
+- **Required**: Deduplication via `idempotentKey` within 5s window
+- **Forbidden**: Mutations without `idempotentKey`, `clientTimestamp`, or `domainName`
+- **Forbidden**: Non-domain-prefixed `type` — must follow `<domain>:<action>` format
+
+### OfflineQueue Implementation Requirements
+
+- **Required**: `OfflineQueue` MUST use lazy IndexedDB initialization (`#getDB()`)
+- **Required**: Auto-flush on `ConnectivityService.onChange(isOnline => true)`
+- **Required**: Repositories MUST call `flushOutbox()` in `ConnectivityService.onChange(online => true)`
+- **Required**: Mutations flushed in `clientTimestamp` order
+- **Required**: Failed mutations requeued with exponential backoff (max 30s)
+
+### Mutation Schema (Enforced)
 
 ```javascript
-// src/modules/websocket/offline-queue.js
-
-export const CONFLICT_STRATEGY = {
-  SERVER_TIMESTAMP: 'serverTimestamp',   // Server timestamp wins (default)
-  CLIENT_OVERRIDE: 'clientOverride',     // Client mutation overrides server
-  LAST_WRITE: 'lastWrite',              // Most recent timestamp wins
-};
-```
-
-### Conflict Detection
-
-```javascript
-_hasConflict(entry, serverState) {
-  const serverEntry = serverState[entry.idempotentKey];
-  if (!serverEntry) return false;
-
-  // Conflict if server has a newer timestamp
-  return serverEntry.timestamp > entry.clientTimestamp;
+{
+  type: 'chat:sendMessage',           // domain:action (required)
+  payload: { chatId, content, tempId },
+  idempotentKey: 'chat:sendMessage:temp-123',  // required
+  domainName: 'chat',                  // required
+  clientTimestamp: Date.now(),         // required
+  mutationId: crypto.randomUUID(),     // required
+  createdAt: Date.now(),
+  retryCount: 0,
+  nextRetryAt: null
 }
 ```
 
-### Conflict Resolution
+### Deterministic Conflict Resolution
+
+#### Mandatory Strategy Enum
 
 ```javascript
-_resolveConflict(entry, serverState) {
-  const strategy = entry.conflictStrategy || queueConfig.conflictStrategy;
-  const serverEntry = serverState[entry.idempotentKey];
+// src/services/conflict-strategy.js
+export const CONFLICT_STRATEGY = Object.freeze({
+  SERVER_TIMESTAMP: 'SERVER_TIMESTAMP',  // Default
+  CLIENT_OVERRIDE: 'CLIENT_OVERRIDE',
+  LAST_WRITE: 'LAST_WRITE'
+});
+```
+
+| Strategy | Behavior | Use Case |
+|----------|----------|----------|
+| `SERVER_TIMESTAMP` | Server wins if `serverTimestamp > clientTimestamp` | **Default** — safe for most mutations |
+| `CLIENT_OVERRIDE` | Client always wins | Critical user actions (payments) |
+| `LAST_WRITE` | Latest timestamp wins | Collaborative editing |
+
+#### Resolution Function (Required)
+
+```javascript
+export function resolveConflict(mutation, serverResponse, strategy = CONFLICT_STRATEGY.SERVER_TIMESTAMP) {
+  const serverTimestamp = serverResponse?.timestamp || serverResponse?.updatedAt || 0;
+  const clientTimestamp = mutation.clientTimestamp || 0;
 
   switch (strategy) {
     case CONFLICT_STRATEGY.SERVER_TIMESTAMP:
-      // Server wins — drop client mutation
-      return false;
-
+      if (serverTimestamp > clientTimestamp) return { action: 'discard', reason: 'Server has newer data' };
+      return { action: 'apply' };
     case CONFLICT_STRATEGY.CLIENT_OVERRIDE:
-      // Client wins — proceed with mutation
-      return true;
-
+      return { action: 'apply' };
     case CONFLICT_STRATEGY.LAST_WRITE:
-      // Most recent timestamp wins
-      return entry.clientTimestamp > serverEntry.timestamp;
-
+      return clientTimestamp >= serverTimestamp ? { action: 'apply' } : { action: 'discard' };
     default:
-      return false;
+      return { action: 'discard', reason: 'Unknown strategy' };
   }
 }
 ```
 
-### Flush with Deterministic Ordering
+#### Enforcement Rules
+
+- **Required**: Default strategy MUST be `CONFLICT_STRATEGY.SERVER_TIMESTAMP`
+- **Required**: Conflict resolution MUST use `CONFLICT_STRATEGY` enum — no raw strings
+- **Forbidden**: Custom conflict resolution logic outside the enum
+
+### Dead Letter Queue (DLQ) for Non-Retryable Errors
 
 ```javascript
-async flush(executor, serverState = null) {
-  if (this._flushing) return { sent: 0, failed: 0, conflicts: 0 };
-  this._flushing = true;
+// In Repository flush logic
+const resolution = resolveConflict(mutation, serverResponse, CONFLICT_STRATEGY.SERVER_TIMESTAMP);
+if (resolution.action === 'discard') {
+  return;
+}
 
-  const pending = await this.getPending();
-
-  // Sort by timestamp for deterministic ordering
-  const sorted = pending.sort((a, b) => a.timestamp - b.timestamp);
-
-  for (const entry of sorted) {
-    // Check for conflicts with server state
-    if (serverState && this._hasConflict(entry, serverState)) {
-      const resolved = this._resolveConflict(entry, serverState);
-      if (!resolved) {
-        conflicts++;
-        await this.complete(entry.id); // Skip conflicting mutation
-        continue;
-      }
-    }
-
-    try {
-      await executor({
-        destination: entry.destination,
-        body: entry.body,
-        headers: entry.headers,
-      });
-      await this.complete(entry.id);
-      sent++;
-    } catch {
-      await this.fail(entry.id);
-      failed++;
-    }
-  }
-
-  this._flushing = false;
-  return { sent, failed, conflicts };
+// Handle non-retryable 4xx errors
+if (error.code === 'VALIDATION_FAILED' || error.code === 'UNAUTHORIZED') {
+  await deadLetterQueue.enqueue({
+    ...mutation,
+    errorCode: error.code,
+    errorMessage: error.message,
+  });
+  emit(EVENT.system.DLQ_ENTRY_ADDED, { domain: mutation.domainName, mutation, error });
+  return;
 }
 ```
 
-### Deduplication
-
-```javascript
-async deduplicate() {
-  const pending = await this.getPending();
-  const seen = new Map();
-
-  // Group by idempotent key, keep most recent
-  for (const entry of pending) {
-    const existing = seen.get(entry.idempotentKey);
-    if (!existing || entry.timestamp > existing.timestamp) {
-      if (existing) await this.complete(existing.id);
-      seen.set(entry.idempotentKey, entry);
-    } else {
-      await this.complete(entry.id);
-    }
-  }
-
-  return pending.length - seen.size;
-}
-```
+- **Required**: Non-retryable 4xx mutations (VALIDATION_FAILED, UNAUTHORIZED) routed to DLQ in IndexedDB store `dead-letter:{domainName}`
+- **Required**: DLQ entries trigger system notification via `EVENT.system.DLQ_ENTRY_ADDED` with full error context
 
 ---
 
-## Mutation Types
+## Cross-Domain Synchronization
+
+### EventBus for Cross-Domain Events
+
+- **Required**: All cross-domain communication MUST go through EventBus
+- **Required**: Use `EVENT.*` constants from `DomainEvents.js`
+- **Forbidden**: Direct imports between domains (`@/domains/chat` → `@/domains/feed`)
+
+### Event-Driven Cross-Domain Sync
+
+| Source Domain | Event | Consumer Domain | Handler |
+|---------------|-------|-----------------|---------|
+| `auth` | `USER_SIGNED_OUT` | `chat`, `feed`, `notification` | `resetAllDomains()`, clear stores |
+| `chat` | `CHAT_MESSAGE` | `notification` | Update badge count |
+| `feed` | `POST_CREATED` | `notification` | Create notification |
+| `chat` | `MESSAGE_SEEN` | `notification` | Mark notification read |
+| `profile` | `AVATAR_CHANGED` | `chat`, `feed` | Update avatar in caches |
+
+### Bootstrap Wiring (Only Place for Cross-Domain Wiring)
 
 ```javascript
-export const MUTATION_TYPE = {
-  CREATE: 'create',
-  UPDATE: 'update',
-  DELETE: 'delete',
-  LIKE: 'like',
-  FOLLOW: 'follow',
-};
-```
+// bootstrap.js — ONLY place for cross-domain wiring
+const { store, notification, chatMessaging, chatQuery, search, auth, chat, post, user, post } = ServiceRegistry.getAll();
 
----
+if (notification && store) notification.setGetSignedUser(store.getSignedUser.bind(store));
+if (chatMessaging && user && chat) { chatMessaging.setUserService(user); chatMessaging.setChatService(chat); }
+if (chatQuery && user) chatQuery.setUserService(user);
+if (search && user && post) { search.setUserService(user); search.setPostService(post); }
+```
 
 ## Purpose & Benefits
 
@@ -463,6 +509,9 @@ export const MUTATION_TYPE = {
 | **Conflict-Free Sync** | Deterministic precedence rules prevent silent data corruption |
 | **Idempotent Replay** | Duplicate mutations safely dropped via `idempotentKey` |
 | **Offline Resilience** | Queue survives restarts (IndexedDB-backed); flush on reconnect |
+| **Domain Event Contracts** | Typed events with payload validation in dev mode |
+| **Repository Isolation** | Single write path via repositories — no direct cache access |
+| **DLQ Safety** | Non-retryable errors captured for debugging |
 
 ---
 
@@ -478,6 +527,15 @@ export const MUTATION_TYPE = {
 | `src/components/chat/ChatContainerPresenter.js` | Derives `chats` from chat store |
 | `src/components/notification/NotificationContainerPresenter.js` | Derives `notifications` from notification store |
 
+### Domain Event Dictionaries
+
+| File | Role |
+|------|------|
+| `src/domains/chat/index.js` | Exports `CHAT_EVENTS`, `CHAT_EVENT_PAYLOADS`, `emitChat`, `onChat` |
+| `src/domains/feed/index.js` | Exports `FEED_EVENTS`, `FEED_EVENT_PAYLOADS`, `emitFeed`, `onFeed` |
+| `src/domains/notification/index.js` | Exports `NOTIFICATION_EVENTS`, `NOTIFICATION_EVENT_PAYLOADS`, `emitNotification`, `onNotification` |
+| `src/core/events/DomainEvents.js` | Central `EVENT` constants, `emitTyped`, `onTyped` helpers |
+
 ### Offline Queue
 
 | File | Role |
@@ -485,27 +543,11 @@ export const MUTATION_TYPE = {
 | `src/modules/websocket/offline-queue.js` | `OfflineQueueImpl` — IndexedDB-backed queue with `enqueue`, `flush`, `deduplicate`, conflict resolution |
 | `src/modules/websocket/stomp.js` | Consumes `OfflineQueue` primitives for STOMP message queuing |
 | `src/modules/pwa/background-sync.js` | Triggers `sync-queue` flush via Service Worker |
+| `src/services/conflict-strategy.js` | `CONFLICT_STRATEGY` enum and `resolveConflict()` function |
 
----
+### Repositories (Pattern B)
 
-## Verification
-
-```bash
-# Verify Presenters use deriveFromStore for domain state
-grep -rn "deriveFromStore" src/components/ --include="*Presenter.js"
-
-# Verify no Presenter maintains local domain caches
-grep -rn "_localPosts\|_cachedPosts\|_localData" src/components/ --include="*Presenter.js"
-
-# Verify OfflineQueue conflict strategy
-grep -rn "CONFLICT_STRATEGY" src/modules/websocket/ --include="*.js"
-
-# Verify idempotent markers in OfflineQueue
-grep -rn "mutationId\|idempotentKey" src/modules/websocket/ --include="*.js"
-
-# Verify no heavy payloads in EventBus emits
-grep -rn "emit(EVENT" src/components/ --include="*.js" | grep -v "postId\|chatId\|source"
-
-# Run full test suite
-NODE_OPTIONS=--experimental-vm-modules npx jest --no-coverage
-```
+| File | Role |
+|------|------|
+| `src/domains/chat/repository/ChatRepository.js` | Encapsulates cache/persistence, owns cache keys, outbox pattern |
+| `src/domains/feed/repository/PostRepository.js` | Encapsulates cache/persistence, owns cache keys, outbox pattern |

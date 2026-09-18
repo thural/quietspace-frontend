@@ -9,7 +9,7 @@ Dependency Injection (DI) and Inversion of Control (IoC) are foundational archit
 - **Factories (L3c)** are the sole constructors of View+Presenter pairs and the only place where `injectServices()` is called.
 - **The ServiceRegistry** acts as the IoC container, centralizing all service registrations.
 
----
+**Required**: Service classification taxonomy (6 categories), L2/L3 boundary enforcement, normalized return types with `DomainErrorCode`, Repository Pattern B for cache/pagination, AbortSignal integration for L2 Services, L2-L2 constructor injection.
 
 ## The IoC Container: `ServiceRegistry`
 
@@ -207,6 +207,178 @@ export function createFeedContainerFactory() {
 
 ---
 
+## L2/L3 Boundary — What Belongs Where (Rule 4)
+
+The boundary between Layer 2 Services and Layer 3b Presenters is defined by strictly separating **UI view state and presentation decisions** from **domain business orchestration and transport I/O**.
+
+### Code That Must NEVER Be in Service Files (L2)
+
+- ❌ **UI Component State:** Local display flags (`isModalOpen`, `isEditing`, active tabs, dropdown toggles)
+- ❌ **UI Navigation & Flow Decisions:** Page redirects, route navigation, modal toggles
+- ❌ **DOM Operations & Markup:** `document`, `window`, element references, HTML markup
+- ❌ **Component Layer Imports:** Views, Presenters, Factories, Router pages
+- ❌ **Direct View Updates:** `view.updatePosts()`, `view.showEditForm()`, etc.
+
+### Code That Must NEVER Be in Presenter Files (L3b) — Move to L2 Services
+
+- ❌ **Raw Network I/O:** `fetch()`, `axios`, raw HTTP calls
+- ❌ **Payload Normalization:** Transforming raw server responses into domain objects
+- ❌ **Complex Domain & Multi-Entity Validation:** Cross-field rules, session auth checks, cross-entity rules
+- ❌ **Realtime Protocol Handling:** WebSocket connections, STOMP subscriptions, frame parsing, heartbeats
+- ❌ **Offline Queuing & Conflict Resolution:** `OfflineQueue`, `idempotentKey`, conflict strategies
+- ❌ **Resilience & Retry Logic:** Retry routines, backoff algorithms, domain error mapping
+
+---
+
+## Normalized Return Types & DomainErrorCode (Rule 5)
+
+Every service file must export normalized return types and use the `DomainErrorCode` enum.
+
+### Standardized Return Types
+
+All async operations must return standardized domain result objects — never raw API responses:
+
+```javascript
+// ✅ Success
+{ success: true, data: <normalizedPayload> }
+
+// ✅ Error
+{ success: false, error: <DomainErrorSchema>, code: <DomainErrorCode> }
+```
+
+**Exemptions (documented):**
+- `destroy()` → `void`
+- Protocol frame callbacks (e.g., STOMP `onSubscribe`) → `void` by design
+- Raw selector getters (e.g., `SearchService.userQueryList`) → raw by design, documented
+- Fire-and-forget sends (e.g., `ChatMessagingService.sendChatMessage`) → `{ success: true, data: undefined }`
+- Bare `return;` forbidden outside exemptions
+
+### DomainErrorCode Enum
+
+Every service error response must set `code` to one of:
+
+```javascript
+export const DomainErrorCode = {
+  NETWORK_ERROR: 'NETWORK_ERROR',
+  VALIDATION_FAILED: 'VALIDATION_FAILED',
+  UNAUTHORIZED: 'UNAUTHORIZED',
+  TIMEOUT: 'TIMEOUT',
+  OFFLINE: 'OFFLINE',
+  SERVER_ERROR: 'SERVER_ERROR',
+};
+```
+
+### Repository Error Code Mapping
+
+Pattern B Repositories map HTTP status codes to `DomainErrorCode` via internal `#mapErrorToCode()`:
+
+| HTTP Status | DomainErrorCode | Retry Behavior |
+|-------------|-----------------|----------------|
+| 400, 404, 422 | `VALIDATION_FAILED` | No retry, rollback optimistic |
+| 401, 403 | `UNAUTHORIZED` | No retry, rollback optimistic |
+| 5xx | `SERVER_ERROR` | Enqueue to OfflineQueue |
+| Network/Timeout | `NETWORK_ERROR` | Enqueue to OfflineQueue |
+| Unknown | `SERVER_ERROR` | Enqueue to OfflineQueue |
+
+### Error Classification Consolidation
+
+Unified error classification facade at `src/utils/errorUtils.js`:
+- `classifyError(error)` — categorizes error
+- `getUserMessage(error)` — user-friendly message
+- `getSeverity(error)` — `'low' | 'medium' | 'high' | 'critical'`
+- `isRetryableError()`, `isClientError()`, `isServerError()`, `isNetworkError()` — predicates
+- `getErrorStatus(error)` — extracts HTTP status code
+
+---
+
+## Repository Pattern B — Cache & Pagination Discipline (Rule 11)
+
+### Must Do
+
+- Cache key arrays and infinite-page mutation algorithms MUST be strictly isolated as private members inside `src/domains/<domain>/repository/*Repository.js`.
+- Domain Services must delegate state persistence to injected Repositories (e.g., `this.#repo.insertComment(data)`).
+- **Cross-repo invalidation (Hybrid Approach — Option C):**
+  - **Intra-domain:** Use shared key builders exported from the owning Repository (e.g., `postCacheKeys.byUser(userId)` from `PostRepository` for `PostService`/`FeedService` internal use).
+  - **Cross-domain:** Use EventBus-driven invalidation instead of importing foreign cache keys. The owning domain emits a domain event (e.g., `EVENT.feed.POST_DELETED`), and dependent repositories subscribe via EventBus in their `mount()` lifecycle (e.g., `ReactionRepository` subscribes to `EVENT.feed.POST_DELETED` and calls `invalidateQueries(["posts", postId])` internally).
+
+### Forbidden
+
+- Placing cache mutation logic in `src/api/queries/` or inside the main `*Service.js` files.
+- Duplicating cache key literals across services and repositories.
+- Direct `invalidateQueries` / `getQueryData` / `setQueryData` calls in Domain Services — must delegate via Repository.
+
+### Delegation Pattern
+
+```
+L3c Factory → L3b Presenter → L2 Service → L2 Repository → Tier 2 Cache
+```
+
+Example: `PostCardPresenter` → `this.services.post.postComment()` → `CommentService.postComment()` → `commentRepository.insertComment()` → `Tier 2 Cache`
+
+---
+
+## AbortSignal Integration for L2 Services (Rule 17)
+
+L2 Services MUST implement `AbortSignal` support for automatic cancellation of in-flight operations during domain unmount.
+
+### Required Service Contract
+
+```javascript
+// L2 Service base pattern
+export class ChatService {
+  constructor() {
+    this.abortController = new AbortController();
+    this.signal = this.abortController.signal;
+  }
+
+  // All async operations MUST accept signal
+  async sendMessage(message, options = {}) {
+    const signal = options.signal || this.signal;
+    const response = await NetworkService.post('/chat/messages', message, { signal });
+    return response;
+  }
+
+  // Abort all in-flight operations
+  abort() {
+    this.abortController.abort();
+    this.abortController = new AbortController();
+    this.signal = this.abortController.signal;
+  }
+
+  destroy() {
+    this.abort();
+  }
+}
+```
+
+### Enforcement Rules
+
+| Rule | Requirement |
+|------|-------------|
+| **Service AbortSignal** | Every L2 Service MUST have `abortController` and `signal` properties |
+| **Async Operations** | All async methods MUST accept `{ signal }` option and pass to fetch/websocket |
+| **abort() Method** | Every L2 Service MUST implement `abort()` to cancel in-flight operations |
+| **Domain Unmount** | Domain `unmount()` MUST call `service.abort()` for all domain services |
+| **destroy() Contract** | `destroy()` MUST call `abort()` for cleanup |
+
+---
+
+## L2–L2 Constructor Injection (Rule 9)
+
+Sibling services arrive via constructor parameters with defaults; static cross-service imports and dynamic `await import()` for dependencies are banned; bootstrap wires the graph.
+
+```javascript
+// ✅ Constructor injection with defaults
+export class ChatMessagingService {
+  constructor(
+    private readonly chatService = ServiceRegistry.get('chat'),
+    private readonly userService = ServiceRegistry.get('user')
+  ) {}
+}
+```
+
+---
+
 ## Mocking & Testability
 
 ### Strategy 1: Mock Module Facades via `createMock`
@@ -349,6 +521,14 @@ export function createPostCardFactory() {
 | **Swappable Implementations** | Replace `postService` with `enhancedPostService` in `bootstrap.js` only |
 | **Decoupled Development** | View/Presenter teams work independently; services resolved at runtime |
 | **Single Registration Point** | All services registered in `bootstrap.js` — easy to audit and replace |
+| **Service Taxonomy** | 6-category classification prevents mixed-responsibility helpers |
+| **L2/L3 Boundary** | Strict separation of UI state from domain orchestration |
+| **Normalized Returns** | Consistent `{ success, data }` / `{ success, error, code }` with `DomainErrorCode` |
+| **Repository Pattern B** | Single write path via repositories — no direct cache access in services |
+| **AbortSignal Integration** | Automatic cancellation of in-flight operations during unmount |
+| **L2-L2 Constructor Injection** | Explicit dependency graph wired in bootstrap |
+
+---
 
 ---
 
@@ -382,24 +562,3 @@ export function createPostCardFactory() {
 | `cache` | `src/modules/cache/mock.js` — `createMockCacheService` |
 | `validation` | `src/modules/validation/mock.js` — `createMockValidationService` |
 | `error` | `src/modules/error/mock.js` — `createMockErrorService` |
-
----
-
-## Verification
-
-```bash
-# Verify no View imports services directly
-grep -rn "import.*Service" src/components/ --include="*.js" | grep -v Presenter | grep -v Factory
-
-# Verify no Presenter imports services directly (should only use this.services.*)
-grep -rn "import.*Service" src/components/ --include="*Presenter.js" | grep -v "this.services"
-
-# Verify all factories call injectServices before onInit
-grep -rn "injectServices" src/components/ --include="*Factory.js"
-
-# Verify ServiceRegistry registrations in bootstrap
-grep -rn "ServiceRegistry.register" src/bootstrap.js
-
-# Run full test suite
-NODE_OPTIONS=--experimental-vm-modules npx jest --no-coverage
-```

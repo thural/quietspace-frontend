@@ -6,6 +6,8 @@ The Liskov Substitution Principle states that objects of a superclass must be re
 
 This document makes those implicit contracts explicit, covering behavioral subtyping rules for the most commonly overridden methods: `render()`, `destroy()`, `setState()`, `onStateChange()`, `mountChildren()`, `bindEvents()`, and `template()`.
 
+**Required**: File size limits (Factory ≤100, View ≤300, Presenter ≤300), Module tier compliance, AbortSignal integration, `onTyped()` for EventBus, Factory shared AbortSignal, 3-tier error boundaries.
+
 ---
 
 ## BaseView Subtyping Contract
@@ -16,10 +18,18 @@ A `BaseView` subclass may be substituted anywhere a `BaseView` is expected. The 
 
 | Guarantee | Basis |
 |-----------|-------|
-| `constructor(props)` initializes `this.props`, `this.element = null`, `this.children = []`, `this.disposers = []` | Base class invariant |
+| `constructor(props, { signal })` initializes `this.props`, `this.element = null`, `this.children = []`, `this.disposers = []`, `this.abortController`, `this.signal` | Base class invariant |
 | `render()` returns an `HTMLElement` assigned to `this.element` | Factory `mount()` contract |
-| `destroy()` is safe to call multiple times | Router/Page navigation contract |
+| `destroy()` calls `abortController.abort()`, tears down children, runs disposers, removes DOM | Router/Page navigation contract |
 | `setProps(partial)` merges props and returns `this` | Parent View `setProps()` chaining contract |
+
+### AbortSignal Contract (Required for BaseView)
+
+- **Required**: `constructor(props, { signal })` creates `this.abortController` and `this.signal` if not provided via options
+- **Required**: All `addEventListener` calls MUST use `{ signal: this.signal }`
+- **Required**: `delegate()` MUST bind `this.signal` to all delegated listeners
+- **Required**: `destroy()` MUST call `this.abortController?.abort()` for automatic cleanup
+- **Forbidden**: Manual `removeEventListener`/`clearTimeout` when `this.signal` available
 
 ### `render()` — Must Produce a Valid Element
 
@@ -223,7 +233,15 @@ A `BasePresenter` subclass may be substituted anywhere a `BasePresenter` is expe
 | `constructor(view, options)` calls `super(view, options)` | Factory contract |
 | `injectServices(services)` merges into `this.services` | DI contract |
 | `setState(partial)` merges state and calls `onStateChange(prev, next)` | View update contract |
-| `destroy()` runs all disposers and clears `this.disposers = []` | Memory safety contract |
+| `destroy()` calls `abortController?.abort()`, runs all disposers, clears `this.disposers = []` | Memory safety contract |
+
+### AbortSignal Contract (Required for BasePresenter)
+
+- **Required**: `constructor(view, options)` creates `this.abortController` and `this.signal` if not provided via `options.signal`
+- **Required**: All EventBus subscriptions MUST use `onTyped()` which auto-binds cleanup via `this.signal`
+- **Required**: All timers/intervals MUST use `this.signal` for automatic cleanup
+- **Required**: `destroy()` MUST call `this.abortController?.abort()` for automatic cleanup
+- **Forbidden**: Manual `autoDispose()` for EventBus subscriptions — use `onTyped()`
 
 ### `setState()` — Must Trigger `onStateChange()`
 
@@ -309,6 +327,12 @@ Factories produce `{ mount(container), destroy() }` objects. Any factory must be
 | `destroy()` is safe to call even if `mount()` was never called | Navigation contract |
 | `destroy()` is idempotent | Error boundary contract |
 
+### Factory AbortSignal Contract (Required)
+
+- **Required**: Factory MUST create `const abortController = new AbortController()` for each component instance
+- **Required**: Factory MUST pass `{ signal: abortController.signal }` to both View and Presenter constructors
+- **Required**: Factory MUST ensure View and Presenter share the same `AbortSignal` for cascading cleanup
+
 ```javascript
 // ✅ LSP-compliant factory
 export function PostCardFactory() {
@@ -392,6 +416,12 @@ bindEvents() {
 | **Memory Safety** | destroy() contract ensures no leaks regardless of subclass implementation |
 | **Testability** | Tests can substitute mock subclasses without breaking factory/router contracts |
 | **Composability** | Parent views can mount any child factory without knowing the concrete class |
+| **AbortSignal Automation** | Automatic cleanup via shared AbortSignal eliminates manual dispose boilerplate |
+| **File Size Limits** | Enforced limits (Factory ≤100, View ≤300, Presenter ≤300) prevent bloated components |
+| **Tier Compliance** | Module tier matrix ensures proper dependency direction |
+| **3-Tier Error Boundaries** | Structured error containment at Factory, Presenter, Router levels |
+
+---
 
 ---
 
@@ -422,27 +452,3 @@ bindEvents() {
 |------|-------|--------|
 | `FeedContainer.js`, `ChatPanel.js`, `ChatContainer.js`, `NotificationContainer.js` | Bypass `super.render()` — manual render | Low — functional, documented deviation |
 | Various View files | Event subscriptions in constructor (not autoDispose'd) | Medium — planned for Phase 2 continuation |
-
----
-
-## Verification
-
-```bash
-# Verify all render() overrides return this.element and call mountChildren/bindEvents
-grep -rn "render()" src/components/ --include="*.js" -A 10 | grep -E "return this.element|mountChildren|bindEvents"
-
-# Verify all destroy() overrides call super.destroy() or handle children+disposers
-grep -rn "destroy()" src/components/ --include="*.js" -A 5 | grep -E "super\.destroy|children\.forEach|disposers"
-
-# Verify all mountChildren() push to this.children
-grep -rn "mountChildren()" src/components/ --include="*.js" -A 3 | grep "this.children.push"
-
-# Verify all bindEvents() register cleanup
-grep -rn "bindEvents()" src/components/ --include="*.js" -A 5 | grep "autoDispose"
-
-# Verify all setState() calls trigger onStateChange
-grep -rn "setState(" src/components/ --include="*Presenter.js" -B 2 -A 2 | grep -E "setState|onStateChange"
-
-# Run full test suite
-NODE_OPTIONS=--experimental-vm-modules npx jest --no-coverage
-```

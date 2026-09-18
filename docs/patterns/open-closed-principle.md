@@ -1,7 +1,9 @@
 # Open/Closed Principle (OCP)
 
 ## Overview
-The Open/Closed Principle states that software entities should be **open for extension** but **closed for extension**. In the MVP decoupling context, this means Presenters and Views should be extensible without modifying their core implementation.
+The Open/Closed Principle states that software entities should be **open for extension** but **closed for modification**. In the MVP decoupling context, this means Presenters and Views should be extensible without modifying their core implementation.
+
+**Note**: OCP is a design principle, not an enforceable rule. It is achieved through the enforceable patterns documented in other pattern files: inheritance (Liskov Substitution), factory composition (Component Composition), and hook overrides (Explicit Lifecycle). The rules in `/docs/rules/` enable OCP but don't directly enforce it.
 
 ## Application in Vanilla JS MVP
 
@@ -82,6 +84,18 @@ bindEvents() {
 | **Flexibility** | Behavior can be composed at runtime via inheritance or factory composition |
 | **Team Autonomy** | Different teams can extend components without coordinating base class changes |
 
+## Enabled By Enforceable Rules
+
+| Pattern File | Enforceable Rule | How It Enables OCP |
+|--------------|------------------|---------------------|
+| `liskov-substitution.md` | BaseView/BasePresenter contracts | Safe subclassing without breaking substitutions |
+| `component-composition.md` | Factory pattern | New component pairs via factory composition |
+| `explicit-lifecycle.md` | Hook overrides (`onInit`, `onStateChange`, `patchProps`) | Extend behavior without modifying base |
+| `dependency-injection.md` | DI via `injectServices()` | Swap implementations at registration time |
+| `module-facade-adapter.md` | Adapter pattern | Swap validation engines (custom → Zod) |
+
+## In The Codebase
+
 ## In The Codebase
 
 ### Base Classes as Extension Points
@@ -98,13 +112,3 @@ bindEvents() {
 - `test/components/PostCard.test.js` — Tests Presenters with mocked Views, no base class modification
 - `test/components/FeedContainer.test.js` — Tests Presenter event handling without touching BasePresenter
 - `src/components/feed/fragments/PostInteractions.js` — Uses `this.delegate()` for event delegation (open for new event types)
-
-## Verification
-
-```bash
-# Verify base classes are not modified when adding new view types
-git diff --name-only
-
-# Run full test suite to ensure no regressions from extensions
-NODE_OPTIONS=--experimental-vm-modules npx jest --no-coverage
-```

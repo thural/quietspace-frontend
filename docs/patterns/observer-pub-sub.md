@@ -3,32 +3,69 @@
 ## Overview
 The Observer/Pub-Sub Pattern defines a **one-to-many dependency** between objects so that when one object (the subject/publisher) changes state, all its dependents (observers/subcribers) are notified and updated automatically. In the MVP decoupling refactoring, the Event Bus serves as the centralized pub-sub mechanism, enabling loose coupling between components.
 
+**Required**: All EventBus usage MUST use typed helpers `emitTyped()`/`onTyped()` with `EVENT.*` constants from `DomainEvents.js`. Domain facades MUST export `DOMAIN_EVENTS`, `DOMAIN_EVENT_PAYLOADS`, and `emitDomain()`/`onDomain()` helpers. Dev-mode schema validation on emits.
+
 ## Application in Vanilla JS MVP
 
 ### The Event Bus as Pub-Sub Hub
 
 ```javascript
-// ✅ Central Pub-Sub Mechanism
-import { emit, on, EVENT } from '@/core/EventBus';
+// ✅ Central Pub-Sub Mechanism with typed helpers
+import { emitTyped, onTyped, EVENT } from '@/core/events/DomainEvents.js';
 
 // Publisher (Presenter or other component)
-emit(EVENT.POST_CREATED, { postId, post, source });
+emitTyped(EVENT.POST_CREATED, { postId, source });
 
 // Subscriber (View or other component)
-on(EVENT.POST_CREATED, (e) => {
+onTyped(EVENT.POST_CREATED, (e) => {
   if (e.detail.source === 'other') {
     this.refresh();
   }
 });
 ```
 
+### Domain Facade Event Dictionaries (Required)
+
+Each domain facade (`src/domains/{domain}/index.js`) MUST export its own frozen event contract:
+
+```javascript
+// src/domains/chat/index.js — Required exports
+export const CHAT_EVENTS = Object.freeze({
+  MESSAGE: 'chat:message',
+  MESSAGE_SEEN: 'chat:message:seen',
+  // ...
+});
+
+/** @typedef {Object} ChatMessagePayload
+ *  @property {string} messageId
+ *  @property {string} chatId
+ *  // ...
+ */
+
+export const CHAT_EVENT_PAYLOADS = Object.freeze({
+  [CHAT_EVENTS.MESSAGE]: /** @type {ChatMessagePayload} */ ({}),
+  // ...
+});
+
+// Domain-scoped typed helpers
+export function emitChat(eventName, payload) { emitTyped(eventName, payload); }
+export function onChat(eventName, handler) { return onTyped(eventName, handler); }
+```
+
+### Cross-Domain Consumption
+
+```javascript
+import { CHAT_EVENTS, onChat } from '@/domains/chat';
+onChat(CHAT_EVENTS.MESSAGE, handleMessage);
+```
+
 ### Presenter → View Communication via Event Bus
 
 ```javascript
-// ✅ Presenter publishes events
+// ✅ Presenter publishes events using typed helpers
 onInit(props) {
   this.autoDispose(
-    on(EVENT.POST_LIKE_CLICKED, (event) => {
+    onTyped(EVENT.POST_LIKE_CLICKED, (event) => {
       if (event.detail.postId !== props.post.id) return;
       const handleReaction = this.services.reaction(props.post.id);
       handleReaction(ContentType.POST, event.detail.like ? ReactionType.LIKE : ReactionType.DISLIKE);
@@ -36,11 +73,10 @@ onInit(props) {
   );
 }
 
-// ✅ View subscribes to events (if needed)
+// ✅ View subscribes to global events using typed helpers
 bindEvents() {
-  // View may subscribe to global events
   this.autoDispose(
-    on(EVENT.THEME_CHANGE, (e) => {
+    onTyped(EVENT.THEME_CHANGE, (e) => {
       const theme = e.detail.theme;
       if (theme) document.documentElement.setAttribute('data-theme', theme);
     })
@@ -72,7 +108,7 @@ onInit(props) {
 ### src/core/EventBus.js
 
 ```javascript
-// ✅ Pub-Sub Implementation
+// ✅ Pub-Sub Implementation with typed helpers
 const subscribers = {};
 
 export const on = (event, handler) => {
@@ -88,7 +124,47 @@ export const emit = (event, detail) => {
   if (!subscribers[event]) return;
   subscribers[event].forEach(handler => handler({ detail }));
 };
+
+// ✅ Typed helpers for compile-time safety
+export const onTyped = (eventName, handler) => on(eventName, handler);
+export const emitTyped = (eventName, detail) => emit(eventName, detail);
 ```
+
+### Dev-Mode Schema Validation (Required)
+
+```javascript
+// src/core/EventBus.js — Required dev-mode interceptor
+const DEV_VALIDATION = process.env.NODE_ENV === 'development';
+
+if (DEV_VALIDATION) {
+  const originalEmit = EventBus.emit;
+  EventBus.emit = function(eventName, payload) {
+    // Collect schemas from all domain facades
+    const schemas = {
+      ...DOMAIN_EVENT_PAYLOADS,
+      ...chatEvents.CHAT_EVENT_PAYLOADS,
+      ...feedEvents.FEED_EVENT_PAYLOADS,
+      // ... dynamically loaded from domain facades
+    };
+    
+    const schema = schemas[eventName];
+    if (schema && !validatePayload(payload, schema)) {
+      console.warn(`[EventBus] Invalid payload for ${eventName}:`, payload);
+    }
+    return originalEmit.call(this, eventName, payload);
+  };
+}
+```
+
+### Enforcement Rules
+
+- **Required**: All `EventBus.emit()` and `EventBus.on()` calls must use constants from `src/core/events/DomainEvents.js` (`EVENT.DOMAIN_ACTION`)
+- **Forbidden**: Raw string literals in `EventBus.emit('chat:message', ...)` or `EventBus.on('chat:message', ...)`
+- **Required**: Use typed helpers `emitTyped(EVENT.CHAT_MESSAGE, payload)` and `onTyped(EVENT.CHAT_MESSAGE, handler)` for type safety
+- **Required**: Validation code MUST be guarded by `process.env.NODE_ENV === 'development'`
+- **Required**: Build MUST strip validation code in production bundles (zero production cost)
+
+---
 
 ## State Derivation via L1 Stores (Unidirectional Flow)
 
@@ -161,7 +237,7 @@ export class FeedContainerPresenter extends BasePresenter {
 
     // ✅ EventBus only for transient signals — not for data payloads
     this.autoDispose(
-      on(EVENT.POST_CREATED, (e) => {
+      onTyped(EVENT.POST_CREATED, (e) => {
         // Signal only — Presenter re-derives from L1
         this.deriveFromStore('posts', () => this.services.feedStore.getPosts(), []);
       })
@@ -174,10 +250,10 @@ export class FeedContainerPresenter extends BasePresenter {
 
 ```javascript
 // ❌ Anti-pattern — EventBus carries full post payload
-emit(EVENT.POST_CREATED, { post: { id, content, author, likes, ... } });
+emitTyped(EVENT.POST_CREATED, { post: { id, content, author, likes, ... } });
 
 // ✅ Correct — EventBus carries signal only; Presenter re-derives from L1
-emit(EVENT.POST_CREATED, { postId, source });
+emitTyped(EVENT.POST_CREATED, { postId, source });
 ```
 
 ### ❌ Violation: Presenter Maintains Isolated Domain Copy
@@ -227,7 +303,7 @@ presenter.setState({ posts: derivedPosts });
 // ✅ View forwards via props callbacks or EventBus signals
 this.props.onPostClick?.(postId);
 // OR
-emit(EVENT.POST_LIKE_CLICKED, { postId });
+emitTyped(EVENT.POST_LIKE_CLICKED, { postId });
 ```
 
 #### Presenter → Services (Data Access)
@@ -243,8 +319,40 @@ const result = await this.services.network.get('/feed');
 import { OtherPresenter } from './OtherPresenter.js';
 
 // ✅ ALWAYS: EventBus signal or parent-mediated props
-emit(EVENT.SIGNAL_NAME, { key: value });
+emitTyped(EVENT.SIGNAL_NAME, { key: value });
 // Parent View passes child callback via props
+```
+
+---
+
+## Cross-Domain Synchronization
+
+### EventBus for Cross-Domain Events
+
+- **Required**: All cross-domain communication MUST go through EventBus
+- **Required**: Use `EVENT.*` constants from `DomainEvents.js`
+- **Forbidden**: Direct imports between domains (`@/domains/chat` → `@/domains/feed`)
+
+### Event-Driven Cross-Domain Sync
+
+| Source Domain | Event | Consumer Domain | Handler |
+|---------------|-------|-----------------|---------|
+| `auth` | `USER_SIGNED_OUT` | `chat`, `feed`, `notification` | `resetAllDomains()`, clear stores |
+| `chat` | `CHAT_MESSAGE` | `notification` | Update badge count |
+| `feed` | `POST_CREATED` | `notification` | Create notification |
+| `chat` | `MESSAGE_SEEN` | `notification` | Mark notification read |
+| `profile` | `AVATAR_CHANGED` | `chat`, `feed` | Update avatar in caches |
+
+### Bootstrap Wiring (Only Place for Cross-Domain Wiring)
+
+```javascript
+// bootstrap.js — ONLY place for cross-domain wiring
+const { store, notification, chatMessaging, chatQuery, search, auth, chat, post, user, post } = ServiceRegistry.getAll();
+
+if (notification && store) notification.setGetSignedUser(store.getSignedUser.bind(store));
+if (chatMessaging && user && chat) { chatMessaging.setUserService(user); chatMessaging.setChatService(chat); }
+if (chatQuery && user) chatQuery.setUserService(user);
+if (search && user && post) { search.setUserService(user); search.setPostService(post); }
 ```
 
 ---
@@ -384,16 +492,6 @@ this.autoDispose(() => this._scoped.destroy());  // Cleanup on unmount
 | **Memory Leak Prevention** | `autoDispose()` registers cleanup for every subscription |
 | **Scalable Architecture** | Add new events/subscribers without touching existing code |
 | **Decoupled MVP** | Views don't import Presenters; Presenters don't import Views |
-
-## Verification
-
-```bash
-# Verify EventBus usage patterns
-grep -rn "emit\|on(EVENT" src/components/ --include="*Presenter.js" | head -30
-
-# Verify autoDispose usage subscribes to EventBus
-grep -rn "autoDispose.*on(EVENT\|on(EVENT.*autoDispose" src/components/ --include="*.js" | head -20
-
-# Run full test suite
-NODE_OPTIONS=--experimental-vm-modules npx jest --no-coverage
-```
+| **Typed Event Contracts** | Domain facade event dictionaries with JSDoc typedefs |
+| **Dev-Mode Validation** | Payload schema validation in development only |
+| **Cross-Domain Sync** | Structured event-driven synchronization between domains |
