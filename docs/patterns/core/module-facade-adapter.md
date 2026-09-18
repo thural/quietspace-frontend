@@ -442,6 +442,10 @@ export function createMockNetworkService(overrides = {}) {
 | `pwa` | `OfflineService` | SW registration, background sync, push | `src/services/pwaService.js` |
 | `router` | `RouterService` | Navigation, guards, history | `src/core/Router.js`, `src/services/hook/shared/navigationService.js` |
 
+> **See also:** 
+> - [`infrastructure/service-worker-caching.md`](../infrastructure/service-worker-caching.md) — Service Worker caching strategies, background sync, push notifications
+> - [`ui/router-coordinator-pattern.md`](../ui/router-coordinator-pattern.md) — Router Coordinator pattern for navigation and domain lifecycle
+
 ### Utilities (Phase 0)
 
 | Module | Facade | Purpose | Replaces |

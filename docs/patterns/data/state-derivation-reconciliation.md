@@ -325,6 +325,10 @@ async sendMessage() {
 
 ---
 
+> **See also:** [`data/repositories.md`](../data/repositories.md) — Complete Repository Pattern B documentation including outbox pattern, conflict resolution, DLQ, and cross-repo invalidation.
+
+---
+
 ## Offline Queue & Reconciliation
 
 ### Idempotent Mutation Markers

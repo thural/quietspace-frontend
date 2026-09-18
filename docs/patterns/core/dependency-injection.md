@@ -315,6 +315,8 @@ L3c Factory → L3b Presenter → L2 Service → L2 Repository → Tier 2 Cache
 
 Example: `PostCardPresenter` → `this.services.post.postComment()` → `CommentService.postComment()` → `commentRepository.insertComment()` → `Tier 2 Cache`
 
+> **See also:** [`data/repositories.md`](../data/repositories.md) — Complete Repository Pattern B documentation including outbox pattern, conflict resolution, DLQ, and cross-repo invalidation.
+
 ---
 
 ## AbortSignal Integration for L2 Services (Rule 17)

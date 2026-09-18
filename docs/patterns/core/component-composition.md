@@ -233,6 +233,8 @@ export const createFollowToggle = createViewFactory(FollowToggleView);
 
 ### `VirtualList.js` — The `renderItem` Contract
 
+> **See also:** [`infrastructure/resilience-performance.md`](../infrastructure/resilience-performance.md) — Complete virtualization implementation details including `IntersectionObserver` setup, infinite scroll sentinel, and performance estimates.
+
 ```javascript
 // src/components/shared/VirtualList.js
 

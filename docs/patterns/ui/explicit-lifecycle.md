@@ -491,6 +491,6 @@ grep -rn "autoDispose" src/components/ --include="*.js" | wc -l
 # Run full test suite
 NODE_OPTIONS=--experimental-vm-modules npx jest --no-coverage
 
-# Memory leak detection
+# Memory leak detection (see infrastructure/resilience-performance.md)
 npm run test:memory
 ```
