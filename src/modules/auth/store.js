@@ -1,56 +1,54 @@
 /**
- * Retrieves the refresh token from localStorage.
- * @returns {string} The refresh token
- * @throws {Error} If the refresh token is not found
+ * Retrieves the refresh token from HttpOnly cookie (handled by browser automatically).
+ * This function is kept for compatibility but throws an error to indicate
+ * that tokens are no longer stored in localStorage.
+ * @throws {Error} Always throws - tokens are now in HttpOnly cookies
  */
 export const getRefreshToken = () => {
-    const refreshToken = localStorage.getItem('refreshToken');
-    if (!refreshToken) throw new Error('refreshToken is undefined');
-    return refreshToken;
+    throw new Error('Refresh token is stored in HttpOnly cookie, not accessible via JavaScript');
 };
 
 /**
- * Sets the refresh token in localStorage.
- * @param {string} token - The refresh token to store
+ * Sets the refresh token - no-op with HttpOnly cookies (handled by server via Set-Cookie)
+ * @param {string} token - The refresh token (ignored)
  */
 export const setRefreshToken = (token) => {
-    localStorage.setItem('refreshToken', token);
+    // No-op: refresh token is set via HttpOnly cookie by the server
 };
 
 /**
- * Retrieves the access token from localStorage.
- * @returns {string|null} The access token or null
+ * Retrieves the access token from HttpOnly cookie (handled by browser automatically).
+ * @throws {Error} Always throws - tokens are now in HttpOnly cookies
  */
 export const getAccessToken = () => {
-    return localStorage.getItem('accessToken');
+    throw new Error('Access token is stored in HttpOnly cookie, not accessible via JavaScript');
 };
 
 /**
- * Sets the access token in localStorage.
- * @param {string} token - The access token to store
+ * Sets the access token - no-op with HttpOnly cookies (handled by server via Set-Cookie)
+ * @param {string} token - The access token (ignored)
  */
 export const setAccessToken = (token) => {
-    localStorage.setItem('accessToken', token);
+    // No-op: access token is set via HttpOnly cookie by the server
 };
 
 /**
- * Clears the refresh token from localStorage.
+ * Clears the refresh token - no-op with HttpOnly cookies (cleared by server)
  */
 export const clearRefreshToken = () => {
-    localStorage.removeItem('refreshToken');
+    // No-op: refresh token is cleared by server via Set-Cookie with expired date
 };
 
 /**
- * Clears the access token from localStorage.
+ * Clears the access token - no-op with HttpOnly cookies (cleared by server)
  */
 export const clearAccessToken = () => {
-    localStorage.removeItem('accessToken');
+    // No-op: access token is cleared by server via Set-Cookie with expired date
 };
 
 /**
- * Clears all auth tokens from localStorage.
+ * Clears all auth tokens - no-op with HttpOnly cookies (cleared by server)
  */
 export const clearAuthTokens = () => {
-    localStorage.removeItem('refreshToken');
-    localStorage.removeItem('accessToken');
+    // No-op: tokens are cleared by server via Set-Cookie with expired date
 };

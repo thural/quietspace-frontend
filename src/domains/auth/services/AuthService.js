@@ -1,13 +1,13 @@
 import { fetchLogin, fetchSignup, fetchActivation, fetchLogout, fetchAccessToken } from "@/api/requests/authRequests";
-import { extractRefreshToken, validateRefreshToken, getRefreshToken, setRefreshToken, clearAuthTokens } from "@/modules/auth";
+import { validateRefreshToken } from "@/modules/auth";
 import { emit, EVENT } from "@/core/EventBus";
 import { DomainErrorCode } from "@error-module/domainErrorCode.js";
 import { toResult } from "@/modules/result";
 
 export class AuthService {
+  #abortController;
   #refreshIntervalId = 0;
   #refreshInterval = 490000;
-  #abortController;
 
   constructor() {
     this.#abortController = new AbortController();
@@ -21,9 +21,6 @@ export class AuthService {
 
   async authenticate(formData, { signal } = {}) {
     const result = await toResult(() => fetchLogin(formData, { signal: signal || this.signal }));
-    if (result.success) {
-      setRefreshToken(extractRefreshToken(result.data));
-    }
     return {
       success: result.success,
       data: result.data,
@@ -54,9 +51,8 @@ export class AuthService {
 
   async signout({ signal } = {}) {
     try {
-      const refreshToken = validateRefreshToken(getRefreshToken());
-      const result = await toResult(() => fetchLogout(refreshToken, { signal: signal || this.signal }));
-      clearAuthTokens();
+      const result = await toResult(() => fetchLogout(null, { signal: signal || this.signal }));
+      // Cookies are cleared by the server via Set-Cookie headers
       emit(EVENT.USER_LOGOUT, { timestamp: Date.now() });
       return {
         success: result.success,
@@ -74,8 +70,8 @@ export class AuthService {
     }
   }
 
-  async refreshAccessToken(refreshToken, { signal } = {}) {
-    const result = await toResult(() => fetchAccessToken(refreshToken, { signal: signal || this.signal }));
+  async refreshAccessToken({ signal } = {}) {
+    const result = await toResult(() => fetchAccessToken(null, { signal: signal || this.signal }));
     return {
       success: result.success,
       data: result.data,
@@ -101,8 +97,7 @@ export class AuthService {
   }
 
   async fetchAndRefreshToken({ signal } = {}) {
-    const refreshToken = validateRefreshToken(getRefreshToken());
-    const result = await this.refreshAccessToken(refreshToken, { signal });
+    const result = await this.refreshAccessToken({ signal });
 
     if (result.success) {
       // The store will be updated by the caller

@@ -61,16 +61,14 @@ describe('AuthService', () => {
   });
 
   describe('authenticate', () => {
-    it('authenticates user and sets refresh token on success', async () => {
+    it('authenticates user on success', async () => {
       const formData = { email: 'test@test.com', password: 'pass' };
-      const mockResult = { accessToken: 'token', refreshToken: 'refresh' };
+      const mockResult = { accessToken: 'token' };
       toResult.mockResolvedValue({ success: true, data: mockResult });
 
       const result = await authService.authenticate(formData);
 
       expect(toResult).toHaveBeenCalled();
-      expect(extractRefreshToken).toHaveBeenCalledWith(mockResult);
-      expect(setRefreshToken).toHaveBeenCalledWith('refresh');
       expect(result).toEqual({ success: true, data: mockResult, error: undefined, code: undefined });
     });
 
@@ -128,30 +126,28 @@ describe('AuthService', () => {
   });
 
   describe('signout', () => {
-    it('signs out user and clears tokens on success', async () => {
+    it('signs out user on success', async () => {
       const mockResult = { success: true };
       toResult.mockResolvedValue({ success: true, data: mockResult });
 
       const result = await authService.signout();
 
-      expect(clearAuthTokens).toHaveBeenCalled();
       expect(emit).toHaveBeenCalledWith(EVENT.USER_LOGOUT, { timestamp: expect.any(Number) });
       expect(result).toEqual({ success: true, data: mockResult, error: undefined, code: undefined });
     });
 
-    it('clears tokens and emits USER_LOGOUT on failure', async () => {
-      toResult.mockResolvedValue({ success: false, error: 'logout failed' });
+    it('returns error on failure', async () => {
+      toResult.mockResolvedValue({ success: false, error: 'network error' });
 
       const result = await authService.signout();
 
-      expect(clearAuthTokens).toHaveBeenCalled();
       expect(emit).toHaveBeenCalledWith(EVENT.USER_LOGOUT, { timestamp: expect.any(Number) });
       expect(result.success).toBe(false);
       expect(result.code).toBe('SERVER_ERROR');
     });
 
     it('emits AUTH_ERROR and returns error on exception', async () => {
-      validateRefreshToken.mockImplementation(() => { throw new Error('exception'); });
+      toResult.mockRejectedValue(new Error('network error'));
 
       const result = await authService.signout();
 
@@ -228,7 +224,7 @@ describe('AuthService', () => {
 
       const result = await authService.fetchAndRefreshToken();
 
-      expect(authRequestsMock.fetchAccessToken).toHaveBeenCalledWith('refresh', expect.objectContaining({ signal: expect.any(Object) }));
+      expect(authRequestsMock.fetchAccessToken).toHaveBeenCalledWith(null, expect.objectContaining({ signal: expect.any(Object) }));
       expect(result.success).toBe(true);
       expect(result.data).toEqual({ accessToken: 'new-token' });
     });
@@ -240,7 +236,7 @@ describe('AuthService', () => {
 
       const result = await authService.fetchAndRefreshToken();
 
-      expect(authRequestsMock.fetchAccessToken).toHaveBeenCalledWith('refresh', expect.objectContaining({ signal: expect.any(Object) }));
+      expect(authRequestsMock.fetchAccessToken).toHaveBeenCalledWith(null, expect.objectContaining({ signal: expect.any(Object) }));
       expect(result.success).toBe(false);
     });
   });

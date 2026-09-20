@@ -1,60 +1,94 @@
 import axios from 'axios';
 import { ApiError } from './types.js';
+import { authService } from '@/domains/auth/services/AuthService.js';
 
 const _importMetaEnv = (typeof import.meta !== 'undefined' && import.meta.env) ? import.meta.env : {};
 
 /** @type {import('axios').AxiosInstance} */
-const apiClient = axios.create({
+export const apiClient = axios.create({
   baseURL: _importMetaEnv.VITE_API_URL || '/api',
   timeout: 10000,
   headers: { 'Content-Type': 'application/json' },
+  withCredentials: true,
 });
 
 /**
- * Adds Authorization header to requests if a token exists in localStorage.
- * @param {object} config - The axios request config
- * @returns {object} The modified config
+ * Response interceptor for 401 handling with automatic token refresh.
+ * Queues failed requests and retries them after token refresh.
  */
-export function requestInterceptor(config) {
-  const token = localStorage.getItem('token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+let isRefreshing = false;
+let failedQueue = [];
+
+const processQueue = (error, token = null) => {
+  failedQueue.forEach(prom => {
+    if (error) {
+      prom.reject(error);
+    } else {
+      // Re-run the request. With HttpOnly cookies, the browser handles the new token automatically.
+      prom.resolve(apiClient.request(prom.config));
+    }
+  });
+  failedQueue = [];
+};
+
+apiClient.interceptors.response.use(
+  response => response,
+  async (error) => {
+    const originalRequest = error.config;
+
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      if (isRefreshing) {
+        // Queue the request and wait for the current refresh to finish
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject, config: originalRequest });
+        });
+      }
+
+      originalRequest._retry = true;
+      isRefreshing = true;
+
+      try {
+        await authService.fetchAndRefreshToken();
+        processQueue(null);
+        return apiClient.request(originalRequest);
+      } catch (err) {
+        processQueue(err);
+        authService.signout();
+        return Promise.reject(err);
+      } finally {
+        isRefreshing = false;
+      }
+    }
+    return Promise.reject(error);
   }
-  return config;
-}
+);
 
 /**
- * Unwraps response data on success.
- * @param {object} response - The axios response
- * @returns {*} The response data
+ * NetworkService facade for making HTTP requests.
  */
-export function responseSuccess(response) {
-  return response.data;
-}
+export const NetworkService = {
+  /** @type {import('axios').AxiosInstance} */
+  apiClient,
 
-/**
- * Handles errors, redirects to login on 401, and rejects with ApiError.
- * @param {any} error - The error from axios
- * @returns {Promise<never>} Rejected promise with ApiError
- */
-export function responseError(error) {
-  const status = error.response?.status;
-  const data = error.response?.data;
-  const message =
-    error.response?.data?.message
-    || error.response?.data?.error
-    || error.message
-    || 'An unexpected error occurred';
+  async get(url, config = {}) {
+    return apiClient.get(url, config);
+  },
 
-  if (status === 401) {
-    localStorage.removeItem('token');
-    window.location.href = '/login';
-  }
+  async post(url, data, config = {}) {
+    return apiClient.post(url, data, config);
+  },
 
-  return Promise.reject(new ApiError(message, status, data));
-}
+  async put(url, data, config = {}) {
+    return apiClient.put(url, data, config);
+  },
 
-apiClient.interceptors.request.use(requestInterceptor);
-apiClient.interceptors.response.use(responseSuccess, responseError);
+  async patch(url, data, config = {}) {
+    return apiClient.patch(url, data, config);
+  },
+
+  async delete(url, config = {}) {
+    return apiClient.delete(url, config);
+  },
+};
 
 export default apiClient;

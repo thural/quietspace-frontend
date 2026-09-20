@@ -12,48 +12,42 @@ describe('authStoreUtils', () => {
     });
 
     describe('getRefreshToken', () => {
-        it('should return the refresh token from localStorage', () => {
-            const token = 'mock-refresh-token';
-            localStorage.setItem('refreshToken', token);
-            expect(getRefreshToken()).toBe(token);
-        });
-
-        it('should throw an error if the refresh token is not present', () => {
-            expect(() => getRefreshToken()).toThrow();
+        it('should throw an error since refresh token is in HttpOnly cookie', () => {
+            expect(() => getRefreshToken()).toThrow('HttpOnly cookie');
         });
     });
 
     describe('setRefreshToken', () => {
-        it('should set the refresh token in localStorage', () => {
+        it('should be a no-op (handled by server via Set-Cookie)', () => {
             const token = 'mock-refresh-token';
             setRefreshToken(token);
-            expect(localStorage.getItem('refreshToken')).toBe(token);
+            // No-op with HttpOnly cookies
+            expect(localStorage.getItem('refreshToken')).toBeNull();
         });
     });
 
     describe('clearRefreshToken', () => {
-        it('should remove the refresh token from localStorage', () => {
+        it('should be a no-op (handled by server)', () => {
             localStorage.setItem('refreshToken', 'mock-refresh-token');
             clearRefreshToken();
-            expect(localStorage.getItem('refreshToken')).toBeNull();
+            // No-op with HttpOnly cookies
         });
     });
 
     describe('clearAccessToken', () => {
-        it('should remove the access token from localStorage', () => {
+        it('should be a no-op (handled by server)', () => {
             localStorage.setItem('accessToken', 'mock-access-token');
             clearAccessToken();
-            expect(localStorage.getItem('accessToken')).toBeNull();
+            // No-op with HttpOnly cookies
         });
     });
 
     describe('clearAuthTokens', () => {
-        it('should remove both refresh and access tokens from localStorage', () => {
+        it('should be a no-op (handled by server)', () => {
             localStorage.setItem('refreshToken', 'mock-refresh-token');
             localStorage.setItem('accessToken', 'mock-access-token');
             clearAuthTokens();
-            expect(localStorage.getItem('refreshToken')).toBeNull();
-            expect(localStorage.getItem('accessToken')).toBeNull();
+            // No-op with HttpOnly cookies
         });
     });
 });

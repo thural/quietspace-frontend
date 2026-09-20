@@ -1,4 +1,5 @@
 import { emit, EVENT } from '@/core/EventBus.js';
+import { ServiceRegistry } from '@/core/ServiceRegistry.js';
 
 /**
  * Navigation guards for route protection and side effects.
@@ -29,6 +30,24 @@ export function removeNavigationGuard(guard) {
  * @returns {boolean} True if auth is required
  */
 export function requiresAuth(path) {
-  // Placeholder - would check route definitions
-  return false;
+  const publicPaths = ['/signin', '/signup', '/activate', '/'];
+  return !publicPaths.includes(path);
 }
+
+/**
+ * Creates an authentication guard for router middleware.
+ * @param {ServiceRegistry} registry - The service registry
+ * @returns {Function} Guard function for router middleware
+ */
+export function createAuthGuard(registry) {
+  return async (ctx, next) => {
+    const accessControl = registry.get('accessControl');
+    if (requiresAuth(ctx.pathname) && !accessControl.hasRole('user')) {
+      ctx.redirect('/signin');
+      return;
+    }
+    next();
+  }
+};
+
+export { requiresAuth };
