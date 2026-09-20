@@ -7,30 +7,35 @@ See `docs/patterns/` for formal documentation of each pattern referenced below.
 
 ## Pattern Index
 
-The following 11 patterns are documented in `docs/patterns/` and enforced across the architecture layers:
+The following 16 patterns are documented in `docs/patterns/` and enforced across the architecture layers:
 
 | # | Pattern | File | Key Concepts |
 |---|---------|------|-------------|
-| 1 | **Single Responsibility Principle** | `docs/patterns/single-responsibility.md` | View = DOM only; Presenter = business logic only |
-| 2 | **Open/Closed Principle** | `docs/patterns/open-closed-principle.md` | Extension via subclassing/hooks without modifying base |
-| 3 | **Liskov Substitution Principle** | `docs/patterns/liskov-substitution.md` | Behavioral subtyping contracts for `render()`, `destroy()`, `setState()` |
-| 4 | **Dependency Injection / IoC** | `docs/patterns/dependency-injection.md` | `ServiceRegistry` as IoC container, `injectServices()`, mocking |
-| 5 | **Explicit Lifecycle** | `docs/patterns/explicit-lifecycle.md` | `instantiate → render → bindEvents → destroy` pipeline |
-| 6 | **Observer / Pub-Sub** | `docs/patterns/observer-pub-sub.md` | EventBus signals, `deriveFromStore()`, unidirectional flow |
-| 7 | **Flyweight / Delegation** | `docs/patterns/flyweight-delegation.md` | `this.delegate()`, 1 listener for N children |
-| 8 | **Module Facade & Adapter** | `docs/patterns/module-facade-adapter.md` | Single facade exports, `validateAsync`, `createMock` |
-| 9 | **Component Composition** | `docs/patterns/component-composition.md` | Parent-Child factory injection, `mountChildren`, `renderItem` |
-| 10 | **State Derivation & Reconciliation** | `docs/patterns/state-derivation-reconciliation.md` | L1 store-driven state, `OfflineQueue`, deterministic conflict resolution |
-| 11 | **Resilience & Performance** | `docs/patterns/resilience-performance.md` | Three-tier error boundaries, `IntersectionObserver` virtualization, Web Workers |
-| 12 | **Domain Facade** | `docs/architecture/service-layer-architecture.md#14` | `domains/{domain}/index.js` barrel, public API |
-| 13 | **Pluggable Adapter Registration** | `docs/architecture/service-layer-architecture.md#15` | `register<Domain>Services(registry)` assembly board |
-| 14 | **Cross-Repository Shared Key Builders** | `docs/architecture/service-layer-architecture.md#16` | `postCacheKeys.byUser()` cross-repo invalidation |
-| 15 | **Co-Located Domain State** | `docs/architecture/layered-architecture.md#co-located` | `domains/{domain}/stores/` isolated L1 |
-| 16 | **Back-Referenced Cross-Domain Guardrail** | `.dependency-cruiser.js:31` | `no-cross-domain-imports` with `$1` |
-| 17 | **Domain Event Catalog** | `docs/architecture/layered-architecture.md#domain-event-catalog` | Frozen event names, payload shape contracts, typed EventBus |
-| 18 | **Domain Module Lifecycle** | `docs/architecture/modules-architecture.md#domain-module-lifecycle` | `init`, `mount`, `unmount`, `reset` contract for domain facades |
-| 19 | **Lazy Domain Bootstrapping** | `docs/architecture/layered-architecture.md#lazy-domain-bootstrapping` | Route-driven domain initialization, PWA FCP optimization |
-| 20 | **Pattern B Offline Outbox** | `docs/architecture/service-layer-architecture.md#pattern-b-offline-outbox` | IndexedDB mutation queue, auto-flush on reconnect |
+| 1 | **Single Responsibility Principle** | `docs/patterns/core/single-responsibility.md` | View = DOM only; Presenter = business logic only |
+| 2 | **Open/Closed Principle** | `docs/patterns/core/open-closed-principle.md` | Extension via subclassing/hooks without modifying base |
+| 3 | **Liskov Substitution Principle** | `docs/patterns/ui/liskov-substitution.md` | Behavioral subtyping contracts for `render()`, `destroy()`, `setState()` |
+| 4 | **Dependency Injection / IoC** | `docs/patterns/core/dependency-injection.md` | `ServiceRegistry` as IoC container, `injectServices()`, mocking |
+| 5 | **Explicit Lifecycle** | `docs/patterns/ui/explicit-lifecycle.md` | `instantiate → render → bindEvents → destroy` pipeline |
+| 6 | **Observer / Pub-Sub** | `docs/patterns/data/observer-pub-sub.md` | EventBus signals, `deriveFromStore()`, unidirectional flow |
+| 7 | **Flyweight / Delegation** | `docs/patterns/ui/flyweight-delegation.md` | `this.delegate()`, 1 listener for N children |
+| 8 | **Module Facade & Adapter** | `docs/patterns/core/module-facade-adapter.md` | Single facade exports, `validateAsync`, `createMock` |
+| 9 | **Component Composition** | `docs/patterns/core/component-composition.md` | Parent-Child factory injection, `mountChildren`, `renderItem` |
+| 10 | **State Derivation & Reconciliation** | `docs/patterns/data/state-derivation-reconciliation.md` | L1 store-driven state, `OfflineQueue`, deterministic conflict resolution |
+| 11 | **Error Boundaries** | `docs/patterns/ui/error-boundaries.md` | Three-tier error boundaries (Factory/Presenter/Router) |
+| 12 | **Router Coordinator** | `docs/patterns/ui/router-coordinator-pattern.md` | Navigation intents, route guards, domain lifecycle |
+| 13 | **Repositories (Pattern B)** | `docs/patterns/data/repositories.md` | Outbox pattern, conflict resolution, DLQ, cross-repo invalidation |
+| 14 | **Service Worker Caching** | `docs/patterns/infrastructure/service-worker-caching.md` | SW strategies, background sync, push notifications |
+| 15 | **Dynamic Import Registry** | `docs/patterns/infrastructure/dynamic-import-registry.md` | Route-based code splitting, preloading, bundle budgets |
+| 16 | **Telemetry Logger Facade** | `docs/patterns/infrastructure/telemetry-logger-facade.md` | Structured logging, crash reporting, vendor abstraction |
+| 17 | **Domain Facade** | `docs/architecture/service-layer-architecture.md#14` | `domains/{domain}/index.js` barrel, public API |
+| 18 | **Pluggable Adapter Registration** | `docs/architecture/service-layer-architecture.md#15` | `register<Domain>Services(registry)` assembly board |
+| 19 | **Cross-Repository Shared Key Builders** | `docs/architecture/service-layer-architecture.md#16` | `postCacheKeys.byUser()` cross-repo invalidation |
+| 20 | **Co-Located Domain State** | `docs/architecture/layered-architecture.md#co-located` | `domains/{domain}/stores/` isolated L1 |
+| 21 | **Back-Referenced Cross-Domain Guardrail** | `.dependency-cruiser.js:31` | `no-cross-domain-imports` with `$1` |
+| 21 | **Domain Event Catalog** | `docs/architecture/layered-architecture.md#domain-event-catalog` | Frozen event names, payload shape contracts, typed EventBus |
+| 22 | **Domain Module Lifecycle** | `docs/architecture/modules-architecture.md#domain-module-lifecycle` | `init`, `mount`, `unmount`, `reset` contract for domain facades |
+| 23 | **Lazy Domain Bootstrapping** | `docs/architecture/layered-architecture.md#lazy-domain-bootstrapping` | Route-driven domain initialization, PWA FCP optimization |
+| 24 | **Pattern B Offline Outbox** | `docs/architecture/service-layer-architecture.md#pattern-b-offline-outbox` | IndexedDB mutation queue, auto-flush on reconnect |
 
 ---
 
@@ -69,7 +74,7 @@ Modules are categorized into three distinct tiers governing which layers may imp
 | :--- | :--- | :--- | :--- | :--- |
 | **Tier 1** | **Pure Utilities** | `utils/*` (string, date, type, data, storage, etc.) | L1, L2, **L3**, L4, L5 | **Direct Import** (no L2 wrapper required) |
 | **Tier 2** | **Infrastructure & Transport** | `websocket`, `network`, `pwa`, `persistence`, `cache` | **L2 Services Only** | **Encapsulated by L2** (Injected into L3 via DI) |
-| **Tier 3** | **Cross-Cutting Facades** | `router`, `validation`, `notification`, `logging` | L2 Services, **L3 Components** | **Context-Dependent** (UI flow = L3; Domain rules = L2) |
+| **Tier 3** | **Cross-Cutting Facades** | `router`, `validation`, `notification`, `logging`, `auth`, `config`, `connectivity`, `error` | L2 Services, **L3 Components** | **Context-Dependent** (UI flow = L3; Domain rules = L2) |
 
 Testing / lint (`test/`, `npm run lint`, `NODE_OPTIONS=--experimental-vm-modules jest`).
 Baseline: 111 suites / 1188 tests green; keep green after each phase.
@@ -601,7 +606,7 @@ Parent Factories compose Child Factories by injecting them as props via `mountCh
 
 ## L3b — Presenter Validation & Error Isolation
 
-Governed by the **Resilience & Performance** pattern (**`docs/patterns/resilience-performance.md`**), which defines a **three-tier error boundary** strategy:
+Governed by the **Error Boundaries** pattern (**`docs/patterns/ui/error-boundaries.md`**), which defines a **three-tier error boundary** strategy:
 
 - **Tier 1 (Factory):** `ViewPresenterFactory` wraps `presenter.onInit()` in `try/catch`; on failure, destroys both Presenter and View and re-throws.
 - **Tier 2 (Presenter):** `createPresenterErrorBoundary()` wraps `onInit` with error handling, calls `presenter.view.setError()` or `onFallback()` for inline fallback UI.
@@ -866,10 +871,10 @@ L4 <-> L2 (platform API boundary only)
   for mount or structural change; never keep thousands of feed nodes
   (**Component Composition** pattern — `docs/patterns/component-composition.md`).
 - Virtualization: `IntersectionObserver` renders only visible items + buffer
-  (**Resilience & Performance** pattern — `docs/patterns/resilience-performance.md`).
+  (**Resilience & Performance** pattern — `docs/patterns/infrastructure/resilience-performance.md`).
 - Animations: `transform` / `opacity` (+ `will-change`), never `top/left/height`
   loops; heavy work (large STOMP JSON, image compression, search index)
-  goes to Web Workers (**Resilience & Performance** pattern — `docs/patterns/resilience-performance.md`).
+  goes to Web Workers (**Resilience & Performance** pattern — `docs/patterns/infrastructure/resilience-performance.md`).
 - Subclassing: all overrides must preserve base contracts for render/destroy/mountChildren/bindEvents/setState
   (**Liskov Substitution Principle** — `docs/patterns/liskov-substitution.md`).
 - State management: Presenters derive from L1 via `deriveFromStore()`, never maintain isolated domain copies
@@ -877,7 +882,11 @@ L4 <-> L2 (platform API boundary only)
 - Offline queue: mutations use `idempotentKey` and `CONFLICT_STRATEGY` for deterministic conflict resolution
   (**State Derivation & Reconciliation** pattern — `docs/patterns/state-derivation-reconciliation.md`).
 - Error boundaries: three-tier strategy (factory → presenter → router) with `destroyComponentPair` and `mountFallbackUI`
-  (**Resilience & Performance** pattern — `docs/patterns/resilience-performance.md`).
+  (**Error Boundaries** pattern — `docs/patterns/ui/error-boundaries.md`).
+- Service Worker Caching: SW handles cache routing (Stale-While-Revalidate, Network-First, Cache-First) and background sync (`sync-queue`) only. No business logic in SW. See [`Service Worker Caching` pattern](../patterns/infrastructure/service-worker-caching.md).
+- Dynamic Import Registry: Route-based code splitting via `DynamicImportRegistry`. Preloading via hover/intent/viewport. Bundle budgets enforced in CI. See [`Dynamic Import Registry` pattern](../patterns/infrastructure/dynamic-import-registry.md).
+- Telemetry Logger Facade: All logging via `LoggerService` facade (structured logging, crash reporting, vendor abstraction). No direct `console.*` or vendor SDK calls in feature code. See [`Telemetry Logger Facade` pattern](../patterns/infrastructure/telemetry-logger-facade.md).
+- Router Coordinator: Navigation intents via `RouterService.navigate()`; route guards for auth/domain lifecycle; deep linking support. See [`Router Coordinator` pattern](../patterns/ui/router-coordinator-pattern.md).
 
 ## Success criteria traceability
 
@@ -887,7 +896,7 @@ L4 <-> L2 (platform API boundary only)
 - Factory lifecycle used everywhere -> L3c sole-constructor rule + L5 route rule (**Explicit Lifecycle** — `docs/patterns/explicit-lifecycle.md`).
 - Subclass contracts preserved -> **Liskov Substitution Principle** — `docs/patterns/liskov-substitution.md`.
 - State flows unidirectionally from L1 -> **State Derivation & Reconciliation** — `docs/patterns/state-derivation-reconciliation.md`.
-- Error boundaries isolate failures -> **Resilience & Performance** — `docs/patterns/resilience-performance.md`.
+- Error boundaries isolate failures -> **Error Boundaries** — `docs/patterns/ui/error-boundaries.md`.
 - Functionality preserved + tests green -> L5 destroy-chain + cross-cutting suite.
 - Module facades provide single stable API -> **Module Facade & Adapter** — `docs/patterns/module-facade-adapter.md`.
 - Cache keys and infinite-page transforms isolated in Repositories; services delegate via Repository (**Pattern B** — `docs/architecture/service-layer-architecture.md`).

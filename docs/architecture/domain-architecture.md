@@ -239,6 +239,12 @@ chatService.setAuthService(authService); // Constructor/setter injection
 
 ---
 
+### Mechanism C: Router Coordinator (Navigation & Domain Lifecycle)
+
+**Required:** Route transitions managed via Router Coordinator pattern. Route guards handle auth checks and domain lifecycle (`initializeDomains`/`unmountDomains`). Navigation intents dispatched via `RouterService.navigate()` — never `window.location.href`.
+
+> **See also:** [`docs/patterns/ui/router-coordinator-pattern.md`](../patterns/ui/router-coordinator-pattern.md) — Router Coordinator pattern for navigation and domain lifecycle.
+
 ## 4. Domain Lifecycle Management (`DomainModule`)
 
 To support **lazy-loaded domain bootstrapping** (PWA performance) and deterministic cleanup (sign-out, route transitions), every domain implements the `DomainModule` contract.
@@ -1142,5 +1148,10 @@ When evaluating whether to scaffold a new domain (e.g., `src/domains/moderation/
 | Module Facades (Tier 1–3) | `docs/architecture/modules-architecture.md` |
 | Event Catalog | `docs/architecture/layered-architecture.md#domain-event-catalog` |
 | Lazy Bootstrapping | `docs/architecture/layered-architecture.md#lazy-domain-bootstrapping` |
-| Pattern B Repository | `docs/architecture/service-layer-architecture.md#pattern-b-offline-outbox` |
+| Pattern B Repository | `docs/patterns/data/repositories.md` |
+| Error Boundaries | `docs/patterns/ui/error-boundaries.md` |
+| Router Coordinator | `docs/patterns/ui/router-coordinator-pattern.md` |
+| Service Worker Caching | `docs/patterns/infrastructure/service-worker-caching.md` |
+| Dynamic Import Registry | `docs/patterns/infrastructure/dynamic-import-registry.md` |
+| Telemetry Logger Facade | `docs/patterns/infrastructure/telemetry-logger-facade.md` |
 | Enforceable DDD Rules | `docs/rules/domain-architecture-rules.md` |

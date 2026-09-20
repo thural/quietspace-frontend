@@ -366,6 +366,11 @@ export function registerUiService(registry) {
 - ❌ Global state mutations
 - ❌ `document`/`window` access outside component lifecycle
 
+> **See also:** 
+> - [`docs/patterns/infrastructure/service-worker-caching.md`](../patterns/infrastructure/service-worker-caching.md) — SW caching strategies, background sync, push notifications
+> - [`docs/patterns/infrastructure/dynamic-import-registry.md`](../patterns/infrastructure/dynamic-import-registry.md) — Route-based code splitting, preloading strategies
+> - [`docs/patterns/infrastructure/telemetry-logger-facade.md`](../patterns/infrastructure/telemetry-logger-facade.md) — LoggerService facade for crash reporting and structured logging
+
 ---
 
 ## Module Tiering & Consumer Matrix
@@ -382,7 +387,7 @@ To maximize reusability while keeping UI components decoupled from transport and
 - **Consumption**: Restricted exclusively to L1 Global State and L2 Services[cite: 13].
 - **Rule**: Components MUST NOT consume Tier 2 modules directly[cite: 13]. For instance, `websocket` primitives are consumed by L2 `StompService`, which exposes domain events to L3 Presenters via Dependency Injection (`this.services.stomp`)[cite: 13].
 
-### Tier 3: Cross-Cutting Facades (`validation`, `router`, `notification`, `logging`, `auth`, `config`)
+### Tier 3: Cross-Cutting Facades (`validation`, `router`, `notification`, `logging`, `auth`, `config`, `connectivity`, `error`)
 - **Purpose**: Application-wide infrastructure abstractions with unified APIs[cite: 13].
 - **Consumption**: L2 Services and L3 Components/Presenters[cite: 13].
 - **Rule**: L3 views/presenters may consume simple facade methods (e.g., UI navigation via `router.navigate()`, field-level UI check via `validation.validate()`)[cite: 13]. Heavy domain validation schemas and workflows must live in L2 Validation Services[cite: 13].
