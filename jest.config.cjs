@@ -88,6 +88,8 @@ module.exports = {
     '^@workers/(.*)$': '<rootDir>/src/workers/$1',
     '^@workers$': '<rootDir>/src/workers',
     '^@/domains/(.*)/services/(.*)$': '<rootDir>/src/domains/$1/services/$2',
+    '^@access-module/(.*)$': '<rootDir>/src/modules/access/$1',
+    '^@access-module$': '<rootDir>/src/modules/access',
     '^@/domains/(.*)/components/(.*)$': '<rootDir>/src/domains/$1/components/$2',
     '^@/domains/(.*)/stores/(.*)$': '<rootDir>/src/domains/$1/stores/$2',
     '^@/domains/(.*)$': '<rootDir>/src/domains/$1',
