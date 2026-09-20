@@ -201,17 +201,20 @@ The boundary between Layer 2 Services and Layer 3b Presenters is defined by stri
 
 ## Rule 7a: Three-Tier Error Boundary Enforcement
 
-Error containment is structurally guaranteed across three tiers per `docs/patterns/resilience-performance.md`:
+Error containment is structurally guaranteed across three tiers per [`docs/patterns/ui/error-boundaries.md`](../patterns/ui/error-boundaries.md):
 
 | Tier | Layer | Responsibility |
 |------|-------|----------------|
 | **1** | **L3c Factory** | Wrap `presenter.onInit()` in try/catch; on failure, destroy both Presenter+View, re-throw |
-| **2** | **L3b Presenter** | `createPresenterErrorBoundary()` wraps `onInit`; calls `view.setError()` or `onFallback()` for inline UI fallback |
+| **2** | **L3b Presenter** | `createPresenterErrorBoundary()` wraps `onInit`; calls `view.setError()` or `onFallback()` for inline UI fallback. **Must evaluate `DomainErrorCode` (e.g., `VALIDATION_FAILED` vs `SERVER_ERROR`) returned by L2 services to determine appropriate localized UI state or fallback behavior.** |
 | **3** | **L5 Router** | Wraps component mounting in try/catch; mounts inline fallback with retry button on catastrophic failure |
 
 **Required**: All three tiers implemented.
 **Forbidden**: Presenters/Factories handling errors outside their designated tier.
 **Required**: Utilities `destroyComponentPair(presenter, view)` and `mountFallbackUI({ container, message, onRetry })` used for safe teardown and fallback rendering.
+**Required**: Presenters MUST use `DomainErrorCode` enum and `classifyError()` helpers from `LoggerService`/`ErrorService` to determine fallback behavior.
+
+> **See also:** [`docs/patterns/ui/error-boundaries.md`](../patterns/ui/error-boundaries.md) — Complete three-tier error boundary implementation.
 
 ---
 
@@ -339,3 +342,5 @@ Before committing any component file, verify:
 - [`docs/architecture/layered-architecture.md`](./../architecture/layered-architecture.md) — Layer reference (`L0`–`L5`) and dependency direction rules.
 - [`docs/rules/layered-architecture-rules.md`](./layered-architecture-rules.md) — Enforceable rules for all architecture layers.
 - [`docs/rules/service-layer-architecture-rules.md`](./service-layer-architecture-rules.md) — Enforceable rules for L2 Services.
+- [`docs/patterns/ui/error-boundaries.md`](../patterns/ui/error-boundaries.md) — Three-tier error boundary implementation.
+- [`docs/patterns/infrastructure/telemetry-logger-facade.md`](../patterns/infrastructure/telemetry-logger-facade.md) — LoggerService facade for crash reporting and structured logging.

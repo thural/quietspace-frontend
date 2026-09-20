@@ -143,12 +143,22 @@ L1 provides: Stores (Zustand), selectors (`getSignedUser`, `getSignedUserElseThr
 
 7. **Domain Module Lifecycle:** Every domain facade (`domains/{domain}/index.js`) must export a default object implementing `DomainModule` contract: `init(registry)`, `mount(registry)`, `unmount(registry)`, `reset(registry)`. Domain services must not auto-connect sockets or start timers in `register<Domain>Services()` — must defer to `mount()`.
 
+> **See also:** [`docs/patterns/ui/router-coordinator-pattern.md`](../patterns/ui/router-coordinator-pattern.md) — Router Coordinator pattern for navigation and domain lifecycle integration.
+
 8. **Lazy Domain Bootstrapping:** `bootstrap.js` must support route-driven domain initialization via `initializeDomain(domainName, registry)`. Core services load at app start; domain services load on-demand when routes are accessed. On sign-out, `resetAllDomains(registry)` must be called.
+
+9. **Service Worker Caching:** SW handles cache routing (Stale-While-Revalidate, Network-First, Cache-First) and background sync (`sync-queue`) only. No business logic in SW. See [`docs/patterns/infrastructure/service-worker-caching.md`](../patterns/infrastructure/service-worker-caching.md).
+
+10. **Dynamic Import Registry:** Route-based code splitting via `DynamicImportRegistry`. Preloading via hover/intent/viewport. Bundle budgets enforced in CI. See [`docs/patterns/infrastructure/dynamic-import-registry.md`](../patterns/infrastructure/dynamic-import-registry.md).
+
+11. **Telemetry Logger Facade:** All logging via `LoggerService` facade (structured logging, crash reporting, vendor abstraction). No direct `console.*` or vendor SDK calls in feature code. See [`docs/patterns/infrastructure/telemetry-logger-facade.md`](../patterns/infrastructure/telemetry-logger-facade.md).
+
+12. **Router Coordinator:** Navigation intents via `RouterService.navigate()`; route guards for auth/domain lifecycle; deep linking support. See [`docs/patterns/ui/router-coordinator-pattern.md`](../patterns/ui/router-coordinator-pattern.md).
 
 **Module Tier Compliance:**
 - Tier 1 (`utils/*`) utilities may be imported directly by any layer
 - Tier 2 (`websocket`, `network`, `pwa`, `persistence`, `cache`) modules must be accessed through L2 Services via DI (`this.services.*`)
-- Tier 3 (`router`, `validation`, `notification`, `logging`) facades may be conditionally used by L3 Presenters for UI state checks only
+- Tier 3 (`router`, `validation`, `notification`, `logging`, `auth`, `config`, `connectivity`, `error`) facades may be conditionally used by L3 Presenters for UI state checks only
 
 ---
 
@@ -158,6 +168,8 @@ L1 provides: Stores (Zustand), selectors (`getSignedUser`, `getSignedUserElseThr
 - **Domain Services** (`src/domains/<domain>/services/`) exclusively encapsulate Tier 2 Transport (`network`, `websocket`). They delegate persistence to injected Repositories.
 - **Direct `invalidateQueries` / `getQueryData` / `setQueryData` calls in Domain Services are forbidden** — must delegate via Repository.
 - Shared cache key builders (e.g., `postCacheKeys`) exported from `PostRepository` for cross-repo invalidation.
+
+> **See also:** [`docs/patterns/data/repositories.md`](../patterns/data/repositories.md) — Complete Pattern B documentation including outbox pattern, conflict resolution, DLQ, and cross-repo invalidation.
 
 ---
 
@@ -231,7 +243,7 @@ module.exports = {
     'boundaries/elements': [
       { type: 'tier1', pattern: 'src/modules/utils/**' },
       { type: 'tier2', pattern: 'src/modules/{network,websocket,cache,store,persistence,pwa}' },
-      { type: 'tier3', pattern: 'src/modules/{validation,router,notification,logging,auth,config,connectivity}' },
+      { type: 'tier3', pattern: 'src/modules/{validation,router,notification,logging,auth,config,connectivity,error}' },
       { type: 'domain', pattern: 'src/domains/**' },
       { type: 'core', pattern: 'src/core/**' },
     ],
@@ -245,7 +257,7 @@ module.exports = {
 |------|-------------|
 | **Tier 1 Isolation** | `src/modules/utils/*` must not import from Tier 2/3 modules or domain code |
 | **Tier 2 Encapsulation** | `network`, `websocket`, `cache`, `persistence` only importable by Repositories (L2) |
-| **Tier 3 Facade Access** | `validation`, `router`, `notification` accessible by L2 Services and L3 Presenters |
+| **Tier 3 Facade Access** | `validation`, `router`, `notification`, `logging`, `auth`, `config`, `connectivity`, `error` accessible by L2 Services and L3 Presenters |
 | **Cross-Domain Block** | `src/domains/{A}/**` cannot import `src/domains/{B}/**` for A ≠ B |
 | **Facade-Only Imports** | Cross-domain access only via `@/domains/{domain}` barrel (facade) |
 
@@ -584,11 +596,15 @@ Before committing any architecture layer changes, verify:
 - [ ] Domain Event Catalog: all cross-domain EventBus uses `EVENT.*` constants from `DomainEvents.js`
 - [ ] Domain Module Lifecycle: every domain facade exports `DomainModule` with `init/mount/unmount/reset`
 - [ ] Lazy Domain Bootstrapping: `bootstrap.js` supports `initializeDomain(domainName, registry)`
+- [ ] Service Worker handles cache routing and queue flushing only; no business logic
+- [ ] Dynamic imports via DynamicImportRegistry; preloading strategies implemented
+- [ ] Telemetry via LoggerService facade only; no direct `console.*` or vendor SDK calls
+- [ ] Router Coordinator for navigation intents; route guards for auth/domain lifecycle
 
 ### Module Tier Compliance
 - [ ] Tier 1 (`utils/*`) imported directly by any layer
 - [ ] Tier 2 (`websocket`, `network`, `pwa`, `persistence`, `cache`) accessed via L2 Services DI only
-- [ ] Tier 3 (`router`, `validation`, `notification`, `logging`) conditional use by L3 Presenters for UI checks only
+- [ ] Tier 3 (`router`, `validation`, `notification`, `logging`, `auth`, `config`, `connectivity`, `error`) conditional use by L3 Presenters for UI checks only
 
 ### Repository Pattern (Pattern B)
 - [ ] Repositories exclusively encapsulate Tier 2 Cache/Persistence; own cache key definitions

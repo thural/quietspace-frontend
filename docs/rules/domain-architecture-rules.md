@@ -112,6 +112,12 @@ export function register<Domain>Services(registry) {
 - Wiring performed **only in `bootstrap.js`** after all services registered
 - Dependencies flow one direction (no cycles)
 
+### Mechanism C: Router Coordinator (Navigation & Domain Lifecycle)
+
+**Required:** Route transitions managed via Router Coordinator pattern. Route guards handle auth checks and domain lifecycle (`initializeDomains`/`unmountDomains`). Navigation intents dispatched via `RouterService.navigate()` — never `window.location.href`.
+
+> **See also:** [`docs/patterns/ui/router-coordinator-pattern.md`](../patterns/ui/router-coordinator-pattern.md) — Router Coordinator pattern for navigation and domain lifecycle.
+
 ```javascript
 // bootstrap.js — ONLY place for cross-domain wiring
 import { registerChatServices } from '@/domains/chat';
@@ -228,6 +234,8 @@ Examples:
 - Owns cache key definitions (private `#keys` members)
 - Implements infinite-page transformations
 - Implements **Outbox Pattern** for mutations (see `service-layer-architecture.md`)
+
+> **See also:** [`docs/patterns/data/repositories.md`](../patterns/data/repositories.md) — Complete Repository Pattern B documentation including outbox pattern, conflict resolution, DLQ, and cross-repo invalidation.
 
 ### Service → Repository Delegation
 
@@ -364,7 +372,7 @@ module.exports = {
     'boundaries/elements': [
       { type: 'tier1', pattern: 'src/modules/utils/**' },
       { type: 'tier2', pattern: 'src/modules/{network,websocket,cache,store,persistence,pwa}' },
-      { type: 'tier3', pattern: 'src/modules/{validation,router,notification,logging,auth,config,connectivity}' },
+      { type: 'tier3', pattern: 'src/modules/{validation,router,notification,logging,auth,config,connectivity,error}' },
       { type: 'domain', pattern: 'src/domains/**' },
       { type: 'core', pattern: 'src/core/**' },
     ],
@@ -378,7 +386,7 @@ module.exports = {
 |------|-------------|
 | **Tier 1 Isolation** | `src/modules/utils/*` must not import from Tier 2/3 modules or domain code |
 | **Tier 2 Encapsulation** | `network`, `websocket`, `cache`, `persistence` only importable by Repositories (L2) |
-| **Tier 3 Facade Access** | `validation`, `router`, `notification` accessible by L2 Services and L3 Presenters |
+| **Tier 3 Facade Access** | `validation`, `router`, `notification`, `logging`, `auth`, `config`, `connectivity`, `error` accessible by L2 Services and L3 Presenters |
 | **Cross-Domain Block** | `src/domains/{A}/**` cannot import `src/domains/{B}/**` for A ≠ B |
 | **Facade-Only Imports** | Cross-domain access only via `@/domains/{domain}` barrel (facade) |
 
@@ -472,6 +480,8 @@ When creating new functionality, **you must classify it as either a new domain o
 ## Rule 11: Router Guard for Domain Lifecycle (Lazy Loading)
 
 The Router uses middleware to manage domain lifecycles on route transitions. This enables **route-driven lazy loading** — domains initialize only when their routes are accessed, optimizing PWA first-contentful-paint (FCP).
+
+> **See also:** [`docs/patterns/ui/router-coordinator-pattern.md`](../patterns/ui/router-coordinator-pattern.md) — Router Coordinator pattern for navigation and domain lifecycle.
 
 ### Route-to-Domain Mapping (Enforced)
 
@@ -654,3 +664,9 @@ if (resolution.action === 'discard') {
 | `docs/rules/service-layer-architecture-rules.md` | L2 Service rules |
 | `docs/rules/component-architecture-rules.md` | L3 Component rules |
 | `docs/rules/modules-architecture-rules.md` | Module consumption rules |
+| `docs/patterns/data/repositories.md` | Complete Repository Pattern B documentation (outbox, conflict resolution, DLQ) |
+| `docs/patterns/ui/router-coordinator-pattern.md` | Router Coordinator pattern for navigation and domain lifecycle |
+| `docs/patterns/ui/error-boundaries.md` | Three-tier error boundary implementation |
+| `docs/patterns/infrastructure/service-worker-caching.md` | SW caching strategies, background sync, push notifications |
+| `docs/patterns/infrastructure/dynamic-import-registry.md` | Route-based code splitting, preloading strategies |
+| `docs/patterns/infrastructure/telemetry-logger-facade.md` | LoggerService facade for crash reporting and structured logging |

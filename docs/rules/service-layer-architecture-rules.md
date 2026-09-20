@@ -116,13 +116,20 @@ Every service file must export a clean, mockable unit with an explicit contract.
   | Network/Timeout | `NETWORK_ERROR` | Enqueue to OfflineQueue |
   | Unknown | `SERVER_ERROR` | Enqueue to OfflineQueue |
 
-  **Error Classification Consolidation:** The codebase provides a unified error classification facade at `src/utils/errorUtils.js` which re-exports core classifiers from `src/modules/error/classifiers.js`:
-  - `classifyError(error)` — categorizes error as `'network' | 'auth' | 'validation' | 'timeout' | 'server' | 'client' | 'unknown'`
-  - `getUserMessage(error)` — returns user-friendly message for the error category
-  - `getSeverity(error)` — returns `'low' | 'medium' | 'high' | 'critical'` for alerting
-  - `isRetryableError(error)`, `isClientError(error)`, `isServerError(error)`, `isNetworkError(error)` — predicate helpers for control flow
-  - `getErrorStatus(error)` — extracts HTTP status code
-  This eliminates duplication and provides single source of truth for error handling across repositories, services, and presenters.
+  **Error Classification Consolidation:** The codebase provides a unified error classification facade at `src/modules/error/classifiers.js` which re-exports core classifiers:
+
+- `classifyError(error)` — categorizes error as `'network' | 'auth' | 'validation' | 'timeout' | 'server' | 'client' | 'unknown'`
+- `getUserMessage(error)` — returns user-friendly message for the error category
+- `getSeverity(error)` — returns `'low' | 'medium' | 'high' | 'critical'` for alerting
+- `isRetryableError(error)`, `isClientError(error)`, `isServerError(error)`, `isNetworkError(error)` — predicate helpers for control flow
+- `getErrorStatus(error)` — extracts HTTP status code
+
+**Consumption:** L2 Services and L3 Presenters MUST consume via the Tier 3 Error facade:
+```javascript
+import { classifyError, getUserMessage, isRetryableError } from '@/modules/error';
+```
+
+> **See also:** [`docs/patterns/infrastructure/telemetry-logger-facade.md`](../patterns/infrastructure/telemetry-logger-facade.md) — LoggerService facade for crash reporting and structured logging.
 5. **Clean Mock Contract:** Every service file must export a mock factory (e.g., `createMockFeedService(overrides = {})`) for instant Presenter testing.
 
 ---
@@ -495,3 +502,6 @@ Before committing any service file, verify:
 - [`docs/architecture/layered-architecture.md`](./../architecture/layered-architecture.md) — Layer reference (`L0`–`L5`) and dependency direction rules.
 - [`docs/rules/layered-architecture-rules.md`](./layered-architecture-rules.md) — Enforceable rules for all architecture layers.
 - [`docs/rules/component-architecture-rules.md`](./component-architecture-rules.md) — L3 MVP component rules.
+- [`docs/patterns/data/repositories.md`](../patterns/data/repositories.md) — Complete Repository Pattern B documentation (outbox, conflict resolution, DLQ).
+- [`docs/patterns/infrastructure/telemetry-logger-facade.md`](../patterns/infrastructure/telemetry-logger-facade.md) — LoggerService facade for crash reporting and structured logging.
+- [`docs/patterns/infrastructure/service-worker-caching.md`](../patterns/infrastructure/service-worker-caching.md) — SW caching strategies, background sync, push notifications.

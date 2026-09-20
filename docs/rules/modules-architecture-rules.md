@@ -108,6 +108,8 @@ Domain logic, specific STOMP destinations, and schemas must reside in L2 Service
 
 > **Module Tier Compliance Reference:** The 3-Tier Module Categorization Model in [`docs/architecture/modules-architecture.md`](./modules-architecture.md) (Tier 1: Pure Utils, Tier 2: Infrastructure/Transport, Tier 3: Cross-Cutting Facades) provides the canonical framework for module consumption boundaries. Rule 3 (State and Domain Boundaries) operationalizes these tiers at the component level.
 
+> **See also:** [`docs/patterns/infrastructure/dynamic-import-registry.md`](../patterns/infrastructure/dynamic-import-registry.md) — Route-based code splitting and preloading strategies.
+
 ---
 
 ## Rule 4: Module Dependency Flow
@@ -186,7 +188,7 @@ NODE_OPTIONS=--experimental-vm-modules npx jest test/modules/architecture.test.j
 
 ### Manual Verification Checklist
 
-- [ ] All 16 modules have: facade object, register function, default export, mock.js, types.js
+- [ ] All 17 modules have: facade object, register function, default export, mock.js, types.js
 - [ ] No module `index.js` imports from `@/services/`, `@/api/`, `@/constants/`, or sibling modules
 - [ ] No `src/modules/*/index.js` imports from `src/modules/store/stores.js` (L1)
 - [ ] No `src/modules/*/index.js` imports from `src/services/**` (L2)
@@ -337,6 +339,10 @@ export function registerUiService(registry) {
 - **Dependency Cruiser**: Enforce `src/modules/ui/` imports only from L0 (`@/core/*`) and intra-module
 - **Lint**: Flag any `@/domains/` or `@/services/` imports in `src/modules/ui/**/*.js`
 
+> **See also:** 
+> - [`docs/patterns/infrastructure/service-worker-caching.md`](../patterns/infrastructure/service-worker-caching.md) — SW caching strategies, background sync, push notifications
+> - [`docs/patterns/infrastructure/dynamic-import-registry.md`](../patterns/infrastructure/dynamic-import-registry.md) — Route-based code splitting, preloading strategies
+
 ---
 
 ## Current Compliance Status
@@ -353,3 +359,6 @@ export function registerUiService(registry) {
 
 - [`docs/architecture/layered-architecture.md`](./layered-architecture.md) — **Canonical source** for layer definitions (L0–L5), responsibilities, and dependency directions. This rules document references those layers.
 - [`docs/architecture/modules-architecture.md`](./modules-architecture.md) — Module architecture specification
+- [`docs/patterns/infrastructure/service-worker-caching.md`](../patterns/infrastructure/service-worker-caching.md) — SW caching strategies, background sync, push notifications
+- [`docs/patterns/infrastructure/dynamic-import-registry.md`](../patterns/infrastructure/dynamic-import-registry.md) — Route-based code splitting, preloading strategies
+- [`docs/patterns/infrastructure/telemetry-logger-facade.md`](../patterns/infrastructure/telemetry-logger-facade.md) — LoggerService facade for crash reporting and structured logging

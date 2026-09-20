@@ -422,6 +422,8 @@ Before committing any data flow or state synchronization changes, verify:
 | `docs/rules/service-layer-architecture-rules.md` | Service contracts, offline queue, conflict resolution |
 | `docs/rules/layered-architecture-rules.md` | Layer rules, lazy bootstrapping, domain lifecycle |
 | `docs/rules/modules-architecture-rules.md` | Module tiers, Tier 1 UI module rules |
+| `docs/patterns/data/repositories.md` | Complete Repository Pattern B documentation (outbox, conflict resolution, DLQ) |
+| `docs/patterns/infrastructure/service-worker-caching.md` | SW caching strategies, background sync, push notifications |
 
 ---
 
