@@ -307,6 +307,48 @@ export const ValidationService = {
   getSchemas() {
     return Object.keys(schemas);
   },
+
+  /**
+   * Validates password strength requirements
+   * @param {string} password
+   * @param {Object} [options] - Options for customizing requirements
+   * @returns {ValidationResult}
+   */
+  validatePasswordStrength(password, options = {}) {
+    const minLength = options.minLength ?? 8;
+    const requireUppercase = options.requireUppercase ?? true;
+    const requireLowercase = options.requireLowercase ?? true;
+    const requireNumber = options.requireNumber ?? true;
+    const requireSpecial = options.requireSpecial ?? true;
+
+    const errors = [];
+
+    if (typeof password !== 'string') {
+      return createResult(false, ['Password must be a string'], password);
+    }
+
+    if (password.length < minLength) {
+      errors.push(`Password must be at least ${minLength} characters`);
+    }
+
+    if (requireUppercase && !/[A-Z]/.test(password)) {
+      errors.push('Password must contain at least one uppercase letter');
+    }
+
+    if (requireLowercase && !/[a-z]/.test(password)) {
+      errors.push('Password must contain at least one lowercase letter');
+    }
+
+    if (requireNumber && !/[0-9]/.test(password)) {
+      errors.push('Password must contain at least one number');
+    }
+
+    if (requireSpecial && !/[^A-Za-z0-9]/.test(password)) {
+      errors.push('Password must contain at least one special character');
+    }
+
+    return createResult(errors.length === 0, errors, password);
+  },
 };
 
 export { createMockValidationService };

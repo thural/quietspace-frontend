@@ -22,6 +22,7 @@ export function createMockValidationService(overrides = {}) {
     createSchemaValidator: vi.fn().mockReturnValue(() => ({ valid: true, errors: {}, values: {} })),
     validateSchema: vi.fn().mockReturnValue({ valid: true, errors: [] }),
     getSchemas: vi.fn().mockReturnValue([]),
+    validatePasswordStrength: vi.fn().mockReturnValue({ valid: true, errors: [], value: undefined }),
     ...overrides,
   };
 }

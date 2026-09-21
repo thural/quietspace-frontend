@@ -9,6 +9,7 @@ jest.unstable_mockModule('@/services/auth/AuthService', () => ({
 jest.unstable_mockModule('@/modules/validation', () => ({
   ValidationService: {
     validateRequired: jest.fn(),
+    validatePasswordStrength: jest.fn(),
   },
 }));
 
@@ -60,6 +61,7 @@ describe('SignupFormService', () => {
 
     it('returns validation error if passwords do not match', async () => {
       ValidationService.validateRequired.mockReturnValue({ valid: true });
+      ValidationService.validatePasswordStrength.mockReturnValue({ valid: true });
 
       const result = await signupFormService.submitSignup({ username: 'test', email: 'test@test.com', password: 'pass', confirmPassword: 'different' });
 
@@ -70,6 +72,7 @@ describe('SignupFormService', () => {
 
     it('calls authService.signup on valid input', async () => {
       ValidationService.validateRequired.mockReturnValue({ valid: true });
+      ValidationService.validatePasswordStrength.mockReturnValue({ valid: true });
       authService.signup.mockResolvedValue({ success: true, data: { user: 'u1' } });
 
       const result = await signupFormService.submitSignup({ username: 'test', email: 'test@test.com', password: 'pass', confirmPassword: 'pass' });
@@ -80,6 +83,7 @@ describe('SignupFormService', () => {
 
     it('returns error result from authService on failure', async () => {
       ValidationService.validateRequired.mockReturnValue({ valid: true });
+      ValidationService.validatePasswordStrength.mockReturnValue({ valid: true });
       authService.signup.mockResolvedValue({ success: false, error: 'user exists', code: 'VALIDATION_FAILED' });
 
       const result = await signupFormService.submitSignup({ username: 'test', email: 'test@test.com', password: 'pass', confirmPassword: 'pass' });

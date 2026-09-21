@@ -1,14 +1,17 @@
 import { authService } from "@/services/auth/AuthService";
 import { ValidationService } from "@/modules/validation";
 import { DomainErrorCode } from "@error-module/domainErrorCode.js";
+import { haveIBeenPwnedService } from "@/modules/auth/HaveIBeenPwnedService.js";
 
 export class SignupFormService {
   #authService;
   #validation;
+  #hibp;
 
-  constructor(authServiceInstance = authService, validation = ValidationService) {
+  constructor(authServiceInstance = authService, validation = ValidationService, hibp = haveIBeenPwnedService) {
     this.#authService = authServiceInstance;
     this.#validation = validation;
+    this.#hibp = hibp;
   }
 
   async submitSignup(formData) {
@@ -40,11 +43,31 @@ export class SignupFormService {
       };
     }
 
+    // Check password strength
+    const strengthValidation = this.#validation.validatePasswordStrength(formData.password);
+    if (strengthValidation && !strengthValidation.valid) {
+      return {
+        success: false,
+        error: strengthValidation.errors[0],
+        code: DomainErrorCode.VALIDATION_FAILED,
+      };
+    }
+
     if (formData.password !== formData.confirmPassword) {
       return {
         success: false,
         error: "Passwords don't match, please try again",
         code: DomainErrorCode.VALIDATION_FAILED,
+      };
+    }
+
+    // Check HaveIBeenPwned
+    const hibpResult = await this.#hibp.checkPassword(formData.password);
+    if (hibpResult.pwned) {
+      return {
+        success: false,
+        error: `This password has appeared in ${hibpResult.count} data breaches. Please choose a different password.`,
+        code: DomainErrorCode.PASSWORD_PWNED,
       };
     }
 

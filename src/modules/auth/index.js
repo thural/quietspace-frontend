@@ -1,5 +1,14 @@
 import { normalizeError } from '@/core/normalizeError';
+import { PasswordHistoryService, passwordHistoryService } from './PasswordHistoryService.js';
+import { HaveIBeenPwnedService, haveIBeenPwnedService } from './HaveIBeenPwnedService.js';
+import { DeviceFingerprintService, deviceFingerprintService } from './DeviceFingerprintService.js';
+import { TrustedDeviceService, trustedDeviceService } from './TrustedDeviceService.js';
+
 export { normalizeError };
+export { PasswordHistoryService, passwordHistoryService };
+export { HaveIBeenPwnedService, haveIBeenPwnedService };
+export { DeviceFingerprintService, deviceFingerprintService };
+export { TrustedDeviceService, trustedDeviceService };
 
 /**
  * Validates that a refresh token exists and returns it.
