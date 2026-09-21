@@ -72,4 +72,3 @@ export function createAuthGuard(registry) {
   }
 };
 
-export { requiresAuth, requiresEmailVerification };
