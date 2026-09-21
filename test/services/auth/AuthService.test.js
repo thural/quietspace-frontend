@@ -6,6 +6,9 @@ jest.unstable_mockModule('@/api/requests/authRequests', () => ({
   fetchActivation: jest.fn(),
   fetchLogout: jest.fn(),
   fetchAccessToken: jest.fn(),
+  fetchSessions: jest.fn(),
+  revokeSession: jest.fn(),
+  revokeAllSessions: jest.fn(),
 }));
 
 jest.unstable_mockModule('@/modules/auth', () => ({
