@@ -288,6 +288,8 @@ function registerEvent(_key, _value) {
   console.warn('[DomainEvents] registerEvent is deprecated, use FLAT_EVENTS directly');
 }
 
+const onTyped = on;
+
 const EventBus = {
   emit,
   on,
@@ -302,5 +304,5 @@ const EventBus = {
   registerEvent,
 };
 
-export { EventBus };
+export { EventBus, onTyped, emitTyped, on, once, waitFor, createScopedEmitter };
 export default EVENT;

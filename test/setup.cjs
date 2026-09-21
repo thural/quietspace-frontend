@@ -141,3 +141,33 @@ global.sessionStorage = {
 
 // Mock fetch
 global.fetch = jest.fn();
+
+// Mock BroadcastChannel for multi-tab session sync
+global.BroadcastChannel = class BroadcastChannel {
+  constructor(name) {
+    this.name = name;
+    this.onmessage = null;
+  }
+  postMessage(message) {
+    // No-op in test environment
+  }
+  close() {
+    // No-op
+  }
+};
+
+// Polyfill TextEncoder for HaveIBeenPwnedService
+if (typeof global.TextEncoder === 'undefined') {
+  const { TextEncoder } = require('util');
+  global.TextEncoder = TextEncoder;
+}
+
+// Mock crypto.subtle for HaveIBeenPwnedService
+if (typeof global.crypto === 'undefined') {
+  global.crypto = {};
+}
+if (typeof global.crypto.subtle === 'undefined') {
+  global.crypto.subtle = {
+    digest: jest.fn().mockResolvedValue(new ArrayBuffer(20)), // SHA-1 = 20 bytes
+  };
+}
