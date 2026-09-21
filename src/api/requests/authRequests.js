@@ -1,4 +1,4 @@
-import {ACTIVATE_ACCOUNT, LOGIN_URL, LOGOUT_URL, REFRESH_TOKEN, RESEND_CODE, SIGNUP_URL} from "@/constants/apiPath";
+import {ACTIVATE_ACCOUNT, LOGIN_URL, LOGOUT_URL, REFRESH_TOKEN, RESEND_CODE, SESSIONS_URL, SESSION_URL, SIGNUP_URL} from "@/constants/apiPath";
 import { NetworkService } from "@/modules/network";
 
 /**
@@ -51,4 +51,48 @@ export const fetchActivation = async (code) => (
  */
 export const fetchResendCode = async (email) => (
     await NetworkService.post(RESEND_CODE, null, { params: { email }, credentials: 'include' })
+);
+
+/**
+ * Requests a password reset email.
+ * @param {string} email - The email address
+ * @returns {Promise<any>} The response
+ */
+export const fetchForgotPassword = async (email) => (
+    await NetworkService.post(FORGOT_PASSWORD_URL, { email }, { credentials: 'include' })
+);
+
+/**
+ * Resets the password with a token.
+ * @param {string} token - The reset token
+ * @param {string} newPassword - The new password
+ * @returns {Promise<any>} The response
+ */
+export const fetchResetPassword = async (token, newPassword) => (
+    await NetworkService.post(RESET_PASSWORD_URL, { token, newPassword }, { credentials: 'include' })
+);
+
+/**
+ * Fetches all active sessions for the current user.
+ * @returns {Promise<Array>} List of active sessions
+ */
+export const fetchSessions = async () => (
+    await NetworkService.get(SESSIONS_URL, { credentials: 'include' })
+);
+
+/**
+ * Revokes a specific session.
+ * @param {string} sessionId - The session ID to revoke
+ * @returns {Promise<object>} The revocation response
+ */
+export const revokeSession = async (sessionId) => (
+    await NetworkService.delete(`${SESSION_URL}/${sessionId}`, { credentials: 'include' })
+);
+
+/**
+ * Revokes all sessions except the current one.
+ * @returns {Promise<object>} The revocation response
+ */
+export const revokeAllSessions = async () => (
+    await NetworkService.delete(SESSIONS_URL, { credentials: 'include' })
 );

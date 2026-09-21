@@ -3,7 +3,16 @@ import { LoginFormService, loginFormService } from './services/LoginFormService.
 import { SignupFormService, signupFormService } from './services/SignupFormService.js';
 import { ActivationFormService, activationFormService } from './services/ActivationFormService.js';
 import { SignoutService, signoutService } from './services/SignoutService.js';
+import { ForgotPasswordFormService, forgotPasswordFormService } from './services/ForgotPasswordFormService.js';
+import { ResetPasswordFormService, resetPasswordFormService } from './services/ResetPasswordFormService.js';
 import { useAuthStore } from './stores/useAuthStore.js';
+import { SessionListView } from './components/session-management/SessionListView.js';
+import { SessionListPresenter } from './components/session-management/SessionListPresenter.js';
+import { createSessionListFactory } from './components/session-management/SessionListFactory.js';
+import { ForgotPasswordForm } from './components/forgot-password-form/ForgotPasswordForm.js';
+import { ForgotPasswordFormPresenter, ForgotPasswordFormFactory } from './components/forgot-password-form/ForgotPasswordFormFactory.js';
+import { ResetPasswordForm } from './components/reset-password-form/ResetPasswordForm.js';
+import { ResetPasswordFormPresenter, ResetPasswordFormFactory } from './components/reset-password-form/ResetPasswordFormFactory.js';
 import { EVENT, onTyped, emitTyped } from '@/core/EventBus.js';
 
 /** @typedef {Object} AuthUserSignedInPayload
@@ -92,7 +101,12 @@ export { LoginFormService, loginFormService };
 export { SignupFormService, signupFormService };
 export { ActivationFormService, activationFormService };
 export { SignoutService, signoutService };
+export { ForgotPasswordFormService, forgotPasswordFormService };
+export { ResetPasswordFormService, resetPasswordFormService };
 export { useAuthStore };
+export { SessionListView, SessionListPresenter, createSessionListFactory };
+export { ForgotPasswordForm, ForgotPasswordFormPresenter, ForgotPasswordFormFactory };
+export { ResetPasswordForm, ResetPasswordFormPresenter, ResetPasswordFormFactory };
 
 export function registerAuthServices(registry) {
   registry.register('auth', authService);
@@ -100,4 +114,6 @@ export function registerAuthServices(registry) {
   registry.register('signupForm', signupFormService);
   registry.register('activationForm', activationFormService);
   registry.register('signout', signoutService);
+  registry.register('forgotPasswordForm', forgotPasswordFormService);
+  registry.register('resetPasswordForm', resetPasswordFormService);
 }
