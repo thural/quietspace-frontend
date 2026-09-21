@@ -35,6 +35,16 @@ export function requiresAuth(path) {
 }
 
 /**
+ * Check if a path requires email verification.
+ * @param {string} path - The path to check
+ * @returns {boolean} True if email verification is required
+ */
+export function requiresEmailVerification(path) {
+  const exemptPaths = ['/signin', '/signup', '/activate', '/forgot-password', '/reset-password', '/'];
+  return !exemptPaths.includes(path);
+}
+
+/**
  * Creates an authentication guard for router middleware.
  * @param {ServiceRegistry} registry - The service registry
  * @returns {Function} Guard function for router middleware
@@ -42,12 +52,24 @@ export function requiresAuth(path) {
 export function createAuthGuard(registry) {
   return async (ctx, next) => {
     const accessControl = registry.get('accessControl');
+    const store = registry.get('store');
+    
     if (requiresAuth(ctx.pathname) && !accessControl.hasRole('user')) {
       ctx.redirect('/signin');
       return;
     }
+
+    // Check email verification for authenticated users
+    if (accessControl.hasRole('user') && requiresEmailVerification(ctx.pathname)) {
+      const user = store?.getSignedUser?.();
+      if (user && user.emailVerified === false) {
+        ctx.redirect('/activate');
+        return;
+      }
+    }
+    
     next();
   }
 };
 
-export { requiresAuth };
+export { requiresAuth, requiresEmailVerification };
