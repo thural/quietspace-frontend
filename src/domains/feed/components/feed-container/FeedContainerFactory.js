@@ -11,6 +11,7 @@ import { InfinateScrollContainerFactory } from '@/components/shared/InfinateScro
 import { ToggleFormSectionFactory } from '@/components/feed/fragments/ToggleFormSectionFactory.js';
 
 const services = ServiceRegistry.getAll();
+const accessControl = services.accessControl;
 
 function createPostListFactory() {
   const postCardFactory = createPostCardFactory();
@@ -32,7 +33,7 @@ export function createFeedContainerFactory() {
   const baseFactory = createViewPresenterFactory(
     FeedContainerView,
     FeedContainerPresenter,
-    { feed: services.feed }
+    { feed: services.feed, accessControl: accessControl }
   );
 
   return function factory(props = {}) {

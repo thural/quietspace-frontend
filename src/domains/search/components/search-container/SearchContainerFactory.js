@@ -9,12 +9,13 @@ import { ErrorComponentFactory } from '@/components/shared/errors/ErrorComponent
 import { LoaderStyledFactory } from '@/components/shared/LoaderStyledFactory.js';
 
 const services = ServiceRegistry.getAll();
+const accessControl = services.accessControl;
 
 export const SearchContainerFactory = (props) => {
   const baseFactory = createViewPresenterFactory(
     SearchContainerView,
     SearchContainerPresenter,
-    { createSearch: services.search }
+    { createSearch: services.search, accessControl: accessControl }
   );
   return baseFactory({
     ...props,

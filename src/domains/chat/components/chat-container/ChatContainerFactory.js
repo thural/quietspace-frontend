@@ -6,13 +6,17 @@ import { ChatSidebarFactory } from '@/components/chat/sidebar/ChatSidebarFactory
 import { ErrorComponentFactory } from '@/components/shared/errors/ErrorComponentFactory.js';
 import { LoaderStyledFactory } from '@/components/shared/LoaderStyledFactory.js';
 
-const { store, chat } = ServiceRegistry.getAll();
+const { store, chat, accessControl } = ServiceRegistry.getAll();
 
 export function createChatContainerFactory() {
   const baseFactory = createViewPresenterFactory(
     ChatContainerView,
     ChatContainerPresenter,
-    { getUser: store.getSignedUserElseThrow.bind(store), getChats: chat.getChats.bind(chat) }
+    { 
+      getUser: store.getSignedUserElseThrow.bind(store), 
+      getChats: chat.getChats.bind(chat),
+      accessControl: accessControl,
+    }
   );
 
   return function factory(props = {}) {

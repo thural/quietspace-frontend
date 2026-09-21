@@ -12,7 +12,7 @@ import { ProfileControlsFactory } from '@/components/profile/profile-controls/Pr
 import { ProfileTabsFactory } from '@/components/profile/tabs/ProfileTabsFactory.js';
 import { UserDetailsSectionFactory } from '@/components/profile/user-details/UserDetailsSectionFactory.js';
 
-const { store, user, post } = ServiceRegistry.getAll();
+const { store, user, post, accessControl } = ServiceRegistry.getAll();
 
 const baseFactory = createViewPresenterFactory(
   ProfileContainerView,
@@ -23,6 +23,7 @@ const baseFactory = createViewPresenterFactory(
     getFollowings: user.getFollowings.bind(user),
     getPostsByUserId: post.getPostsByUserId.bind(post),
     getSignedUser: store.getSignedUser.bind(store),
+    accessControl: accessControl,
   }
 );
 
